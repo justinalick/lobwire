@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 6
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 256
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.034750
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,1488.0,HISTFAAAA/14nC1U21ObRRTnnN1vv82X70spUFBR8EJndMan+qDW+4wdrQ4PMj750PE2Xkb/AMeRGSZNY5qGlIaLkCJNKZNCmsZAMxRCTFOIwCBiShkIlwYGUxwRI0KKAWnqFtjd8zu75/c7v7ezD5tq83Ny6JGc3UX2MojAd/XJnFdWdwvzFHUIKI4ARILIiIEzxg0sz5Cr5j2kFKqFedyQq6hcLSt8s+KYF9xgxSoMYpzGSJe8ITnkZdWrb85fMXj2B4tdB8JlK8VjJcZDwbKWl5eerjo08s7EC/0fuY8ulocrXe/NnQHrJz1fWjohVNkwDBOnYeM0WG7D6gVI3IPWTrD0QHM7btyAwDSO/wfp7zB2g8xN49YQXfCRzE3iqWZzP1CfRa6plRw/SVUmXauPzV1QVs/J6Wty/6be+j13TapjI3zxFm87o/nWed11zbzNuzK89ZLmWeatTVp0lo9O8+Y7ajrGM2YtluKuDO8f1LLf6hZGtcl7PLvK60za1gCPnFfXbstzQTlwTVmMssYaXWxYqquVshnmsFN/t1RXQ8xJHP2RuO/CaBQXLoGtGvxuCB5LV7aUDx61f9Z9xP7B0kuJV/0fDr8W/rztbVu5zQxjHzvawWiCsB26MpDoBedVNKag+yS2DhDfTUxcoe2XiWWKJGrZapiutMm2s1KkVzLHeeg4a+3QLfay5CCbuavzxdmWUwmtsUiGxfqUbJa5fMrgIguMs61hnfs8c57QrfwurUalSSOftEmjV+TQb9QyQy13mCNKo5Ns0UMnL1JTHzN7aWCW9fxMnQs0GpbHzkpJFw8tSWtWFo/rUrdYKKB4mmSjV7Y26ntmZc+0fnlbjm/LE//oW1JydlrvnpdjMbntpH68QfZ3KUu/sJmLLH5C170sJXw80y6N26SNejkSoZletmyi3j9J+qrk6SPRv2mzhdg3ceEcHZlHzyZJDWFVBAMTxN6J/ddJYweGXdjfQRyNaGsi4RrM2DBdTRosuHGcjBixIQsTWQxtwdw6NqTBvw6pJNr/AM8UOuYhOAPeMI7/Ctt+TA2ALwLb9Wjthq5TuHEZ7Jcg9i9428D3F5ibIVwPM1PQZYHMEAS+8X6VbAPTp9lT0F7hLB9+P/us5fXYQVvJWKkztyWvjiclN+tHJxmEr2NghIrDLz53+K0Hnny84FEDcKpwrioGrhRyVVXylBK1oEQpYKoqCMooU7iYPYoMd+cQZQQqskRhB/ftTKWEO9wOsYcP7umJ2JIIEJ35Ap8Q0n3i/gg+JrKoUwkPoHjoURPkfUJI9EiokO9HfB41WiT6irEUn0GZykJaRDVR0agOv8CDKNoBi4SVLD4LTdiVis77XsLqKXwD/wfL3J6J

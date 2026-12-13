@@ -1,0 +1,9 @@
+mode: release
+date_utc: 2026-12-13T12:17:00Z
+os: Linux 7.0.0-1021-aws aarch64
+cpu: Neoverse-V2
+cpus_online: 96, parallel_configs: 48
+git: 8cefeb7f846d7a6790195a240939724051d18bc8
+compiler: /usr/bin/g++
+build_type: Release
+items=1000000000 runs=10

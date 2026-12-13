@@ -1,0 +1,12 @@
+machine_id: aws-c8g-metal-24xl
+date_utc: 2026-12-13T11:55:08Z
+git: 8cefeb7f846d7a6790195a240939724051d18bc8
+command: scripts/run-latency.sh build-release 2,4 aws-c8g-metal-24xl 
+env: RUNS=10 SAMPLES=10000000 RATE=1000000 PAYLOAD=64 CAPACITY=1024
+kernel_cmdline: BOOT_IMAGE=/vmlinuz-7.0.0-1021-aws root=PARTUUID=<redacted> ro console=tty1 console=ttyS0 nvme_core.io_timeout=4294967295 isolcpus=2,4 nohz_full=2,4 rcu_nocbs=2,4 panic=-1
+cpu2_governor: unknown
+cpu2_thread_siblings: 2
+cpu4_governor: unknown
+cpu4_thread_siblings: 4
+no_turbo: unknown
+microcode: unknown

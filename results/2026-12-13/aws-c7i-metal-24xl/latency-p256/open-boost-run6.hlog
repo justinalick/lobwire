@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 6
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: boost, capacity: 1024, payload_bytes: 256
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.028250
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,1607.0,HISTFAAABB54nC2Ta2yaZRTH+5zneS9c+nLpvdB1rc3KhtrMpHPGxluMM9EYY3QxfjB+8JMxfrHG+A1bikgoIyuttHaVkVprNxEpaRApYQQntoQgGqQLYmWMEMR3FJtau7fEt6nnn+ecPL9z+XSO1jjV0tREXmo6Nvx/ROKDl2XFpsdrx2CcAQA5sHK2lRto1z2te+2xZ0dfDSInGs0jH7LDAlpEEeDRBhhBQAdggwgOQxbi2AsZvAIOCOEy8DgKSbCSOERxGsLgwSWI4QBEoYYLkCQ1aECOWLGF2sB1HKIqOELnyE2ywgSoCMtTBVqQ2th9eVRil7pV1+XJ1oxCUGS0vpZS30pXQ1PUu/u9Dyd0vD59oTIce8X1ROapyDvlFy+Po9Lr/Jv858j/fiaIaibEX0LmMtpdRAYzRNdRYAMZonDwB7LfAfMhil4Cnx8nvoPdezjFg2kSL01RpS3sm6TrPrK0Tfgsc/NbypVl92dpn4eumaSpOl3/VWpxM0E/Y7giE35gKouy/DpjjDEVq6z+KbMdkRbLtOMG7b8midYpYZVNOqhAnYSLtOMqSR1S1V9wNIiFP0nAgK2fEVMGqnHY+wmvLcPBN7jgBM80+GZw3gKFj/GcEVJjIBxC7F/kqMH8DvJW0N5vkKwgbwYMt1G+gPifwV5C/t8hs4Pm/kF1A75shaoHm7+C5RswNk5Kd8ASIremsfAltsxSkTTO5ajKBPFPk+0faV+CJKaYyAS1vEAtXmWdf1H2eUkgSQv36IZDlqkyxag8tMPuL0rcW1xjQdr4W8FPyNxfyHKrKsNdmfcjdXpZHtiUGwIt29eba3zr9iYXtSm8+Y78qtK71mXxqCx5lT3bHbilcnm6bbMqx21lYL4zuKmwhNo9H3L2K83xdbVnVebcUhi/lsx8zy4tyEJ5OltmPTYqvEnyh1RDXLM0ubUFa6uQcODgXXSwDs51VLmGqhWUnESWGAqPut/O2FHjovW9xDOhJ8sXved8F8p6s855fqN/+aH6iUJPWO/RmHVL2mXNzJkZTeH0gjaoLehjGuEBV6/35MFQoS85HLivOMCf3z1lGCkMmnTCiKBzjNQGK6fij8QHVoZT/da+/SHXSdeQo7fa47w/p8mdSXXbusoDQmesL9EWbzOdSLWku32qfWW5M8TNddg5I7eh9jWn1GvyrKym3JNVFXbpmmSeS7IVeZVxMhHpLpVn89QcZWCcZIyO4gbMER+MYQGlkQNMaAW99cIb555/UNvPadu5VimnZtVqjlZLOSVLK1kpsCxLCNBHDmia0OIZA5EfISAEEZGIlBBMUwQQYQCJogCaj4MC2kQ9Ch0iUIEGCCXSXmiBo1QPYOiCs/CBWItp0AMj6l0RqYjYdDTqOYDTAJIjLxEnnBXLMHyCxM8g/AdSA7pX

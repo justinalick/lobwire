@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 3
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 256
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2094426
+#recorded_samples: 10000000
+#measured_seconds: 5.898371
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1348.0,HISTFAAAA4p4nC2TT1AbdRTHee/3dve30NKYOo4H/42D005rPXjRgx0vjifHk46HOurRGY+9eWo7cQsrpphCkm47uIU1iZBSBjPrEiFCSCmNNKw07USm/DGlcclEDLFQCBHdWt+b93e+l/dmPs/4zh9samLppsfG/q/gBr7Xstr0ZvXxYkpEyXUBgQR0EyIyRBII9z31Qg4t1mAqr7c2Xq28bB2rfpD4pObHchTsOTCXoBbC3CYlN/BuEQs6C/+ND7bFU+NsPUr6VZb/kzV2pJUMDU9RVhVyv1F8sWUlJDaq4vYtMXlFSuy2xju4/4ZkLPGcxp3kEw96eH5Gns7w2LIc1A4ae3IgJMdteWKD+zu8xjDPj8j6WR6u8aVxT+dPPHtPWviKN2xp4sqBznlppJ/7S1IyxpWvPb4AtzYlY1BOGdy+4K0O8dKEPBCQsyF5KeIt/s7bV/m2IReC3LnmiVyVqn4eHJHUiqT83Lrwh6irYr1bdKJCVWvuvE3zdboUJfeEyhTvu0jlDvKNU2qXKVtSepFpO2y7hymz7Mx34nCImRuY3cVMBW1NcHLo/Ir5DNYKuOeQNYZmL/puYvgc2gbN7MDAQ+izwb4O4QrGDeg+BzEdVhTIfYMLAWh8DxELzFEoL6OThqIFAzfBtKE+ycq7cKoD8yXQe3BGJcfCyFn0DWA4geE1Mk3Us1i8jNYEqnMUsVE3MHcL7SFMlmgvhuq32BXAxhCmRikyiKaKiUnc6sdklgpxbM9ifBStL1hqWkj1s8RfaEVZ1zWW1KRIjdXqTK8xM01j/e73qH2UGiFh9R4pa/LWberqE7Rl2rsg2D82K5owrQq9cWF+ni5tyhM3KPGQlDmazpOdlJ1fqG+SSjVa1WlMl7WLZC+RqVLQpM41ybnPMlmmpNh6O4uVBWUZ1TTGvsTeMDaus9kCpGIQHoQhAzL/wMhnxRPxd+vvOJ/Wju615V8yXgy+FT8UeaX32NgbxRDc/Uj5MH8aMicTGt4JQtKA6gikh0FbxMQw6BHwR+HOeShdxjOnQT1pvd/9cToIsePth4OH1tsCh6e9pdbs/qGW8IGkWCZL6GINmoUx+PztXjjy3JG215/2ejxP8maRvIRiMwcCanZ5EolcnACJkQiPsCICZCKiyF3KUCQk2Ce6GldP5GLIsAWfdbMLoqtykTzujs//1+1/RCkedeM+4GsYBfwB8AT+C3XhmnA=

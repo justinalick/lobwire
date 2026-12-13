@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 5
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2654834
+#recorded_samples: 10000000
+#measured_seconds: 4.987045
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,4.000,911.0,HISTFAAAA3p4nC2SX2xaZRyG+/2+73zncICOdm23LBuJpmnMdDUxjYlXi0tN/HOlaTK91W1X1cWY9UKTSRhljDFSGT12jLAWWcOwpZQygpU0SCqjyBDPGGHYITsia0klxwUpq6TaZD7Jmyd5r5/Dhqv7OzrwZx3PwP8b7Q1GlJWO4/Kz4x4BFkDrIm2t528kPkSFNBPXK4zbzO5TZTmHC1biMDBxE7ZM8LMiLswx6W3cCEA7iJc/zJ2cflcYtI8j71nDIrh+RfImrNY40yUqBunyfSYSp6Xqvsx3KssDla1Ohd9Yx21VbBOHdVC5BlE/kmdQ6S3nTbRshAkZSpMkFoLVuyhqgqoPwkuM5MXWU/rX9S+ntGneQjI4gfoBgPAUUw4AER4T0KjOSyDR0onCq+uny3bk/B4CC7RcJB4/k79L2vOsTVTWi4qVabZa4AKVzuxTzfIjNr9AHTeY2jiVLnHODaKPgcWM7Q8g38BT26jogZ0FnKzh1mW+fIcKV6nrBz7j5LL+nkSDCy0pCxfVuhgn/tIVdLNxmRNu8bWHjHxPLc8wjiSd9jCySDIRRfJ37DOTVgtn4jA1ToQxzzfIdtLzdujLwKj+nPM5s8baLVMrF1GY+8qvJY8U+1qaZNdOj8AE6Tq33qU75R8tjOXn0VYOdCIbnSWOLPFdJOES3viLhkM4ZcKpLSzewYkMcdxHkTTKXUHls4Z5lDtuPyo8H+ludkk4hmJoFY0NdHuRlfH1Sqr8IfMBnbZ2pj5oGZrr3z1WPJ0b8X4Ue1P8NHsd6d9vDlWPOYekd+IvbRxtviAOb33u/Dj5gecKioRR+0+8MwlFF7g2IV0Fb4LGbuNiGMIVXPoXNiap/TIkCrhUZXxLsBLFu2tI+gllpmHlW3hSYQ1fkXaEbd1gJ9pM+7EmIO31oli9yZvSymTuQK7BS8b9hlmlf6Yz+OiIqOuR3b31tX2zGbVzqjc1rqjXOIeV6m+x7a/V2UXa/IOIi0zzHyY9yceDNCfQrZ8Z4TG1tBUOC41eIxYbk94hlTVONJNEEdw/QuM6xC7g1jn5jdQJ34uOwTneTUvkCcho+BXtQa2Kcp2HCQGuT8VzhwZ6BobPVCCLjFAlNprQGDuDSkGT1AgHZS7EmbksNbAlEFEAjZbRiAu5kQEl4Pwn7/UPa1QUEQAG0F6yFxAsIvgC1PAf2FWS6A==

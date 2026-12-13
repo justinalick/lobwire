@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: boost, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1777066
+#recorded_samples: 10000000
+#measured_seconds: 6.203499
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,6.000,1408.0,HISTFAAAA4d4nC1SX2xadRjt9/3+3EuhXQvLNFrrFpfogyZ7mS8+aHwy+uqT2cNM+uSLxvgn9onNuxtKCGO0MtK0HXZNxxqKLbtjOJFeb5GxypCS7loZYVjpbaMVCTJEhkySeb5/OSfn6csZkSZtfX3kWt9jkP8v9AbfNlf6Xq09FmY5gogiBeScIKUIPYIUe32SWo+/PvrGR6dPjxUgiTlsQxa8WCJz6EMvnaHuIbugiVv91X7tBcVUGHD1N7hs9Q0Vh4O2A1totDDSerI6tGRtjzQtiiknxFjZ7KNTvEI1khXrWMR97ECFBGAG0yBjmLixBNvQgTrx4wZG0cFlm3bM90T85eZn6h2MXcTQl9jUSfIsl3eF8Nc84aLuPVbcYca+OZ/imX+pcV+Ym+U3vzGnzzH1Ismr9CCP8TKLXUA9RlP3+HSetLriTIs6rwvqpik+aSo7n/ErFmfgcPiKVeoM++SXpO5hw3/E1bK1Hwznas+HLlu99tFaejB/75Cj/VRiasihHQp0+kuKJbhuza2L20uiOsHd84JnbbC+LISWWaXGqgFev2oO5LmeZ/4lJt1kC05xOkc9d4hvjU77qPfb/uQ8MzZo9iFtXWOuiNn1E2+6uLorONYFfX1INljiulDVeOwPtuUxe35ki2Hm3qP2+yRyiy9EMVVCYxFjD+G3LA1+hfEQTvXe6iDVn4VQgew8otIE857hHcWS1gT5Fo+sCK2g4Pt1oHGVdyPckWDFZbY/YWqep1sKKe+S3A3illirCO5HUFehuAa139FfhlIMvHfBOIPRBG1eQn0NnVsoN1DaY+lLRP0eN25j7gLuaKQQgZ0bUFqFyHnY/xPKdii9n3RCYhI8f+OiBrU6+HVwbkJAIVoFIjpUk9BdBmUWjY/nXZA8FRhzLIE0ro6vjGU+1T9HyQvBVeheBlnCqV+o8g/JGOj+geT/IotzvLRKslEyv06ay8R1hS0cYEGHkgHt76DhRMfY9ltTr+ycSL2beTZhrQ/HB+YHi1jFAHogA29+OAMfNGA8DO9JEKB+CEIUvLBEFsBJouRsL+V2DGIcMyBTFe1kA+NEFpK0TRo0xwxxhflosOd0iFHiJytEBzctgg4SRkHFKrggBQpESKWnHGAW5mi8t7chDG049cmLr71z4oj16FFusdBBkYsiR5EgQeRfAD6HT/fqHKANTTiMJ/EB4CbgbaD/AeeLm1c=

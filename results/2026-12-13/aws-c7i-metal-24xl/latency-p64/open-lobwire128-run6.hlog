@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 6
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.047917
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,1365.0,HISTFAAABAZ4nC1TXUybVRjmfc/5fvq1pZRCaR1sbAhyoWZkMSExuptp4pzRqZnxxgtvzG683ZURWe0KVFK6pSGkqwuQgoV0pX5rWINYay21NrVB5KchCIXUSmr9hgUZw84D87x5/573eZ6702i5aaiqoq9UPXnk/w4s8V31VtV55QlwnyJBURJr2xovnr3oh49zMA4JKGMXxsga5jBAvWSUWyDLJMgP0xTv4VKcT5zlnKptbpT3SDv8qhQSIoJVMynmNVaVrHLoHJJNL2vimkCtQxOtdWn91db6vHbWuKe16QLGWPW0Matz6wKmoD5rDuqLBsvJnfr0GZdpzRR5Jtd457lQc6W53Nn1vPxO5tX5yyk37H3S/zs4QuCMgRzB9CakFZQtqHyB0RHi9GA0QJSv0DeBpTiZmULPHCmMY/k25u1kvwz2JdzLQmABwgEMfwfbNzEbgORdyFmwdxLWH0NuDNxjMPkIIuNgq4AyAVsBCFsxdg+SA5gIQykCwTEs/wS5GcysgD0HB7+hRQF5FzPXMWXD7ttkeAhDU2RwAkMBrKyTxM8YsdC1DfQW0CnTOzfI/C71zxH5L1KJ866HdCYhlv7kI1nBO6ZVCqp9a83sL+rBFc3aYp07XZ3oaYj01Hi/rin1mJOf62MVs+17fSKuTz40O4o1vjlTbkU36NMVhoyD96pti3WVAW1W1mS8etuWpHh1XbJqqCiu7qoDA0JmUaUscf1fcv5H/PAADU1zscfoS+JsN4mkYGcTlq/GL/lei7b0Ph0y+PW+p5KGWFOo3m+snBk2Wdv2TAvmfGvcXG4tNuw0lE73Gz3NKcO0IdG0ZkicLNfZGjIte6Zs+3zTzKlCh7cl3rndFm4/eLnyrHLBe9bdEXrdcy7zRuEFuTN5xdmpXNl6KX8+/eHkBcvV2UvFS/lro29vX4eF9wc/OHSC5yPrKESvJT4dX4fsBKyOYHIDvN2YSJLlTTzI0mKUzP9BnC4+dZfaFb57g8Z3aO5bwWPhtu8L8j/U/YDme4T5H2h/mA/00dAOWQ9y5SC5dYNTwmT4V5J38YdLtPtQmBzh3RZh/5Ym/q+YSFeXv5Gif0v5z/SuObUjpa+sqP1pdb5X7+9TD9tqFIck/6hK9mn9D4TeKWk9x23t0kqW83aRwyCpZODAA/1jkHtr+j1Xe1dzqqW31mbsltaFSZWFy3Ml9KAX7WCH9uZGDeVFSihFQEIReWDDcaGssEFEjUiRSlQSqYi8JNaxjUoaHikPoshY7MtyyAQCM6CENQ7PMewo1NhwdG5CLQObUM/qCQZq8RRLLaqwBU8z5QlkCoFFPTKWwC7AWMy0FXWopSrmQvBNdjjyExA5aj5mqJiSY/1FNh3tHceO/wHU/qyR
