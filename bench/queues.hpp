@@ -5,8 +5,11 @@
 // same two calls:
 //
 //   bool try_push(const T&)              producer
-//   bool try_consume(F&& f)              consumer: calls f(T&) on the oldest
+//   bool try_consume(F&& f)              consumer: calls f on the oldest
 //                                        element, then removes it
+//
+// f must accept `const T&`: rigtorp and lobwire pass an lvalue, newer Boost
+// releases pass an rvalue (Boost 1.83 passes an lvalue).
 //
 // Each adapter maps try_consume to the queue's own cheapest consume path, so
 // no baseline pays for an emulated API:

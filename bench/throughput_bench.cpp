@@ -82,7 +82,7 @@ void BM_Throughput(benchmark::State& state) {
       std::uint64_t n = 0;
       std::uint64_t sum = 0;
       while (n < kItemsPerIteration) {
-        if (q->try_consume([&](T& v) { sum += v.w[0]; })) ++n;
+        if (q->try_consume([&](const T& v) { sum += v.w[0]; })) ++n;
       }
       consumed_sum = sum;
     });

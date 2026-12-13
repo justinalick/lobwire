@@ -27,14 +27,14 @@ TYPED_TEST(AdapterTest, SameUsableCapacityAndFifo) {
   EXPECT_EQ(pushed, kCap) << TypeParam::name();
   for (std::uint64_t round = 0; round < 3 * kCap; ++round) {
     std::uint64_t got = ~0ull;
-    ASSERT_TRUE(q->try_consume([&](std::uint64_t& v) { got = v; }));
+    ASSERT_TRUE(q->try_consume([&](const std::uint64_t& v) { got = v; }));
     EXPECT_EQ(got, round);
     ASSERT_TRUE(q->try_push(pushed++));
   }
   std::uint64_t n = 0;
-  while (q->try_consume([](std::uint64_t&) {})) ++n;
+  while (q->try_consume([](const std::uint64_t&) {})) ++n;
   EXPECT_EQ(n, kCap);
-  EXPECT_FALSE(q->try_consume([](std::uint64_t&) {}));
+  EXPECT_FALSE(q->try_consume([](const std::uint64_t&) {}));
 }
 
 }  // namespace
