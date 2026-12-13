@@ -6,11 +6,20 @@ endpoint and writes every text frame verbatim, one per line, to a git-ignored
 directory under captures/. Also saves the info endpoint's perp meta response
 and a coins.txt scale table in the format lobwire's tests and benchmarks read.
 
+Output files: messages.jsonl (frames, verbatim), recv_ns.txt (local receive
+time of each frame in Unix nanoseconds, same line order), session.json
+(counts, start and end, why it stopped; written even on Ctrl-C or error),
+meta.json and coins.txt.
+
+The public l2Book feed is throttled (about one snapshot per coin every 18 s
+was observed on 2026-12-13), so an l2Book corpus needs a long recording or
+many coins; trades and bbo arrive far more often.
+
 Recorded data never goes into git or CI artifacts: Hyperliquid's terms for
 redistributing recorded market data have not been reviewed (ROADMAP.md, data
 fixtures rule 5). Committed fixtures are synthetic (scripts/gen-hl-fixtures.py).
 
-Requires Python 3.9+ and the websockets package (tested with 15.x):
+Requires Python 3.9+ and the websockets package (tested with 17.4):
   python3 -m pip install 'websockets>=13'
 
 Example:
@@ -51,26 +60,33 @@ def fetch_meta(info_url):
 
 
 def check_ignored(path):
-    """Refuse to write anywhere git would track."""
+    """Refuse to write anywhere git would track.
+
+    git check-ignore exits 0 if ignored, 1 if not, and 128 on error, which
+    includes a path outside the repository (safe: git cannot track it)."""
     probe = os.path.join(path, "messages.jsonl")
-    res = subprocess.run(["git", "-C", REPO, "check-ignore", "-q", probe], capture_output=True)
+    inside = os.path.commonpath([os.path.realpath(path), os.path.realpath(REPO)]) == os.path.realpath(REPO)
+    res = subprocess.run(["git", "-C", REPO, "check-ignore", "-q", probe], capture_output=True, text=True)
+    if res.returncode == 0:
+        return
     if res.returncode == 1:
         sys.exit(f"refusing to record into {path}: not git-ignored. Use a path under captures/.")
+    if inside:
+        sys.exit(f"cannot confirm {path} is git-ignored (git: {res.stderr.strip()}); refusing to record")
+    print(f"note: {path} is outside the repository", flush=True)
 
 
-async def record(args, out_dir, coins):
+async def record(args, out_dir, coins, session):
     try:
         from websockets.asyncio.client import connect
     except ImportError:
         sys.exit("needs the websockets package, version 13 or newer: python3 -m pip install 'websockets>=13'")
 
-    counts = {}
-    frames = 0
-    nbytes = 0
+    counts = session["frames_by_channel"]
     stop_at = time.monotonic() + args.minutes * 60
-    started = dt.datetime.now(dt.timezone.utc)
-    end_reason = "duration reached"
-    with open(os.path.join(out_dir, "messages.jsonl"), "w", encoding="utf-8", newline="\n") as f:
+    session["end_reason"] = "duration reached"
+    with open(os.path.join(out_dir, "messages.jsonl"), "w", encoding="utf-8", newline="\n") as f, \
+            open(os.path.join(out_dir, "recv_ns.txt"), "w") as fts:
         async with connect(args.ws_url, max_size=1 << 24, ping_interval=None) as ws:
             for coin in coins:
                 for ch in args.channels:
@@ -78,9 +94,9 @@ async def record(args, out_dir, coins):
             next_ping = time.monotonic() + PING_SECONDS
             while True:
                 now = time.monotonic()
-                if now >= stop_at or (args.max_frames and frames >= args.max_frames):
-                    if args.max_frames and frames >= args.max_frames:
-                        end_reason = "frame limit reached"
+                if now >= stop_at or (args.max_frames and session["frames"] >= args.max_frames):
+                    if args.max_frames and session["frames"] >= args.max_frames:
+                        session["end_reason"] = "frame limit reached"
                     break
                 if now >= next_ping:
                     await ws.send('{"method":"ping"}')
@@ -90,35 +106,25 @@ async def record(args, out_dir, coins):
                 except asyncio.TimeoutError:
                     continue
                 except Exception as e:  # connection closed: stop, keep what we have
-                    end_reason = f"connection ended: {type(e).__name__}"
+                    session["end_reason"] = f"connection ended: {type(e).__name__}"
                     break
+                recv_ns = time.time_ns()
                 if isinstance(msg, bytes):
                     msg = msg.decode("utf-8")
                 if "\n" in msg:
                     # Compact JSON never contains a raw newline; one would break
                     # the one-frame-per-line format.
-                    sys.exit("frame contains a newline; stopping (format assumption broken)")
+                    session["end_reason"] = "frame contained a newline (format assumption broken)"
+                    raise RuntimeError(session["end_reason"])
                 f.write(msg + "\n")
-                frames += 1
-                nbytes += len(msg.encode("utf-8"))
+                fts.write(f"{recv_ns}\n")
+                session["frames"] += 1
+                session["bytes"] += len(msg.encode("utf-8"))
                 try:
                     ch = json.loads(msg).get("channel", "?")
                 except ValueError:
                     ch = "<invalid json>"
                 counts[ch] = counts.get(ch, 0) + 1
-    ended = dt.datetime.now(dt.timezone.utc)
-    return {
-        "endpoint": args.ws_url,
-        "coins": coins,
-        "channels": list(args.channels),
-        "started_utc": started.isoformat(),
-        "ended_utc": ended.isoformat(),
-        "end_reason": end_reason,
-        "frames": frames,
-        "bytes": nbytes,
-        "frames_by_channel": counts,
-        "recorder": "scripts/hl-record.py",
-    }
 
 
 def main():
@@ -153,13 +159,36 @@ def main():
                 sys.exit(f"{c!r} is not a perp in the meta response")
             f.write(f"{c} perp {universe[c]['szDecimals']}\n")
 
-    print(f"recording {','.join(args.channels)} for {','.join(coins)} into {out_dir}")
-    print("captured data is for local use only and must not be committed or shared")
-    session = asyncio.run(record(args, out_dir, coins))
-    with open(os.path.join(out_dir, "session.json"), "w") as f:
-        json.dump(session, f, indent=2)
+    print(f"recording {','.join(args.channels)} for {','.join(coins)} into {out_dir}", flush=True)
+    print("captured data is for local use only and must not be committed or shared", flush=True)
+    session = {
+        "endpoint": args.ws_url,
+        "coins": coins,
+        "channels": list(args.channels),
+        "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "ended_utc": None,
+        "end_reason": "not started",
+        "frames": 0,
+        "bytes": 0,
+        "frames_by_channel": {},
+        "recorder": "scripts/hl-record.py",
+    }
+    status = 0
+    try:
+        asyncio.run(record(args, out_dir, coins, session))
+    except KeyboardInterrupt:
+        session["end_reason"] = "interrupted"
+    except BaseException as e:  # still write session.json, then report
+        if session["end_reason"] in ("not started", "duration reached"):
+            session["end_reason"] = f"error: {type(e).__name__}: {e}"
+        status = 1
+    finally:
+        session["ended_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        with open(os.path.join(out_dir, "session.json"), "w") as f:
+            json.dump(session, f, indent=2)
     print(f"{session['frames']} frames, {session['bytes']} bytes, {session['end_reason']}: "
-          f"{session['frames_by_channel']}")
+          f"{session['frames_by_channel']}", flush=True)
+    sys.exit(status)
 
 
 if __name__ == "__main__":
