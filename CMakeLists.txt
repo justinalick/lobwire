@@ -64,6 +64,7 @@ endif()
 include(cmake/Dependencies.cmake)
 
 add_subdirectory(src)
+add_subdirectory(stress)
 
 if(LOBWIRE_BUILD_TESTS)
   enable_testing()
