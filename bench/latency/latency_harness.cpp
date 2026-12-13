@@ -84,7 +84,7 @@ struct Options {
 
 [[noreturn]] void usage() {
   std::fprintf(stderr,
-               "usage: lobwire_latency [--queue lobwire64|lobwire128|lobwire64p|lobwire128p|rigtorp|boost]\n"
+               "usage: lobwire_latency [--queue lobwire64|lobwire128|rigtorp|boost]\n"
                "         [--capacity 64|1024] [--payload 16|64|256]\n"
                "         [--mode closed|open] [--rate MSGS_PER_SEC]\n"
                "         [--samples N] [--warmup-samples N] [--warmup-seconds S]\n"
@@ -428,10 +428,6 @@ int dispatch_queue(const Options& o, const Calibration& cal, std::vector<std::st
     return run<LobwireQueue<M, Cap, 64>, M>(o, cal, block, publishable, reasons);
   if (o.queue == "lobwire128")
     return run<LobwireQueue<M, Cap, 128>, M>(o, cal, block, publishable, reasons);
-  if (o.queue == "lobwire64p")
-    return run<LobwirePrivIdxQueue<M, Cap, 64>, M>(o, cal, block, publishable, reasons);
-  if (o.queue == "lobwire128p")
-    return run<LobwirePrivIdxQueue<M, Cap, 128>, M>(o, cal, block, publishable, reasons);
   if (o.queue == "rigtorp") return run<RigtorpQueue<M, Cap>, M>(o, cal, block, publishable, reasons);
   if (o.queue == "boost") return run<BoostQueue<M, Cap>, M>(o, cal, block, publishable, reasons);
   usage();

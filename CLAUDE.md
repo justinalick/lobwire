@@ -3,7 +3,7 @@
 Public C++20 repo: github.com/justinalick/lobwire. A wire-to-book market data path: socket, parser, lock-free ring, order book, with published latency benchmarks. Purpose: a portfolio project that survives questioning from HFT low-latency engineers. Correctness first, then measurement, then speed.
 
 ## Scope (strict order; do not start a stage until the previous one ships)
-1. v0.1 SPSC ring buffer: acquire/release ordering, cache-line padding (hardcode 64 bytes, comment why), cached head/tail indices, power-of-two capacity. TSan-clean. Stress tests on x86 and ARM (Apple Silicon). Ping-pong latency harness with pinned cores and HdrHistogram. Baselines: rigtorp SPSCQueue, Boost.Lockfree spsc_queue. Write-up with results.
+1. v0.1 SPSC ring buffer: acquire/release ordering, cache-line padding (hardcoded per architecture and commented: 64 bytes, 128 on x86-64 since v0.1.1 on measurement), cached head/tail indices, power-of-two capacity. TSan-clean. Stress tests on x86 and ARM (Apple Silicon). Ping-pong latency harness with pinned cores and HdrHistogram. Baselines: rigtorp SPSCQueue, Boost.Lockfree spsc_queue. Write-up with results.
 2. Hyperliquid websocket JSON parser specialized for fixed message shapes, benchmarked against simdjson on recorded real messages.
 3. Binance spot SBE market data decoder, benchmarked against Real Logic sbe-tool generated C++.
 4. Nasdaq ITCH 5.0 replay parser on sample files.

@@ -26,21 +26,30 @@
 
 namespace lobwire {
 
-// Default padding between independently written fields, in bytes.
+// Default padding between independently written fields, in bytes: 128 on
+// x86-64, 64 elsewhere.
 //
-// 64 is the L1 data cache line size on every current x86-64 part and is the
-// project's stated default. It is hardcoded rather than taken from
+// It is hardcoded per architecture rather than taken from
 // std::hardware_destructive_interference_size because that constant is an ABI
 // hazard (GCC warns that its value can change with -mtune) and because the
-// right value is a property of the machine the numbers are measured on, not of
-// the compiler. 64 is a known compromise, not a settled answer:
-//   * Intel's L2 spatial (adjacent-line) prefetcher fetches 64-byte lines in
-//     128-byte aligned pairs, so two fields 64 bytes apart can still interfere.
-//   * Apple Silicon reports a 128-byte cache line (hw.cachelinesize).
-// rigtorp SPSCQueue pads to 128 on both. The padding is therefore a template
-// parameter so 64 and 128 can be measured side by side (issue #6); the default
-// changes only if the measurement says so.
+// right value is a property of the measured machine, not of the compiler.
+//
+// x86-64, 128: the L1 line is 64 bytes, but Intel's L2 spatial (adjacent-line)
+// prefetcher fetches lines in 128-byte aligned pairs. At 64-byte spacing the
+// producer's private block shares a pair with the index the consumer polls.
+// Measured on a Xeon 8488C (docs/v0.1-results.md, v0.1.1): with 128 the
+// ping-pong p99 at 64-byte payloads fell from 872 to 712 ns and
+// memory-ordering machine clears per round trip from 2.69 to 1.73.
+//
+// Everything else, 64: the AArch64 machine measured for v0.1 (Graviton4) was
+// even with rigtorp at 64, and 128 has not been measured there. The project
+// started from "hardcode 64"; it changes per architecture only on a
+// measurement.
+#if defined(__x86_64__) || defined(_M_X64)
+inline constexpr std::size_t kDefaultPadBytes = 128;
+#else
 inline constexpr std::size_t kDefaultPadBytes = 64;
+#endif
 
 // Capacity must be a nonzero power of two, so the slot index is (counter & mask)
 // instead of (counter % Capacity), and so index arithmetic stays correct when
@@ -77,7 +86,12 @@ class SpscRing {
   // Test-only: start both counters at `start` (ring empty). Lets a test reach
   // the 2^64 wrap in a few operations instead of 2^64 of them.
   SpscRing(spsc_start_index_t, std::uint64_t start) noexcept
-      : write_(start), read_cache_(start), read_(start), write_cache_(start) {}
+      : write_(start),
+        write_own_(start),
+        read_cache_(start),
+        read_(start),
+        read_own_(start),
+        write_cache_(start) {}
 
   SpscRing(const SpscRing&) = delete;
   SpscRing& operator=(const SpscRing&) = delete;
@@ -110,10 +124,10 @@ class SpscRing {
     requires std::is_constructible_v<T, Args&&...>
   [[nodiscard]] bool try_emplace(Args&&... args) noexcept(
       std::is_nothrow_constructible_v<T, Args&&...>) {
-    // relaxed: write_ is only ever modified by this (the producer) thread.
-    // Read-read coherence guarantees a thread sees its own latest store, so no
-    // ordering with the other thread is needed to read it.
-    const std::uint64_t w = write_.load(std::memory_order_relaxed);
+    // Private copy of write_: plain, because only this thread reads or writes
+    // it. Loading write_ itself (relaxed would be enough) would touch the line
+    // the consumer polls; see "Private own index" in docs/SPSC_DESIGN.md.
+    const std::uint64_t w = write_own_;
 
     // Unsigned subtraction is exact modulo 2^64, and 0 <= w - r <= Capacity
     // always holds, so this is the true occupancy even across counter wrap.
@@ -141,6 +155,7 @@ class SpscRing {
     // relaxed, the consumer could observe the new index and then read a
     // partially constructed element.
     write_.store(w + 1, std::memory_order_release);
+    write_own_ = w + 1;
     return true;
   }
 
@@ -164,9 +179,8 @@ class SpscRing {
   // stays valid and in place until pop(). Lets the consumer read in place with
   // no copy.
   [[nodiscard]] T* front() noexcept {
-    // relaxed: read_ is only ever modified by this (the consumer) thread; see
-    // the matching comment on write_ in try_emplace.
-    const std::uint64_t r = read_.load(std::memory_order_relaxed);
+    // Private copy of read_; see the matching comment in try_emplace.
+    const std::uint64_t r = read_own_;
     if (r == write_cache_) {
       // acquire: pairs with the producer's release store to write_ in
       // try_emplace, making the element's construction happen-before our read
@@ -185,8 +199,8 @@ class SpscRing {
   // not empty). Not checked: checking would cost an acquire load on every pop.
   // Violating it is undefined behavior.
   void pop() noexcept {
-    // relaxed: own index, as in front().
-    const std::uint64_t r = read_.load(std::memory_order_relaxed);
+    // Private copy of read_, as in front().
+    const std::uint64_t r = read_own_;
     std::destroy_at(slot(r));
     // release: publishes "slot r is free" and orders our read and destruction
     // of the element before the producer's reuse of the slot. Pairs with the
@@ -194,6 +208,7 @@ class SpscRing {
     // producer could construct a new element into the slot while our
     // destructor (or the caller's reads through front()) is still running.
     read_.store(r + 1, std::memory_order_release);
+    read_own_ = r + 1;
   }
 
   // Moves the oldest element into `out` and pops it. Returns false if empty.
@@ -258,21 +273,23 @@ class SpscRing {
   // PadBytes-aligned block so a write by one side never invalidates a line the
   // other side is reading for an unrelated reason (false sharing).
   //
-  // write_ and read_ are true sharing: the other side must read them. The two
-  // caches are producer-private and consumer-private respectively; they are
-  // kept off the index lines so a remote side polling an index never steals
-  // the line holding the local side's cache.
+  // write_ and read_ are true sharing: the other side must read them. On the
+  // fast path each is store-only for its owner, which reads its private copy
+  // instead. The private blocks are kept off the index lines so a remote side
+  // polling an index never steals the line holding the local side's state.
 
   // Written by producer, read by consumer.
   alignas(PadBytes) std::atomic<std::uint64_t> write_{0};
-  // Producer-private cached copy of read_.
-  alignas(PadBytes) std::uint64_t read_cache_{0};
+  // Producer-private: own copy of write_, cached copy of read_.
+  alignas(PadBytes) std::uint64_t write_own_{0};
+  std::uint64_t read_cache_{0};
   // Written by consumer, read by producer.
   alignas(PadBytes) std::atomic<std::uint64_t> read_{0};
-  // Consumer-private cached copy of write_.
-  alignas(PadBytes) std::uint64_t write_cache_{0};
+  // Consumer-private: own copy of read_, cached copy of write_.
+  alignas(PadBytes) std::uint64_t read_own_{0};
+  std::uint64_t write_cache_{0};
   // Slot array starts on its own block so slot 0 does not share a line with
-  // write_cache_. Trailing padding to a multiple of PadBytes comes from the
+  // the consumer-private block. Trailing padding to a multiple of PadBytes comes from the
   // member alignment, which keeps the last slot off whatever follows the ring.
   alignas(PadBytes) Slot slots_[Capacity];
 

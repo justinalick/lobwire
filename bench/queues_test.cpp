@@ -16,8 +16,6 @@ class AdapterTest : public ::testing::Test {};
 constexpr std::size_t kCap = 8;
 using Adapters = ::testing::Types<lobwire::bench::LobwireQueue<std::uint64_t, kCap, 64>,
                                   lobwire::bench::LobwireQueue<std::uint64_t, kCap, 128>,
-                                  lobwire::bench::LobwirePrivIdxQueue<std::uint64_t, kCap, 64>,
-                                  lobwire::bench::LobwirePrivIdxQueue<std::uint64_t, kCap, 128>,
                                   lobwire::bench::RigtorpQueue<std::uint64_t, kCap>,
                                   lobwire::bench::BoostQueue<std::uint64_t, kCap>>;
 TYPED_TEST_SUITE(AdapterTest, Adapters);
