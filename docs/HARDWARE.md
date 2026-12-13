@@ -87,11 +87,13 @@ First run 2026-12-13, spot, ap-northeast-1. Raw machine block:
 | Topology | 1 socket, 48 cores, SMT on (96 CPUs), 1 NUMA node, L3 105 MiB shared |
 | Kernel | Linux 7.0.0-1021-aws, Ubuntu 24.04 |
 | Isolation | `isolcpus`, `nohz_full`, `rcu_nocbs` = 2, 50, 4, 52 (measured cores 2 and 4 plus SMT siblings) |
-| Frequency | governor `performance`, turbo on (not fixed in the first run) |
+| Frequency | Run 1: governor `performance`, turbo on. Run 2: turbo off, P-state pinned at 2.4 GHz base |
 | Invariant TSC | Yes |
 | Hiccup, isolated cores | max gap 3.9 us, 0 gaps >= 10 us in 20 s |
 
-Qualified: criteria 1 to 5 hold. Frequency was recorded but not fixed; fix it for the next run.
+Qualified: criteria 1 to 5 hold. With the frequency pinned (run 2) the isolated cores show about
+50 gaps per second of 1 to 7 us (none at or above 10 us), cause not identified; see
+[v0.1-results.md](v0.1-results.md).
 
 ## aws-c8g-metal-24xl: AWS c8g.metal-24xl, ARM (QUALIFIED)
 
