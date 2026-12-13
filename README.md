@@ -10,8 +10,11 @@ winning ones. See [ROADMAP.md](ROADMAP.md) for scope, release plan, and acceptan
 
 ## Build and test
 
-Requires CMake 3.20 or newer and GCC or Clang with C++20 support. GoogleTest and Google
-Benchmark are fetched at configure time at pinned release tags.
+Requires CMake 3.24 or newer (the rigtorp SPSCQueue baseline needs it), GCC or Clang with C++20
+support, and Boost headers 1.74 or newer for the Boost.Lockfree baseline (`libboost-dev` on
+Debian and Ubuntu, `brew install boost` on macOS). GoogleTest, Google Benchmark, and rigtorp
+SPSCQueue are fetched at configure time at pinned release tags. Configure with
+`-DLOBWIRE_BUILD_BENCH=OFF` to build without benchmarks and baselines.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
