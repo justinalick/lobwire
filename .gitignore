@@ -78,3 +78,7 @@ id_ed25519*
 *_ed25519
 *_ed25519.pub
 .aws/
+
+# Locally recorded market data (scripts/hl-record.py). Never committed:
+# venue redistribution terms are unreviewed (ROADMAP.md, data fixtures).
+captures/
