@@ -82,4 +82,39 @@ times.
   integer first and formats strings from it, so the fixture test checks the parser against an
   oracle that involves no JSON parser.
 - Hand-written frames cover each rejection rule (`tests/hl_parser_test.cpp`).
-- Planned: a differential test against simdjson On Demand, a libFuzzer target, and benchmarks.
+- Differential test (`tests/hl_differential_test.cpp`): every fixture parsed by lobwire and by
+  the simdjson On Demand reference (`reference/hl_simdjson.cpp`, simdjson v5.4.1) gives identical
+  structs, and both reject each shape violation.
+- Fuzzing (`fuzz/hl_parse_fuzz.cpp`, libFuzzer, ASan+UBSan): no crash or overread, an accepted
+  input is fully consumed, and any input lobwire accepts is also accepted by the reference with
+  identical output. lobwire is the stricter parser (it rejects escapes), so the converse is not
+  checked. CI runs it for 60 s on every push. Local run on 2026-12-13: 9.4 million executions in
+  90 s, no findings.
+
+## Baseline
+
+`reference/hl_simdjson.cpp` implements the same contract with simdjson On Demand: same structs,
+same key rules, same `parse_decimal`. The benchmark therefore compares JSON handling, not
+different amounts of validation. A simdjson parser that skipped unknown keys or ignored key
+order would be faster and would also accept frames lobwire rejects; that is not the comparison.
+
+simdjson selects its On Demand kernel at compile time. Without `-march` flags on x86-64 the
+kernel is `fallback` (no SIMD); with `LOBWIRE_NATIVE=ON` on an Ice Lake host it is `icelake`.
+The benchmark prints the kernel in its context block, and published results must state it.
+
+## Benchmark
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target lobwire_hl_bench
+./build/bench/lobwire_hl_bench                                  # synthetic fixtures
+LOBWIRE_HL_CORPUS=captures/hyperliquid/<run> ./build/bench/lobwire_hl_bench   # a recording
+```
+
+Before timing, every frame is parsed by both parsers and the outputs compared; the run aborts on
+any rejection or difference. Frames for other channels (`subscriptionResponse`, `pong`) are
+dropped. `channel:0` is all frames, `1` l2Book, `2` trades, `3` bbo. One iteration parses each
+selected frame once; `bytes_per_second` counts frame bytes.
+
+No results are published yet. Valid numbers need a dedicated-CPU machine (docs/HARDWARE.md) and,
+for the headline figures, a real recording rather than the synthetic corpus.

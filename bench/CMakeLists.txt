@@ -40,3 +40,12 @@ endif()
 
 add_executable(lobwire_hiccup hiccup.cpp)
 target_link_libraries(lobwire_hiccup PRIVATE lobwire_options Threads::Threads)
+
+# v0.2: Hyperliquid parser versus simdjson On Demand.
+add_executable(lobwire_hl_bench hl/hl_parse_bench.cpp)
+target_link_libraries(lobwire_hl_bench PRIVATE lobwire_hl_simdjson lobwire_options benchmark::benchmark)
+target_compile_definitions(lobwire_hl_bench PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+if(LOBWIRE_BUILD_TESTS)
+  # Smoke run: corpus validation plus one short pass of each benchmark.
+  add_test(NAME hl_bench_smoke COMMAND lobwire_hl_bench --benchmark_min_time=0.01s)
+endif()

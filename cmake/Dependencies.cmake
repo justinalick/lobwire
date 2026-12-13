@@ -67,3 +67,17 @@ if(LOBWIRE_BUILD_BENCH)
     EXCLUDE_FROM_ALL)
   FetchContent_MakeAvailable(hdrhistogram)
 endif()
+
+if(LOBWIRE_BUILD_TESTS OR LOBWIRE_BUILD_BENCH OR LOBWIRE_FUZZ)
+  # simdjson On Demand: v0.2 baseline and differential-test reference for the
+  # Hyperliquid parser. v5.4.1 -> e1aec421bdbb6c0c177ba2c7c8ebb353faa11f5b
+  # (annotated tag object ae6ce6ef), verified with `git ls-remote` on 2026-12-13.
+  set(SIMDJSON_DEVELOPER_MODE OFF CACHE BOOL "" FORCE)
+  FetchContent_Declare(
+    simdjson
+    GIT_REPOSITORY https://github.com/simdjson/simdjson.git
+    GIT_TAG v5.4.1
+    GIT_SHALLOW TRUE
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(simdjson)
+endif()
