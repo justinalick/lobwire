@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 5
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2319480
+#recorded_samples: 10000000
+#measured_seconds: 5.592701
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1332.0,HISTFAAAA694nC2QX0xbZRjGeb/vO985/UuBSujEjWzIDJmbIBHcprBlydw0UTNvzHZjJHEartQLb1SstZIT0lVg9VgrYC1NRdJ1XWGkdk3XIJyQrrCultpoqV1pGqxIKkEoTbXLfPL88v65e55G3XBdVRV2Vj0U/n9CBfSaLFPVvfnw8QWl3H4BQiA8NtCcfl74HILbMLtHSitkcZd4zNR1j3VeV/IZOlAk5iiTuUl018noKNhfnerONBma3Q077YMfxj42foKXt8Fix7EcmeQZ465q/gcueF/izEni05x5ulY7xKY3WHuI6ieY+Kx850fqvSYzDdGUgfHn6fg9ZPseeZIwNQ0pLTJ25VoDGsu+5WdTHcKbQt/cVYjHUFKP/HmY24XZflTYwMaraGMBUiugvQM7vyBfFApLkEiA8Be4FrB1FZzfged3WB8G3RpYOjOH5jVxhVExiPpaG072abFIliXZI86n8pcSejDdBXeJEVNY/wcTzDLeb9j4rZrtQYl5T7K4yu7cloj/qnJWNr1EN/UktEJGfmL4Mrj8IEyAbQyJu2RzGYtTxLnCpH7jtm7WlXilLSPzFxSGktJ1+9Ff/dWWVXk5riyvKRx79ZXdPiB3Fevn/65ezz8S/ocT4tx2WVJyc+6vakwJNmuutMft3KHRQHVumXrHuPQul77BWT9VBzMSMaFwTMuTWalxTONbkkcGa0MjsohPmrLWphZY3sGa80zxMyqk5HNGWuTp5J9E3GMKX0p101RnYvhrRHef6O6ymwJJ3sDpAE4IxHSFzSWJbRhnv8VmEw6UiGcCpdegPwQjQYj9jJwjoH1r7mKkM/2ioWGjXl9dlmlVejKJiuCEOTh5/p1xcGEBhbEOb4GPNSE9XcTzqMy80H5QrUaYEATkgShGlUuqUjW0N7e83zOEfCDCOHJAAc1ABnJggSQSoM8ESSjSLBOWJxXBmqHTWy22M5Hj8dO8B5yXJi8vXsi/HLsC2q7YEbExqfE+PqUZrVtXuOvch8Mds09k2nw91o/4l4wdW12h46WL4SfH90eb+lt8p8pNosZ7aOpA9pV8m3gmdna9k38vdXSmc/Jc5Fy2BLkTwecyz/jb7O/q2ke7w6eixxxv80e1x3yNJrXlgEEWkUapkYkyBrjc29vbJJdWcqGKKUgRJUqq3Fdf23GQh/O9LvggUOkiAesQhQD2gBkcYIUZ6GlpldZSFSVySimoOUQRYZEEPQBXAHQL0OvoAupEXyN0Ah1Gb6Cn0X9LZZnw

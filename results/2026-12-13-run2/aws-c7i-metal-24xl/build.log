@@ -1,0 +1,203 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Failed to find LLVM FileCheck
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- Google Benchmark version: v1.10.0, normalized to 1.10.0
+-- Looking for shm_open in rt
+-- Looking for shm_open in rt - found
+-- Performing Test HAVE_CXX_FLAG_WALL
+-- Performing Test HAVE_CXX_FLAG_WALL - Success
+-- Performing Test HAVE_CXX_FLAG_WEXTRA
+-- Performing Test HAVE_CXX_FLAG_WEXTRA - Success
+-- Performing Test HAVE_CXX_FLAG_WSHADOW
+-- Performing Test HAVE_CXX_FLAG_WSHADOW - Success
+-- Performing Test HAVE_CXX_FLAG_WFLOAT_EQUAL
+-- Performing Test HAVE_CXX_FLAG_WFLOAT_EQUAL - Success
+-- Performing Test HAVE_CXX_FLAG_WOLD_STYLE_CAST
+-- Performing Test HAVE_CXX_FLAG_WOLD_STYLE_CAST - Success
+-- Performing Test HAVE_CXX_FLAG_WCONVERSION
+-- Performing Test HAVE_CXX_FLAG_WCONVERSION - Success
+-- Performing Test HAVE_CXX_FLAG_WFORMAT_2
+-- Performing Test HAVE_CXX_FLAG_WFORMAT_2 - Success
+-- Performing Test HAVE_CXX_FLAG_WSUGGEST_OVERRIDE
+-- Performing Test HAVE_CXX_FLAG_WSUGGEST_OVERRIDE - Success
+-- Performing Test HAVE_CXX_FLAG_PEDANTIC
+-- Performing Test HAVE_CXX_FLAG_PEDANTIC - Success
+-- Performing Test HAVE_CXX_FLAG_WSHORTEN_64_TO_32
+-- Performing Test HAVE_CXX_FLAG_WSHORTEN_64_TO_32 - Failed
+-- Performing Test HAVE_CXX_FLAG_FSTRICT_ALIASING
+-- Performing Test HAVE_CXX_FLAG_FSTRICT_ALIASING - Success
+-- Performing Test HAVE_CXX_FLAG_WNO_DEPRECATED_DECLARATIONS
+-- Performing Test HAVE_CXX_FLAG_WNO_DEPRECATED_DECLARATIONS - Success
+-- Performing Test HAVE_CXX_FLAG_WSTRICT_ALIASING
+-- Performing Test HAVE_CXX_FLAG_WSTRICT_ALIASING - Success
+-- Performing Test HAVE_CXX_FLAG_WTHREAD_SAFETY
+-- Performing Test HAVE_CXX_FLAG_WTHREAD_SAFETY - Failed
+-- Performing Test HAVE_CXX_FLAG_COVERAGE
+-- Performing Test HAVE_CXX_FLAG_COVERAGE - Success
+-- Compiling and running to test HAVE_STD_REGEX
+-- Performing Test HAVE_STD_REGEX -- success
+-- Compiling and running to test HAVE_GNU_POSIX_REGEX
+-- Performing Test HAVE_GNU_POSIX_REGEX -- failed to compile
+-- Compiling and running to test HAVE_POSIX_REGEX
+-- Performing Test HAVE_POSIX_REGEX -- success
+-- Compiling and running to test HAVE_STEADY_CLOCK
+-- Performing Test HAVE_STEADY_CLOCK -- success
+-- Compiling and running to test HAVE_PTHREAD_AFFINITY
+-- Performing Test HAVE_PTHREAD_AFFINITY -- success
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")  
+-- Looking for ceil in m
+-- Looking for ceil in m - found
+-- Looking for clock_gettime in rt
+-- Looking for clock_gettime in rt - found
+-- Performing Test HDR_ATOMIC64_LINKS
+-- Performing Test HDR_ATOMIC64_LINKS - Success
+-- Configuring done (8.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/lobwire/build-release
+[1/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_thread.c.o
+[2/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_writer_reader_phaser.c.o
+[3/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_interval_recorder.c.o
+[4/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_time.c.o
+[5/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_encoding.c.o
+[6/52] Building CXX object bench/CMakeFiles/lobwire_hiccup.dir/hiccup.cpp.o
+[7/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_histogram_log.c.o
+[8/52] Linking CXX executable bench/lobwire_hiccup
+[9/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/check.cc.o
+[10/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark_main.dir/benchmark_main.cc.o
+[11/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_packed_histogram.c.o
+[12/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/counter.cc.o
+[13/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/benchmark_name.cc.o
+[14/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/perf_counters.cc.o
+[15/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/colorprint.cc.o
+[16/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/timers.cc.o
+[17/52] Building CXX object bench/CMakeFiles/lobwire_bench.dir/version_bench.cpp.o
+[18/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/string_util.cc.o
+[19/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/reporter.cc.o
+[20/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/console_reporter.cc.o
+[21/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/csv_reporter.cc.o
+[22/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/benchmark_api_internal.cc.o
+[23/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/commandlineflags.cc.o
+[24/52] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[25/52] Building C object _deps/hdrhistogram-build/src/CMakeFiles/hdr_histogram_static.dir/hdr_histogram.c.o
+[26/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/json_reporter.cc.o
+[27/52] Building CXX object tests/CMakeFiles/lobwire_tests.dir/version_test.cpp.o
+[28/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/sysinfo.cc.o
+[29/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/complexity.cc.o
+[30/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/statistics.cc.o
+[31/52] Building CXX object tests/CMakeFiles/lobwire_alloc_tests.dir/spsc_ring_alloc_test.cpp.o
+[32/52] Linking C static library _deps/hdrhistogram-build/src/libhdr_histogram_static.a
+[33/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/benchmark_runner.cc.o
+[34/52] Building CXX object stress/CMakeFiles/lobwire_stress.dir/spsc_stress.cpp.o
+[35/52] Linking CXX executable stress/lobwire_stress
+[36/52] Building CXX object bench/CMakeFiles/lobwire_queues_test.dir/queues_test.cpp.o
+[37/52] Building CXX object tests/CMakeFiles/lobwire_tests.dir/spsc_ring_test.cpp.o
+[38/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/benchmark.cc.o
+[39/52] Building CXX object bench/CMakeFiles/lobwire_throughput_bench.dir/throughput_bench.cpp.o
+[40/52] Building CXX object _deps/benchmark-build/src/CMakeFiles/benchmark.dir/benchmark_register.cc.o
+[41/52] Linking CXX static library _deps/benchmark-build/src/libbenchmark.a
+[42/52] Linking CXX static library _deps/benchmark-build/src/libbenchmark_main.a
+[43/52] Linking CXX executable bench/lobwire_throughput_bench
+[44/52] Linking CXX executable bench/lobwire_bench
+[45/52] Building CXX object bench/CMakeFiles/lobwire_latency.dir/latency/latency_harness.cpp.o
+[46/52] Linking CXX executable bench/lobwire_latency
+[47/52] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[48/52] Linking CXX static library lib/libgtest.a
+[49/52] Linking CXX static library lib/libgtest_main.a
+[50/52] Linking CXX executable tests/lobwire_alloc_tests
+[51/52] Linking CXX executable tests/lobwire_tests
+[52/52] Linking CXX executable bench/lobwire_queues_test
+Internal ctest changing into directory: ~/lobwire/build-release
+Test project ~/lobwire/build-release
+      Start  1: Version.IsDevelopmentVersionOfV01
+ 1/24 Test  #1: Version.IsDevelopmentVersionOfV01 ..............................................................   Passed    0.00 sec
+      Start  2: SpscRing.NewRingIsEmpty
+ 2/24 Test  #2: SpscRing.NewRingIsEmpty ........................................................................   Passed    0.00 sec
+      Start  3: SpscRing.FullAfterExactlyCapacityPushes
+ 3/24 Test  #3: SpscRing.FullAfterExactlyCapacityPushes ........................................................   Passed    0.00 sec
+      Start  4: SpscRing.FifoAcrossManyWraparounds
+ 4/24 Test  #4: SpscRing.FifoAcrossManyWraparounds .............................................................   Passed    0.00 sec
+      Start  5: SpscRing.FrontReadsInPlaceWithoutPopping
+ 5/24 Test  #5: SpscRing.FrontReadsInPlaceWithoutPopping .......................................................   Passed    0.00 sec
+      Start  6: SpscRing.CorrectAcrossCounterWrapAtUint64Max
+ 6/24 Test  #6: SpscRing.CorrectAcrossCounterWrapAtUint64Max ...................................................   Passed    0.00 sec
+      Start  7: SpscRing.FullDetectedWhenWriteCounterHasWrappedButReadHasNot
+ 7/24 Test  #7: SpscRing.FullDetectedWhenWriteCounterHasWrappedButReadHasNot ...................................   Passed    0.00 sec
+      Start  8: SpscRing.EveryConstructedElementIsDestroyedExactlyOnce
+ 8/24 Test  #8: SpscRing.EveryConstructedElementIsDestroyedExactlyOnce .........................................   Passed    0.00 sec
+      Start  9: SpscRing.DestructorDestroysElementsLeftAcrossWrap
+ 9/24 Test  #9: SpscRing.DestructorDestroysElementsLeftAcrossWrap ..............................................   Passed    0.00 sec
+      Start 10: SpscRing.FailedPushConstructsNothing
+10/24 Test #10: SpscRing.FailedPushConstructsNothing ...........................................................   Passed    0.00 sec
+      Start 11: SpscRing.ThrowingConstructorLeavesRingUnchanged
+11/24 Test #11: SpscRing.ThrowingConstructorLeavesRingUnchanged ................................................   Passed    0.00 sec
+      Start 12: SpscRing.MoveOnlyType
+12/24 Test #12: SpscRing.MoveOnlyType ..........................................................................   Passed    0.00 sec
+      Start 13: SpscRing.NonTrivialTypeWithHeapStorage
+13/24 Test #13: SpscRing.NonTrivialTypeWithHeapStorage .........................................................   Passed    0.00 sec
+      Start 14: SpscRing.SlotsRespectAlignmentOfT
+14/24 Test #14: SpscRing.SlotsRespectAlignmentOfT ..............................................................   Passed    0.00 sec
+      Start 15: SpscRingAlloc.CounterSeesAllocations
+15/24 Test #15: SpscRingAlloc.CounterSeesAllocations ...........................................................   Passed    0.00 sec
+      Start 16: SpscRingAlloc.NoAllocationOnPushPopTrivialType
+16/24 Test #16: SpscRingAlloc.NoAllocationOnPushPopTrivialType .................................................   Passed    0.00 sec
+      Start 17: SpscRingAlloc.NoAllocationOnPushPopCacheLinePayload
+17/24 Test #17: SpscRingAlloc.NoAllocationOnPushPopCacheLinePayload ............................................   Passed    0.00 sec
+      Start 18: SpscRingAlloc.NoAllocationOnTryPop
+18/24 Test #18: SpscRingAlloc.NoAllocationOnTryPop .............................................................   Passed    0.00 sec
+      Start 19: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::LobwireQueue<unsigned long,8ul,64ul>>
+19/24 Test #19: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::LobwireQueue<unsigned long,8ul,64ul>> ....   Passed    0.00 sec
+      Start 20: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::LobwireQueue<unsigned long,8ul,128ul>>
+20/24 Test #20: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::LobwireQueue<unsigned long,8ul,128ul>> ...   Passed    0.00 sec
+      Start 21: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::RigtorpQueue<unsigned long,8ul>>
+21/24 Test #21: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::RigtorpQueue<unsigned long,8ul>> .........   Passed    0.00 sec
+      Start 22: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::BoostQueue<unsigned long,8ul>>
+22/24 Test #22: AdapterTest.SameUsableCapacityAndFifo<lobwire::bench::BoostQueue<unsigned long,8ul>> ...........   Passed    0.00 sec
+      Start 23: latency_smoke_closed
+23/24 Test #23: latency_smoke_closed ...........................................................................   Passed    0.25 sec
+      Start 24: latency_smoke_open
+24/24 Test #24: latency_smoke_open .............................................................................   Passed    0.27 sec
+
+100% tests passed, 0 tests failed out of 24
+
+Total Test time (real) =   0.57 sec
+-- The CXX compiler identification is Clang 18.1.3
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is Clang 18.1.3
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Configuring done (1.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: ~/lobwire/build-tsan
+[1/9] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[2/9] Building CXX object tests/CMakeFiles/lobwire_tests.dir/version_test.cpp.o
+[3/9] Building CXX object stress/CMakeFiles/lobwire_stress.dir/spsc_stress.cpp.o
+[4/9] Linking CXX executable stress/lobwire_stress
+[5/9] Building CXX object tests/CMakeFiles/lobwire_tests.dir/spsc_ring_test.cpp.o
+[6/9] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[7/9] Linking CXX static library lib/libgtest.a
+[8/9] Linking CXX static library lib/libgtest_main.a
+[9/9] Linking CXX executable tests/lobwire_tests

@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 19.999999
+#target_rate: 500000.000000
+#achieved_rate: 500000.030396
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,19.000,901.0,HISTFAAAA094nC2SXWibdRjF+zzP///mn+RNLF2GIrsQP8oQ8UKKQhlOZX4wxIspI+xi+EW9lzJvZMQ2bdMQU5uW0IUYtUtnm8WYljhLVkpMu+xFaxpDlr3WdyFkaYxdiGntaly7anQeOBz43RwOnEP2sQNtbWRtuyf6P6FlfMNYbjvauAfuSqy9s/tUFFQe0u0dUO9PPpJ+V3vH9jO4fwDnXSiUydfEwhDfKVB+gAW/lRYU5jynW/PyUoLbfHr/DSnhM67FROkv4YiY90cNi7v3aWHj5LZx77cObcBUDFi2/jRlh82O6YPLPrN95mB01FzoN4euW+5kTZVzlsmUKRs3VX2WdMzkHrasfGxyV+TQdEcja/R/194YN6jX9EHNpPwkFkZle0KX25Q8F/Wfr3P1tq76B9u5ykqfSskK1Ud46iOq3sDxHyn3Cdav4dw8bHkhFoXY6YkPwi+VX9TeCx6PnHFba29nvobFfphch+UQJC7D/mUMFsG1iQ4n2v0YvkLVOPY1qbSOmQbGl5h3hDxVpl2guVkKf8EXl6gU5eWrVFJIm+HOBGmfcSVGjRhld1njSypusZUAKefJtsOKU9Sw8fQMJWep6uJqjNwO7r5I5Smq32KKhyJZluqnuX0MRtjGLUxMMHUNXVmMblLtCs5fp2QM6xFMTNPaGMZt5K/BlgqB81ibhWQNXANQ6r00ArbX+3oy3eWncsfsT068XH7afjTSW3wrtQC5IDhXYMNPQQ3DQzw1xCoKC/yiq6zy4Ji+vCqpd6Rcv7HwvS5dNm6Mi/gFoebl5LIoVOTIkogoIvu73EwJ9aY8HxPFr4Q2JTd2dYVV4/Y3OodHF/5V773NV5q6osKUYRbw88nWnJuU/xuiOQjswfZZrweWn888kX8sag6Z+7iTolSENHpQQ41KGGVuclGVzZOP5/ESxfgCxfkeDbIMz9IOz1GeBqUMDXIf1VGlRSzRNjRhHKchDNbXjj30uGAdTEYhGyREQEITciZACNFuQIlJDA1MFsIAsixJsmCSWUISrfcbOh84/mDn6cMnTrzy/nO91lMf9pztOml91QZdJ8+86YQjz/YceeHR7q6HDx02yJJA9gxy/LdBEGMMmEAU/wUjhi3QagbU4z+0L26r

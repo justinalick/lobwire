@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 6
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.400000 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2199835
+#recorded_samples: 10000000
+#measured_seconds: 5.981940
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,894.0,HISTFAAABEN4nC2SX2xTdRzF9/3+/txy2479k40/mkkiQjRRE33SBDUhGmJ48kXjky+gD8aoCa9dKc1dGbPUulW4lrubMkkpdbs0pdSu60bTlDFKd2nIKGM0tQ4o+0cpTVPGcAZP8slJzsM5L2eH7Zf2piZ6uOmFyP8OG+DnxlLT3tUXwTXOO+wQorJp+NOBz7Jf5o5BYA6ioywxRtfLzHXRULgpOiNd1RmzM2su3DXljxnLcqs/x8N3We4eVSqk8pxLvSSyhI0bKC1jIsSdx+lGw/JV7psTSoMddY8p/MgcPN7s9Zi9PS9rk+bZR6bQFVNgyCQPdjlmxT6LsbAi2uLGyO2Odfsm5ylDssegzXEpaqzFqWecLoyT0j/E8YSXrpNimPiH6EiIhlc22X5msQbLVFhwhUWumKoFrg9z9YigTvB6tHkkzc9muXWMKX0slBF8fxHHLZRu4Ox5rB+l+TyENPAfh9R3y35Ye3/9VWXLvDnYIbMIkWgfTTIXzqIbAyDD27s+OJCkOXJTTJh8hvXtqVZlp71zYau2R2p1t8ZMzha5u9iS6rBu799z/6fwQf/h2QjIi2DVaGAKlzNYuItyFu9nqN2C2sbwNKh+KE1g7TfwDoDHB8UzoGQxfAmKl2H5FvgL4LtMYg5MJdDyNyaWcOECL10k9lGijZPIBKmcF/ouk0ySuIPEeofElgRLL1UbRBukCYX6PAbXIM3+QZUqCd0m+TrXLxD/ETJ1gujPcM7NrU8w8xClMWzM4FovK6yhnMPKEtbu4YiTp06QbIz4HmD/Mxy+yORHWFBRVrHvHE7qdP00VryYPolRDSsXqN2GkTtQewz1BMRm0eGCugNy34QOaXHo/6KwL/iR/EZ0v9KZ6XS029tzu+Iv5docbVrbwG57e719fvOIebFtUagynUcF1egVhrllk88YbwkaLExhSZKniyDB17s/3rGle78bbZgiWapza7tucLTkm4Nb9L2W1xbeCryj7VsYgfIP6V9BDkB1cuPEtJjBUgMDDaxKZO06Xz1NEmOkf5Jkhsh8mZd6ScBNVjPouYTqOLU+Bl8dQs+heA6njjLrA/Q8xTmZSDmSGhfcv1P7VZpbpdoKjf8pKoNM8bNyD4s+pf0WcbGXxSdo4RqVhmisLhRU4nOR8hOsNbDyjLrd6FgB9SHUZiA9TO6nILkEyTuwasEBG70ZwVQfpkcxOoqTz2n9DEbP47qK+iBqT8nyKqgxSE+CMgzKKZz+fu6g50DpE8uPA+9Jr/i6nVunXp/ffNbUENdEtbMkhIW0oNMpMUNC1Eu8qHAJz6IbLHBo57ad2959s+vDb22YhxEoQQFTXKcxGuMSd5gGeJB7eE3IijliIX5SBCeT0YPzWIYU9YMKOrqwKk4RhdVZmAYNNVKkNr7GTm6eZkGDnVmZy1SkIdogdqLTadDBCl8d6jI1GwwInIsixw3/D/ovxzMJ5w==

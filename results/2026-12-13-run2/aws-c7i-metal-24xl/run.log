@@ -1,0 +1,662 @@
+cpu=2 pinned=yes seconds=20.0 reads=819602259 gaps_ge_1us=1000 gaps_ge_10us=0 gaps_ge_100us=0 gaps_ge_1ms=0 max_gap_ns=4326
+cpu=4 pinned=yes seconds=20.0 reads=816921409 gaps_ge_1us=1031 gaps_ge_10us=0 gaps_ge_100us=0 gaps_ge_1ms=0 max_gap_ns=6867
+cpu=0 pinned=yes seconds=20.0 reads=819501080 gaps_ge_1us=20074 gaps_ge_10us=24 gaps_ge_100us=20 gaps_ge_1ms=0 max_gap_ns=137691
+2026-12-13T15:20:32+00:00
+Running build-release/bench/lobwire_throughput_bench
+Run on (96 X 2400 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x48)
+  L1 Instruction 32 KiB (x48)
+  L2 Unified 2048 KiB (x48)
+  L3 Unified 107520 KiB (x1)
+Load Average: 0.88, 0.34, 0.12
+--------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                Time             CPU   Iterations UserCounters...
+--------------------------------------------------------------------------------------------------------------------------
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.5 ms         46.5 ms           15 bytes_per_second=172.133Mi/s items_per_second=22.5618M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.5 ms         46.5 ms           15 bytes_per_second=171.94Mi/s items_per_second=22.5365M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.4 ms         46.4 ms           15 bytes_per_second=172.509Mi/s items_per_second=22.6111M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.4 ms         46.4 ms           15 bytes_per_second=172.285Mi/s items_per_second=22.5818M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.5 ms         46.5 ms           15 bytes_per_second=171.965Mi/s items_per_second=22.5397M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.7 ms         46.7 ms           15 bytes_per_second=171.249Mi/s items_per_second=22.4459M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 45.6 ms         45.6 ms           15 bytes_per_second=175.582Mi/s items_per_second=23.0139M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 45.7 ms         45.7 ms           15 bytes_per_second=175.234Mi/s items_per_second=22.9683M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 44.5 ms         44.5 ms           15 bytes_per_second=179.728Mi/s items_per_second=23.5573M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time                 46.4 ms         46.4 ms           15 bytes_per_second=172.564Mi/s items_per_second=22.6184M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time_mean            46.1 ms         46.1 ms           10 bytes_per_second=173.519Mi/s items_per_second=22.7435M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time_median          46.4 ms         46.4 ms           10 bytes_per_second=172.397Mi/s items_per_second=22.5964M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time_stddev         0.679 ms        0.679 ms           10 bytes_per_second=2.60739Mi/s items_per_second=341.756k/s pinned=0 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:1024/manual_time_cv              1.47 %          1.47 %            10 bytes_per_second=1.50% items_per_second=1.50% pinned=0.00% lobwire/pad64
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                45.6 ms         45.6 ms           15 bytes_per_second=175.419Mi/s items_per_second=22.9925M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                46.6 ms         46.6 ms           15 bytes_per_second=171.556Mi/s items_per_second=22.4862M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                46.2 ms         46.2 ms           15 bytes_per_second=173.275Mi/s items_per_second=22.7115M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                46.6 ms         46.6 ms           15 bytes_per_second=171.816Mi/s items_per_second=22.5203M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                39.7 ms         39.7 ms           15 bytes_per_second=201.386Mi/s items_per_second=26.3961M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                44.4 ms         44.4 ms           15 bytes_per_second=180.03Mi/s items_per_second=23.5969M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                44.6 ms         44.6 ms           15 bytes_per_second=179.377Mi/s items_per_second=23.5113M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                44.2 ms         44.2 ms           15 bytes_per_second=181.177Mi/s items_per_second=23.7473M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                44.8 ms         44.8 ms           15 bytes_per_second=178.394Mi/s items_per_second=23.3824M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time                39.2 ms         39.2 ms           15 bytes_per_second=203.825Mi/s items_per_second=26.7158M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time_mean           44.2 ms         44.2 ms           10 bytes_per_second=181.626Mi/s items_per_second=23.806M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time_median         44.7 ms         44.7 ms           10 bytes_per_second=178.885Mi/s items_per_second=23.4469M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time_stddev         2.64 ms         2.64 ms           10 bytes_per_second=11.5828Mi/s items_per_second=1.51818M/s pinned=0 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:1024/manual_time_cv             5.96 %          5.96 %            10 bytes_per_second=6.38% items_per_second=6.38% pinned=0.00% lobwire/pad128
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.5 ms         50.4 ms           13 bytes_per_second=158.571Mi/s items_per_second=20.7842M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.2 ms         50.2 ms           13 bytes_per_second=159.356Mi/s items_per_second=20.8871M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.1 ms         50.1 ms           13 bytes_per_second=159.655Mi/s items_per_second=20.9263M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       51.6 ms         51.5 ms           13 bytes_per_second=155.187Mi/s items_per_second=20.3407M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.0 ms         50.0 ms           13 bytes_per_second=159.958Mi/s items_per_second=20.9661M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       49.7 ms         49.7 ms           13 bytes_per_second=161.092Mi/s items_per_second=21.1147M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.1 ms         50.1 ms           13 bytes_per_second=159.554Mi/s items_per_second=20.9131M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       51.4 ms         51.4 ms           13 bytes_per_second=155.533Mi/s items_per_second=20.3861M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       50.0 ms         50.0 ms           13 bytes_per_second=160.028Mi/s items_per_second=20.9752M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time                       51.1 ms         51.1 ms           13 bytes_per_second=156.475Mi/s items_per_second=20.5095M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time_mean                  50.5 ms         50.5 ms           10 bytes_per_second=158.541Mi/s items_per_second=20.7803M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time_median                50.2 ms         50.2 ms           10 bytes_per_second=159.455Mi/s items_per_second=20.9001M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time_stddev               0.661 ms        0.661 ms           10 bytes_per_second=2.06067Mi/s items_per_second=270.096k/s pinned=0 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:1024/manual_time_cv                    1.31 %          1.31 %            10 bytes_per_second=1.30% items_per_second=1.30% pinned=0.00% rigtorp-2.0.1
+throughput/boost/bytes:8/cap:1024/manual_time                         51.3 ms         51.3 ms           10 bytes_per_second=155.829Mi/s items_per_second=20.4248M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         50.0 ms         50.0 ms           10 bytes_per_second=159.967Mi/s items_per_second=20.9672M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         53.2 ms         53.2 ms           10 bytes_per_second=150.237Mi/s items_per_second=19.6919M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         34.0 ms         34.0 ms           10 bytes_per_second=235.048Mi/s items_per_second=30.8082M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         23.0 ms         23.0 ms           10 bytes_per_second=347.562Mi/s items_per_second=45.5556M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         15.8 ms         15.8 ms           10 bytes_per_second=506.263Mi/s items_per_second=66.357M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         37.2 ms         37.2 ms           10 bytes_per_second=215.332Mi/s items_per_second=28.224M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         35.2 ms         35.2 ms           10 bytes_per_second=227.273Mi/s items_per_second=29.7891M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         14.7 ms         14.7 ms           10 bytes_per_second=543.186Mi/s items_per_second=71.1965M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time                         49.6 ms         49.6 ms           10 bytes_per_second=161.211Mi/s items_per_second=21.1302M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time_mean                    36.4 ms         36.4 ms           10 bytes_per_second=270.191Mi/s items_per_second=35.4144M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time_median                  36.2 ms         36.2 ms           10 bytes_per_second=221.302Mi/s items_per_second=29.0065M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time_stddev                  14.7 ms         14.7 ms           10 bytes_per_second=146.751Mi/s items_per_second=19.235M/s pinned=0 boost-1_83
+throughput/boost/bytes:8/cap:1024/manual_time_cv                     40.40 %         40.40 %            10 bytes_per_second=54.31% items_per_second=54.31% pinned=0.00% boost-1_83
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                95.0 ms         95.0 ms            7 bytes_per_second=673.601Mi/s items_per_second=11.0363M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.9 ms         94.9 ms            7 bytes_per_second=674.488Mi/s items_per_second=11.0508M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.8 ms         94.8 ms            7 bytes_per_second=675.127Mi/s items_per_second=11.0613M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.7 ms         94.7 ms            7 bytes_per_second=675.989Mi/s items_per_second=11.0754M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.5 ms         94.5 ms            7 bytes_per_second=677.138Mi/s items_per_second=11.0942M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.9 ms         94.9 ms            7 bytes_per_second=674.613Mi/s items_per_second=11.0529M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                95.1 ms         95.1 ms            7 bytes_per_second=673.218Mi/s items_per_second=11.03M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.8 ms         94.8 ms            7 bytes_per_second=675.121Mi/s items_per_second=11.0612M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.8 ms         94.8 ms            7 bytes_per_second=675.423Mi/s items_per_second=11.0661M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time                94.4 ms         94.4 ms            7 bytes_per_second=677.87Mi/s items_per_second=11.1062M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time_mean           94.8 ms         94.8 ms           10 bytes_per_second=675.259Mi/s items_per_second=11.0634M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time_median         94.8 ms         94.8 ms           10 bytes_per_second=675.124Mi/s items_per_second=11.0612M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time_stddev        0.203 ms        0.203 ms           10 bytes_per_second=1.44777Mi/s items_per_second=23.7203k/s pinned=0 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:1024/manual_time_cv             0.21 %          0.21 %            10 bytes_per_second=0.21% items_per_second=0.21% pinned=0.00% lobwire/pad64
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.9 ms         94.9 ms            7 bytes_per_second=674.445Mi/s items_per_second=11.0501M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.9 ms         94.9 ms            7 bytes_per_second=674.614Mi/s items_per_second=11.0529M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.9 ms         94.9 ms            7 bytes_per_second=674.683Mi/s items_per_second=11.054M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               95.0 ms         95.0 ms            7 bytes_per_second=674.008Mi/s items_per_second=11.0429M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.9 ms         94.9 ms            7 bytes_per_second=674.249Mi/s items_per_second=11.0469M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.8 ms         94.8 ms            7 bytes_per_second=674.752Mi/s items_per_second=11.0551M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.9 ms         94.9 ms            7 bytes_per_second=674.648Mi/s items_per_second=11.0534M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.7 ms         94.7 ms            7 bytes_per_second=675.648Mi/s items_per_second=11.0698M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.7 ms         94.7 ms            7 bytes_per_second=675.796Mi/s items_per_second=11.0722M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time               94.2 ms         94.2 ms            7 bytes_per_second=679.104Mi/s items_per_second=11.1264M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time_mean          94.8 ms         94.8 ms           10 bytes_per_second=675.195Mi/s items_per_second=11.0624M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time_median        94.9 ms         94.9 ms           10 bytes_per_second=674.666Mi/s items_per_second=11.0537M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time_stddev       0.207 ms        0.207 ms           10 bytes_per_second=1.48356Mi/s items_per_second=24.3066k/s pinned=0 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:1024/manual_time_cv            0.22 %          0.22 %            10 bytes_per_second=0.22% items_per_second=0.22% pinned=0.00% lobwire/pad128
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=357.266Mi/s items_per_second=5.85345M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=357.158Mi/s items_per_second=5.85167M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       180 ms          180 ms            4 bytes_per_second=355.664Mi/s items_per_second=5.8272M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=356.899Mi/s items_per_second=5.84744M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=357.395Mi/s items_per_second=5.85556M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=356.951Mi/s items_per_second=5.84829M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=357.806Mi/s items_per_second=5.8623M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=357.378Mi/s items_per_second=5.85529M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                       179 ms          179 ms            4 bytes_per_second=356.715Mi/s items_per_second=5.84441M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time                      97.2 ms         97.2 ms            4 bytes_per_second=658.715Mi/s items_per_second=10.7924M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time_mean                  171 ms          171 ms           10 bytes_per_second=387.195Mi/s items_per_second=6.3438M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time_median                179 ms          179 ms           10 bytes_per_second=357.212Mi/s items_per_second=5.85256M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time_stddev               26.0 ms         26.0 ms           10 bytes_per_second=95.4043Mi/s items_per_second=1.5631M/s pinned=0 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:1024/manual_time_cv                  15.18 %         15.18 %            10 bytes_per_second=24.64% items_per_second=24.64% pinned=0.00% rigtorp-2.0.1
+throughput/boost/bytes:64/cap:1024/manual_time                         133 ms          133 ms            5 bytes_per_second=480.181Mi/s items_per_second=7.86729M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         136 ms          136 ms            5 bytes_per_second=471.921Mi/s items_per_second=7.73196M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         131 ms          131 ms            5 bytes_per_second=488.466Mi/s items_per_second=8.00303M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         128 ms          128 ms            5 bytes_per_second=499.475Mi/s items_per_second=8.1834M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         131 ms          131 ms            5 bytes_per_second=489.672Mi/s items_per_second=8.02279M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         131 ms          131 ms            5 bytes_per_second=488.427Mi/s items_per_second=8.00238M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         132 ms          132 ms            5 bytes_per_second=486.189Mi/s items_per_second=7.96572M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         130 ms          130 ms            5 bytes_per_second=492.327Mi/s items_per_second=8.06628M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         130 ms          130 ms            5 bytes_per_second=493.253Mi/s items_per_second=8.08146M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time                         131 ms          131 ms            5 bytes_per_second=489.742Mi/s items_per_second=8.02394M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time_mean                    131 ms          131 ms           10 bytes_per_second=487.965Mi/s items_per_second=7.99483M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time_median                  131 ms          131 ms           10 bytes_per_second=489.069Mi/s items_per_second=8.01291M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time_stddev                 2.04 ms         2.04 ms           10 bytes_per_second=7.50669Mi/s items_per_second=122.99k/s pinned=0 boost-1_83
+throughput/boost/bytes:64/cap:1024/manual_time_cv                     1.56 %          1.56 %            10 bytes_per_second=1.54% items_per_second=1.54% pinned=0.00% boost-1_83
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                114 ms          114 ms            7 bytes_per_second=2.1977Gi/s items_per_second=9.21783M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                114 ms          114 ms            7 bytes_per_second=2.19876Gi/s items_per_second=9.22226M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                114 ms          114 ms            7 bytes_per_second=2.19027Gi/s items_per_second=9.18667M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                113 ms          113 ms            7 bytes_per_second=2.20901Gi/s items_per_second=9.26524M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                117 ms          117 ms            7 bytes_per_second=2.13885Gi/s items_per_second=8.97097M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                109 ms          109 ms            7 bytes_per_second=2.29227Gi/s items_per_second=9.61447M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time               43.2 ms         43.2 ms            7 bytes_per_second=5.78489Gi/s items_per_second=24.2636M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                119 ms          119 ms            7 bytes_per_second=2.09331Gi/s items_per_second=8.78M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                117 ms          117 ms            7 bytes_per_second=2.14304Gi/s items_per_second=8.98854M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time                108 ms          108 ms            7 bytes_per_second=2.30839Gi/s items_per_second=9.6821M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time_mean           107 ms          107 ms           10 bytes_per_second=2.55565Gi/s items_per_second=10.7192M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time_median         114 ms          114 ms           10 bytes_per_second=2.19823Gi/s items_per_second=9.22005M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time_stddev        22.6 ms         22.6 ms           10 bytes_per_second=1.13653Gi/s items_per_second=4.76696M/s pinned=0 lobwire/pad64
+throughput/lobwire_pad64/bytes:256/cap:1024/manual_time_cv           21.16 %         21.16 %            10 bytes_per_second=44.47% items_per_second=44.47% pinned=0.00% lobwire/pad64
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               110 ms          110 ms            7 bytes_per_second=2.26275Gi/s items_per_second=9.49066M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               116 ms          116 ms            7 bytes_per_second=2.1578Gi/s items_per_second=9.05045M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               115 ms          115 ms            7 bytes_per_second=2.17179Gi/s items_per_second=9.10914M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               115 ms          115 ms            7 bytes_per_second=2.17006Gi/s items_per_second=9.10187M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               109 ms          109 ms            7 bytes_per_second=2.29316Gi/s items_per_second=9.61822M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               116 ms          116 ms            7 bytes_per_second=2.16125Gi/s items_per_second=9.06495M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               116 ms          116 ms            7 bytes_per_second=2.14608Gi/s items_per_second=9.00132M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               115 ms          115 ms            7 bytes_per_second=2.17876Gi/s items_per_second=9.13839M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time               112 ms          112 ms            7 bytes_per_second=2.22618Gi/s items_per_second=9.33728M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time              98.6 ms         98.6 ms            7 bytes_per_second=2.53514Gi/s items_per_second=10.6332M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time_mean          112 ms          112 ms           10 bytes_per_second=2.2303Gi/s items_per_second=9.35454M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time_median        115 ms          115 ms           10 bytes_per_second=2.17527Gi/s items_per_second=9.12376M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time_stddev       5.43 ms         5.43 ms           10 bytes_per_second=120.572Mi/s items_per_second=493.863k/s pinned=0 lobwire/pad128
+throughput/lobwire_pad128/bytes:256/cap:1024/manual_time_cv           4.83 %          4.83 %            10 bytes_per_second=5.28% items_per_second=5.28% pinned=0.00% lobwire/pad128
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     32.8 ms         32.8 ms           17 bytes_per_second=7.61406Gi/s items_per_second=31.9357M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     37.1 ms         37.1 ms           17 bytes_per_second=6.74231Gi/s items_per_second=28.2793M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     26.3 ms         26.3 ms           17 bytes_per_second=9.49154Gi/s items_per_second=39.8104M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     77.1 ms         77.1 ms           17 bytes_per_second=3.24365Gi/s items_per_second=13.6049M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     39.0 ms         39.0 ms           17 bytes_per_second=6.41473Gi/s items_per_second=26.9053M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     30.0 ms         30.0 ms           17 bytes_per_second=8.34159Gi/s items_per_second=34.9872M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     40.9 ms         40.9 ms           17 bytes_per_second=6.11814Gi/s items_per_second=25.6613M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     55.3 ms         55.3 ms           17 bytes_per_second=4.52385Gi/s items_per_second=18.9744M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                     56.9 ms         56.9 ms           17 bytes_per_second=4.39196Gi/s items_per_second=18.4212M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time                      133 ms          133 ms           17 bytes_per_second=1.8752Gi/s items_per_second=7.86514M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time_mean                52.9 ms         52.9 ms           10 bytes_per_second=5.8757Gi/s items_per_second=24.6445M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time_median              39.9 ms         39.9 ms           10 bytes_per_second=6.26644Gi/s items_per_second=26.2833M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time_stddev              32.1 ms         32.1 ms           10 bytes_per_second=2.36262Gi/s items_per_second=9.90956M/s pinned=0 rigtorp-2.0.1
+throughput/rigtorp/bytes:256/cap:1024/manual_time_cv                 60.80 %         60.80 %            10 bytes_per_second=40.21% items_per_second=40.21% pinned=0.00% rigtorp-2.0.1
+throughput/boost/bytes:256/cap:1024/manual_time                        173 ms          173 ms            4 bytes_per_second=1.44798Gi/s items_per_second=6.07328M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        172 ms          172 ms            4 bytes_per_second=1.45522Gi/s items_per_second=6.10365M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        171 ms          171 ms            4 bytes_per_second=1.46193Gi/s items_per_second=6.13178M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        173 ms          173 ms            4 bytes_per_second=1.44201Gi/s items_per_second=6.04822M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        174 ms          174 ms            4 bytes_per_second=1.43857Gi/s items_per_second=6.03381M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        172 ms          172 ms            4 bytes_per_second=1.45712Gi/s items_per_second=6.11162M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        171 ms          171 ms            4 bytes_per_second=1.4612Gi/s items_per_second=6.1287M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        174 ms          174 ms            4 bytes_per_second=1.43928Gi/s items_per_second=6.03679M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        172 ms          172 ms            4 bytes_per_second=1.45469Gi/s items_per_second=6.10142M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time                        160 ms          160 ms            4 bytes_per_second=1.5618Gi/s items_per_second=6.55066M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time_mean                   171 ms          171 ms           10 bytes_per_second=1.46198Gi/s items_per_second=6.13199M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time_median                 172 ms          172 ms           10 bytes_per_second=1.45496Gi/s items_per_second=6.10254M/s pinned=1 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time_stddev                4.01 ms         4.01 ms           10 bytes_per_second=36.9909Mi/s items_per_second=151.515k/s pinned=0 boost-1_83
+throughput/boost/bytes:256/cap:1024/manual_time_cv                    2.34 %          2.34 %            10 bytes_per_second=2.47% items_per_second=2.47% pinned=0.00% boost-1_83
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                40.7 ms         40.7 ms           19 bytes_per_second=196.779Mi/s items_per_second=25.7922M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                38.9 ms         38.9 ms           19 bytes_per_second=205.623Mi/s items_per_second=26.9514M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                39.9 ms         39.9 ms           19 bytes_per_second=200.646Mi/s items_per_second=26.2991M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                38.4 ms         38.4 ms           19 bytes_per_second=208.381Mi/s items_per_second=27.3129M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                40.1 ms         40.1 ms           19 bytes_per_second=199.7Mi/s items_per_second=26.1751M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                39.5 ms         39.5 ms           19 bytes_per_second=202.51Mi/s items_per_second=26.5434M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                36.2 ms         36.2 ms           19 bytes_per_second=221.298Mi/s items_per_second=29.0059M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                42.2 ms         42.2 ms           19 bytes_per_second=189.597Mi/s items_per_second=24.8508M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                37.9 ms         37.9 ms           19 bytes_per_second=211.208Mi/s items_per_second=27.6834M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time                36.6 ms         36.5 ms           19 bytes_per_second=218.873Mi/s items_per_second=28.6881M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time_mean           39.0 ms         39.0 ms           10 bytes_per_second=205.461Mi/s items_per_second=26.9302M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time_median         39.2 ms         39.2 ms           10 bytes_per_second=204.066Mi/s items_per_second=26.7474M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time_stddev         1.85 ms         1.85 ms           10 bytes_per_second=9.80019Mi/s items_per_second=1.28453M/s pinned=0 lobwire/pad64
+throughput/lobwire_pad64/bytes:8/cap:65536/manual_time_cv             4.74 %          4.74 %            10 bytes_per_second=4.77% items_per_second=4.77% pinned=0.00% lobwire/pad64
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               42.4 ms         42.4 ms           20 bytes_per_second=188.861Mi/s items_per_second=24.7544M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               35.7 ms         35.7 ms           20 bytes_per_second=224.2Mi/s items_per_second=29.3863M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               42.5 ms         42.5 ms           20 bytes_per_second=188.185Mi/s items_per_second=24.6658M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               40.6 ms         40.6 ms           20 bytes_per_second=197.103Mi/s items_per_second=25.8346M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               40.6 ms         40.6 ms           20 bytes_per_second=197.242Mi/s items_per_second=25.8529M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               42.4 ms         42.4 ms           20 bytes_per_second=188.606Mi/s items_per_second=24.7209M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               38.0 ms         38.0 ms           20 bytes_per_second=210.38Mi/s items_per_second=27.575M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               40.7 ms         40.7 ms           20 bytes_per_second=196.425Mi/s items_per_second=25.7458M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               41.0 ms         41.0 ms           20 bytes_per_second=195.325Mi/s items_per_second=25.6016M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time               42.7 ms         42.7 ms           20 bytes_per_second=187.475Mi/s items_per_second=24.5727M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time_mean          40.7 ms         40.6 ms           10 bytes_per_second=197.38Mi/s items_per_second=25.871M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time_median        40.8 ms         40.8 ms           10 bytes_per_second=195.875Mi/s items_per_second=25.6737M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time_stddev        2.24 ms         2.24 ms           10 bytes_per_second=11.6702Mi/s items_per_second=1.52964M/s pinned=0 lobwire/pad128
+throughput/lobwire_pad128/bytes:8/cap:65536/manual_time_cv            5.52 %          5.52 %            10 bytes_per_second=5.91% items_per_second=5.91% pinned=0.00% lobwire/pad128
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      49.2 ms         49.2 ms           14 bytes_per_second=162.689Mi/s items_per_second=21.324M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      51.2 ms         51.2 ms           14 bytes_per_second=156.264Mi/s items_per_second=20.4819M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      51.3 ms         51.3 ms           14 bytes_per_second=155.931Mi/s items_per_second=20.4382M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      51.0 ms         51.0 ms           14 bytes_per_second=156.725Mi/s items_per_second=20.5422M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      50.1 ms         50.1 ms           14 bytes_per_second=159.786Mi/s items_per_second=20.9435M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      50.1 ms         50.1 ms           14 bytes_per_second=159.674Mi/s items_per_second=20.9288M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      51.3 ms         51.3 ms           14 bytes_per_second=156.08Mi/s items_per_second=20.4577M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      48.2 ms         48.2 ms           14 bytes_per_second=165.814Mi/s items_per_second=21.7336M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      51.3 ms         51.3 ms           14 bytes_per_second=155.823Mi/s items_per_second=20.4241M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time                      50.5 ms         50.5 ms           14 bytes_per_second=158.406Mi/s items_per_second=20.7625M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time_mean                 50.4 ms         50.4 ms           10 bytes_per_second=158.719Mi/s items_per_second=20.8036M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time_median               50.8 ms         50.8 ms           10 bytes_per_second=157.565Mi/s items_per_second=20.6524M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time_stddev               1.05 ms         1.05 ms           10 bytes_per_second=3.35627Mi/s items_per_second=439.913k/s pinned=0 rigtorp-2.0.1
+throughput/rigtorp/bytes:8/cap:65536/manual_time_cv                   2.07 %          2.07 %            10 bytes_per_second=2.11% items_per_second=2.11% pinned=0.00% rigtorp-2.0.1
+throughput/boost/bytes:8/cap:65536/manual_time                        13.5 ms         13.5 ms           49 bytes_per_second=593.362Mi/s items_per_second=77.7732M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        36.3 ms         36.3 ms           49 bytes_per_second=220.176Mi/s items_per_second=28.8589M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        18.2 ms         18.2 ms           49 bytes_per_second=440.596Mi/s items_per_second=57.7498M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        15.3 ms         15.3 ms           49 bytes_per_second=523.041Mi/s items_per_second=68.5561M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        14.7 ms         14.7 ms           49 bytes_per_second=544.058Mi/s items_per_second=71.3107M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        16.3 ms         16.3 ms           49 bytes_per_second=490.44Mi/s items_per_second=64.283M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        15.6 ms         15.6 ms           49 bytes_per_second=513.791Mi/s items_per_second=67.3436M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        16.3 ms         16.3 ms           49 bytes_per_second=490.942Mi/s items_per_second=64.3488M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        52.1 ms         52.1 ms           49 bytes_per_second=153.576Mi/s items_per_second=20.1295M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time                        30.9 ms         30.9 ms           49 bytes_per_second=259.139Mi/s items_per_second=33.9659M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time_mean                   22.9 ms         22.9 ms           10 bytes_per_second=422.912Mi/s items_per_second=55.4319M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time_median                 16.3 ms         16.3 ms           10 bytes_per_second=490.691Mi/s items_per_second=64.3159M/s pinned=1 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time_stddev                 12.8 ms         12.8 ms           10 bytes_per_second=153.471Mi/s items_per_second=20.1158M/s pinned=0 boost-1_83
+throughput/boost/bytes:8/cap:65536/manual_time_cv                    55.84 %         55.84 %            10 bytes_per_second=36.29% items_per_second=36.29% pinned=0.00% boost-1_83
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               82.6 ms         82.6 ms           10 bytes_per_second=774.372Mi/s items_per_second=12.6873M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               82.2 ms         82.2 ms           10 bytes_per_second=778.603Mi/s items_per_second=12.7566M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               75.8 ms         75.8 ms           10 bytes_per_second=844.55Mi/s items_per_second=13.8371M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               62.2 ms         62.2 ms           10 bytes_per_second=1.00428Gi/s items_per_second=16.849M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               73.1 ms         73.1 ms           10 bytes_per_second=875.902Mi/s items_per_second=14.3508M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               85.5 ms         85.5 ms           10 bytes_per_second=748.201Mi/s items_per_second=12.2585M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               75.3 ms         75.3 ms           10 bytes_per_second=849.865Mi/s items_per_second=13.9242M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               77.6 ms         77.6 ms           10 bytes_per_second=824.318Mi/s items_per_second=13.5056M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               87.8 ms         87.8 ms           10 bytes_per_second=729.078Mi/s items_per_second=11.9452M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time               74.9 ms         74.9 ms           10 bytes_per_second=854.686Mi/s items_per_second=14.0032M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time_mean          77.7 ms         77.7 ms           10 bytes_per_second=830.795Mi/s items_per_second=13.6117M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time_median        76.7 ms         76.7 ms           10 bytes_per_second=834.434Mi/s items_per_second=13.6714M/s pinned=1 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time_stddev        7.35 ms         7.35 ms           10 bytes_per_second=85.1894Mi/s items_per_second=1.39574M/s pinned=0 lobwire/pad64
+throughput/lobwire_pad64/bytes:64/cap:65536/manual_time_cv            9.45 %          9.46 %            10 bytes_per_second=10.25% items_per_second=10.25% pinned=0.00% lobwire/pad64
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              87.5 ms         87.5 ms           10 bytes_per_second=731.517Mi/s items_per_second=11.9852M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              75.9 ms         75.9 ms           10 bytes_per_second=843.756Mi/s items_per_second=13.8241M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              80.8 ms         80.8 ms           10 bytes_per_second=792.466Mi/s items_per_second=12.9838M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              81.9 ms         81.9 ms           10 bytes_per_second=781.012Mi/s items_per_second=12.7961M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              87.5 ms         87.5 ms           10 bytes_per_second=731.289Mi/s items_per_second=11.9814M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              84.6 ms         84.6 ms           10 bytes_per_second=756.704Mi/s items_per_second=12.3978M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              87.5 ms         87.5 ms           10 bytes_per_second=731.651Mi/s items_per_second=11.9874M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              84.7 ms         84.7 ms           10 bytes_per_second=755.932Mi/s items_per_second=12.3852M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              77.0 ms         77.0 ms           10 bytes_per_second=831.067Mi/s items_per_second=13.6162M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time              84.0 ms         84.0 ms           10 bytes_per_second=762.001Mi/s items_per_second=12.4846M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time_mean         83.1 ms         83.1 ms           10 bytes_per_second=771.739Mi/s items_per_second=12.6442M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time_median       84.3 ms         84.3 ms           10 bytes_per_second=759.352Mi/s items_per_second=12.4412M/s pinned=1 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time_stddev       4.21 ms         4.21 ms           10 bytes_per_second=40.3507Mi/s items_per_second=661.106k/s pinned=0 lobwire/pad128
+throughput/lobwire_pad128/bytes:64/cap:65536/manual_time_cv           5.07 %          5.07 %            10 bytes_per_second=5.23% items_per_second=5.23% pinned=0.00% lobwire/pad128
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      154 ms          154 ms           10 bytes_per_second=415.416Mi/s items_per_second=6.80618M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      150 ms          150 ms           10 bytes_per_second=426.155Mi/s items_per_second=6.98213M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      150 ms          150 ms           10 bytes_per_second=426.3Mi/s items_per_second=6.98449M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      149 ms          149 ms           10 bytes_per_second=429.834Mi/s items_per_second=7.0424M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      138 ms          138 ms           10 bytes_per_second=463.34Mi/s items_per_second=7.59136M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      150 ms          150 ms           10 bytes_per_second=426.283Mi/s items_per_second=6.98422M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      132 ms          132 ms           10 bytes_per_second=485.696Mi/s items_per_second=7.95765M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      105 ms          105 ms           10 bytes_per_second=609.826Mi/s items_per_second=9.9914M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                      124 ms          124 ms           10 bytes_per_second=516.687Mi/s items_per_second=8.4654M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time                     76.3 ms         76.3 ms           10 bytes_per_second=838.683Mi/s items_per_second=13.741M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time_mean                 133 ms          133 ms           10 bytes_per_second=503.822Mi/s items_per_second=8.25462M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time_median               144 ms          144 ms           10 bytes_per_second=446.587Mi/s items_per_second=7.31688M/s pinned=1 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time_stddev              25.1 ms         25.1 ms           10 bytes_per_second=132.012Mi/s items_per_second=2.16289M/s pinned=0 rigtorp-2.0.1
+throughput/rigtorp/bytes:64/cap:65536/manual_time_cv                 18.93 %         18.93 %            10 bytes_per_second=26.20% items_per_second=26.20% pinned=0.00% rigtorp-2.0.1
+throughput/boost/bytes:64/cap:65536/manual_time                        147 ms          147 ms            5 bytes_per_second=436.126Mi/s items_per_second=7.14549M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        148 ms          148 ms            5 bytes_per_second=432.664Mi/s items_per_second=7.08877M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        148 ms          148 ms            5 bytes_per_second=431.269Mi/s items_per_second=7.0659M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        150 ms          150 ms            5 bytes_per_second=426.294Mi/s items_per_second=6.9844M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        145 ms          145 ms            5 bytes_per_second=441.34Mi/s items_per_second=7.23092M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        149 ms          149 ms            5 bytes_per_second=430.45Mi/s items_per_second=7.05249M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        149 ms          149 ms            5 bytes_per_second=429.826Mi/s items_per_second=7.04227M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        149 ms          149 ms            5 bytes_per_second=430.527Mi/s items_per_second=7.05375M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        149 ms          149 ms            5 bytes_per_second=428.956Mi/s items_per_second=7.02802M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time                        136 ms          136 ms            5 bytes_per_second=471.134Mi/s items_per_second=7.71906M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time_mean                   147 ms          147 ms           10 bytes_per_second=435.858Mi/s items_per_second=7.14111M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time_median                 149 ms          149 ms           10 bytes_per_second=430.898Mi/s items_per_second=7.05983M/s pinned=1 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time_stddev                4.15 ms         4.15 ms           10 bytes_per_second=13.0765Mi/s items_per_second=214.245k/s pinned=0 boost-1_83
+throughput/boost/bytes:64/cap:65536/manual_time_cv                    2.82 %          2.83 %            10 bytes_per_second=3.00% items_per_second=3.00% pinned=0.00% boost-1_83
+closed lobwire64 run 0: p99=768ns
+closed lobwire128 run 0: p99=827ns
+closed rigtorp run 0: p99=723ns
+closed boost run 0: p99=804ns
+open lobwire64 run 0: p99=643ns
+open lobwire128 run 0: p99=676ns
+open rigtorp run 0: p99=620ns
+open boost run 0: p99=628ns
+closed lobwire64 run 1: p99=810ns
+closed lobwire128 run 1: p99=795ns
+closed rigtorp run 1: p99=752ns
+closed boost run 1: p99=922ns
+open lobwire64 run 1: p99=765ns
+open lobwire128 run 1: p99=748ns
+open rigtorp run 1: p99=623ns
+open boost run 1: p99=602ns
+closed lobwire64 run 2: p99=852ns
+closed lobwire128 run 2: p99=762ns
+closed rigtorp run 2: p99=771ns
+closed boost run 2: p99=807ns
+open lobwire64 run 2: p99=738ns
+open lobwire128 run 2: p99=720ns
+open rigtorp run 2: p99=648ns
+open boost run 2: p99=636ns
+closed lobwire64 run 3: p99=783ns
+closed lobwire128 run 3: p99=851ns
+closed rigtorp run 3: p99=676ns
+closed boost run 3: p99=882ns
+open lobwire64 run 3: p99=650ns
+open lobwire128 run 3: p99=715ns
+open rigtorp run 3: p99=658ns
+open boost run 3: p99=704ns
+closed lobwire64 run 4: p99=830ns
+closed lobwire128 run 4: p99=814ns
+closed rigtorp run 4: p99=739ns
+closed boost run 4: p99=756ns
+open lobwire64 run 4: p99=665ns
+open lobwire128 run 4: p99=608ns
+open rigtorp run 4: p99=623ns
+open boost run 4: p99=684ns
+closed lobwire64 run 5: p99=727ns
+closed lobwire128 run 5: p99=833ns
+closed rigtorp run 5: p99=722ns
+closed boost run 5: p99=795ns
+open lobwire64 run 5: p99=736ns
+open lobwire128 run 5: p99=740ns
+open rigtorp run 5: p99=647ns
+open boost run 5: p99=592ns
+closed lobwire64 run 6: p99=826ns
+closed lobwire128 run 6: p99=826ns
+closed rigtorp run 6: p99=697ns
+closed boost run 6: p99=812ns
+open lobwire64 run 6: p99=698ns
+open lobwire128 run 6: p99=652ns
+open rigtorp run 6: p99=652ns
+open boost run 6: p99=701ns
+closed lobwire64 run 7: p99=768ns
+closed lobwire128 run 7: p99=824ns
+closed rigtorp run 7: p99=723ns
+closed boost run 7: p99=761ns
+open lobwire64 run 7: p99=777ns
+open lobwire128 run 7: p99=744ns
+open rigtorp run 7: p99=627ns
+open boost run 7: p99=621ns
+closed lobwire64 run 8: p99=796ns
+closed lobwire128 run 8: p99=734ns
+closed rigtorp run 8: p99=773ns
+closed boost run 8: p99=817ns
+open lobwire64 run 8: p99=679ns
+open lobwire128 run 8: p99=730ns
+open rigtorp run 8: p99=708ns
+open boost run 8: p99=671ns
+closed lobwire64 run 9: p99=736ns
+closed lobwire128 run 9: p99=791ns
+closed rigtorp run 9: p99=628ns
+closed boost run 9: p99=796ns
+open lobwire64 run 9: p99=697ns
+open lobwire128 run 9: p99=742ns
+open rigtorp run 9: p99=513ns
+open boost run 9: p99=718ns
+results: results/aws-c7i-metal-24xl/latency-p16
+closed lobwire64 run 0: p99=768ns
+closed lobwire128 run 0: p99=773ns
+closed rigtorp run 0: p99=809ns
+closed boost run 0: p99=898ns
+open lobwire64 run 0: p99=688ns
+open lobwire128 run 0: p99=758ns
+open rigtorp run 0: p99=638ns
+open boost run 0: p99=782ns
+closed lobwire64 run 1: p99=763ns
+closed lobwire128 run 1: p99=826ns
+closed rigtorp run 1: p99=678ns
+closed boost run 1: p99=933ns
+open lobwire64 run 1: p99=748ns
+open lobwire128 run 1: p99=714ns
+open rigtorp run 1: p99=601ns
+open boost run 1: p99=850ns
+closed lobwire64 run 2: p99=759ns
+closed lobwire128 run 2: p99=730ns
+closed rigtorp run 2: p99=699ns
+closed boost run 2: p99=895ns
+open lobwire64 run 2: p99=693ns
+open lobwire128 run 2: p99=660ns
+open rigtorp run 2: p99=616ns
+open boost run 2: p99=873ns
+closed lobwire64 run 3: p99=724ns
+closed lobwire128 run 3: p99=767ns
+closed rigtorp run 3: p99=668ns
+closed boost run 3: p99=1003ns
+open lobwire64 run 3: p99=680ns
+open lobwire128 run 3: p99=701ns
+open rigtorp run 3: p99=608ns
+open boost run 3: p99=1057ns
+closed lobwire64 run 4: p99=788ns
+closed lobwire128 run 4: p99=791ns
+closed rigtorp run 4: p99=686ns
+closed boost run 4: p99=850ns
+open lobwire64 run 4: p99=722ns
+open lobwire128 run 4: p99=696ns
+open rigtorp run 4: p99=663ns
+open boost run 4: p99=906ns
+closed lobwire64 run 5: p99=732ns
+closed lobwire128 run 5: p99=773ns
+closed rigtorp run 5: p99=809ns
+closed boost run 5: p99=888ns
+open lobwire64 run 5: p99=721ns
+open lobwire128 run 5: p99=691ns
+open rigtorp run 5: p99=743ns
+open boost run 5: p99=879ns
+closed lobwire64 run 6: p99=826ns
+closed lobwire128 run 6: p99=812ns
+closed rigtorp run 6: p99=776ns
+closed boost run 6: p99=948ns
+open lobwire64 run 6: p99=665ns
+open lobwire128 run 6: p99=740ns
+open rigtorp run 6: p99=661ns
+open boost run 6: p99=1009ns
+closed lobwire64 run 7: p99=839ns
+closed lobwire128 run 7: p99=835ns
+closed rigtorp run 7: p99=718ns
+closed boost run 7: p99=1015ns
+open lobwire64 run 7: p99=661ns
+open lobwire128 run 7: p99=739ns
+open rigtorp run 7: p99=671ns
+open boost run 7: p99=823ns
+closed lobwire64 run 8: p99=869ns
+closed lobwire128 run 8: p99=773ns
+closed rigtorp run 8: p99=678ns
+closed boost run 8: p99=963ns
+open lobwire64 run 8: p99=681ns
+open lobwire128 run 8: p99=665ns
+open rigtorp run 8: p99=684ns
+open boost run 8: p99=981ns
+closed lobwire64 run 9: p99=790ns
+closed lobwire128 run 9: p99=830ns
+closed rigtorp run 9: p99=798ns
+closed boost run 9: p99=933ns
+open lobwire64 run 9: p99=795ns
+open lobwire128 run 9: p99=709ns
+open rigtorp run 9: p99=702ns
+open boost run 9: p99=833ns
+results: results/aws-c7i-metal-24xl/latency-p64
+closed lobwire64 run 0: p99=903ns
+closed lobwire128 run 0: p99=925ns
+closed rigtorp run 0: p99=824ns
+closed boost run 0: p99=813ns
+open lobwire64 run 0: p99=745ns
+open lobwire128 run 0: p99=746ns
+open rigtorp run 0: p99=821ns
+open boost run 0: p99=765ns
+closed lobwire64 run 1: p99=890ns
+closed lobwire128 run 1: p99=933ns
+closed rigtorp run 1: p99=883ns
+closed boost run 1: p99=1031ns
+open lobwire64 run 1: p99=790ns
+open lobwire128 run 1: p99=770ns
+open rigtorp run 1: p99=779ns
+open boost run 1: p99=812ns
+closed lobwire64 run 2: p99=823ns
+closed lobwire128 run 2: p99=860ns
+closed rigtorp run 2: p99=824ns
+closed boost run 2: p99=1045ns
+open lobwire64 run 2: p99=758ns
+open lobwire128 run 2: p99=776ns
+open rigtorp run 2: p99=800ns
+open boost run 2: p99=893ns
+closed lobwire64 run 3: p99=908ns
+closed lobwire128 run 3: p99=743ns
+closed rigtorp run 3: p99=848ns
+closed boost run 3: p99=814ns
+open lobwire64 run 3: p99=815ns
+open lobwire128 run 3: p99=757ns
+open rigtorp run 3: p99=823ns
+open boost run 3: p99=890ns
+closed lobwire64 run 4: p99=907ns
+closed lobwire128 run 4: p99=854ns
+closed rigtorp run 4: p99=818ns
+closed boost run 4: p99=945ns
+open lobwire64 run 4: p99=770ns
+open lobwire128 run 4: p99=870ns
+open rigtorp run 4: p99=765ns
+open boost run 4: p99=842ns
+closed lobwire64 run 5: p99=729ns
+closed lobwire128 run 5: p99=920ns
+closed rigtorp run 5: p99=912ns
+closed boost run 5: p99=1012ns
+open lobwire64 run 5: p99=820ns
+open lobwire128 run 5: p99=775ns
+open rigtorp run 5: p99=788ns
+open boost run 5: p99=799ns
+closed lobwire64 run 6: p99=810ns
+closed lobwire128 run 6: p99=864ns
+closed rigtorp run 6: p99=800ns
+closed boost run 6: p99=968ns
+open lobwire64 run 6: p99=860ns
+open lobwire128 run 6: p99=728ns
+open rigtorp run 6: p99=827ns
+open boost run 6: p99=793ns
+closed lobwire64 run 7: p99=909ns
+closed lobwire128 run 7: p99=814ns
+closed rigtorp run 7: p99=873ns
+closed boost run 7: p99=879ns
+open lobwire64 run 7: p99=769ns
+open lobwire128 run 7: p99=748ns
+open rigtorp run 7: p99=762ns
+open boost run 7: p99=831ns
+closed lobwire64 run 8: p99=868ns
+closed lobwire128 run 8: p99=814ns
+closed rigtorp run 8: p99=868ns
+closed boost run 8: p99=1064ns
+open lobwire64 run 8: p99=710ns
+open lobwire128 run 8: p99=770ns
+open rigtorp run 8: p99=775ns
+open boost run 8: p99=907ns
+closed lobwire64 run 9: p99=888ns
+closed lobwire128 run 9: p99=903ns
+closed rigtorp run 9: p99=803ns
+closed boost run 9: p99=950ns
+open lobwire64 run 9: p99=801ns
+open lobwire128 run 9: p99=674ns
+open rigtorp run 9: p99=768ns
+open boost run 9: p99=753ns
+results: results/aws-c7i-metal-24xl/latency-p256
+open lobwire64 run 0: p99=660ns
+open lobwire128 run 0: p99=716ns
+open rigtorp run 0: p99=709ns
+open boost run 0: p99=738ns
+open lobwire64 run 1: p99=788ns
+open lobwire128 run 1: p99=677ns
+open rigtorp run 1: p99=657ns
+open boost run 1: p99=740ns
+open lobwire64 run 2: p99=747ns
+open lobwire128 run 2: p99=737ns
+open rigtorp run 2: p99=635ns
+open boost run 2: p99=877ns
+open lobwire64 run 3: p99=740ns
+open lobwire128 run 3: p99=699ns
+open rigtorp run 3: p99=594ns
+open boost run 3: p99=689ns
+open lobwire64 run 4: p99=737ns
+open lobwire128 run 4: p99=757ns
+open rigtorp run 4: p99=611ns
+open boost run 4: p99=755ns
+open lobwire64 run 5: p99=701ns
+open lobwire128 run 5: p99=663ns
+open rigtorp run 5: p99=610ns
+open boost run 5: p99=699ns
+open lobwire64 run 6: p99=736ns
+open lobwire128 run 6: p99=696ns
+open rigtorp run 6: p99=687ns
+open boost run 6: p99=690ns
+open lobwire64 run 7: p99=706ns
+open lobwire128 run 7: p99=701ns
+open rigtorp run 7: p99=638ns
+open boost run 7: p99=683ns
+open lobwire64 run 8: p99=703ns
+open lobwire128 run 8: p99=727ns
+open rigtorp run 8: p99=623ns
+open boost run 8: p99=758ns
+open lobwire64 run 9: p99=696ns
+open lobwire128 run 9: p99=746ns
+open rigtorp run 9: p99=606ns
+open boost run 9: p99=673ns
+results: results/aws-c7i-metal-24xl/latency-p64-open-r500000
+open lobwire64 run 0: p99=885ns
+open lobwire128 run 0: p99=888ns
+open rigtorp run 0: p99=826ns
+open boost run 0: p99=863ns
+open lobwire64 run 1: p99=781ns
+open lobwire128 run 1: p99=984ns
+open rigtorp run 1: p99=673ns
+open boost run 1: p99=993ns
+open lobwire64 run 2: p99=940ns
+open lobwire128 run 2: p99=894ns
+open rigtorp run 2: p99=805ns
+open boost run 2: p99=960ns
+open lobwire64 run 3: p99=886ns
+open lobwire128 run 3: p99=948ns
+open rigtorp run 3: p99=570ns
+open boost run 3: p99=905ns
+open lobwire64 run 4: p99=976ns
+open lobwire128 run 4: p99=925ns
+open rigtorp run 4: p99=886ns
+open boost run 4: p99=898ns
+open lobwire64 run 5: p99=934ns
+open lobwire128 run 5: p99=937ns
+open rigtorp run 5: p99=646ns
+open boost run 5: p99=986ns
+open lobwire64 run 6: p99=905ns
+open lobwire128 run 6: p99=935ns
+open rigtorp run 6: p99=794ns
+open boost run 6: p99=959ns
+open lobwire64 run 7: p99=898ns
+open lobwire128 run 7: p99=958ns
+open rigtorp run 7: p99=770ns
+open boost run 7: p99=863ns
+open lobwire64 run 8: p99=913ns
+open lobwire128 run 8: p99=917ns
+open rigtorp run 8: p99=671ns
+open boost run 8: p99=1045ns
+open lobwire64 run 9: p99=901ns
+open lobwire128 run 9: p99=981ns
+open rigtorp run 9: p99=843ns
+open boost run 9: p99=914ns
+results: results/aws-c7i-metal-24xl/latency-p64-open-r1500000
+open lobwire64 run 0: p99=993ns
+open lobwire128 run 0: p99=944ns
+open rigtorp run 0: p99=912ns
+open boost run 0: p99=930ns
+open lobwire64 run 1: p99=871ns
+open lobwire128 run 1: p99=923ns
+open rigtorp run 1: p99=843ns
+open boost run 1: p99=939ns
+open lobwire64 run 2: p99=868ns
+open lobwire128 run 2: p99=920ns
+open rigtorp run 2: p99=816ns
+open boost run 2: p99=837ns
+open lobwire64 run 3: p99=794ns
+open lobwire128 run 3: p99=873ns
+open rigtorp run 3: p99=725ns
+open boost run 3: p99=946ns
+open lobwire64 run 4: p99=915ns
+open lobwire128 run 4: p99=933ns
+open rigtorp run 4: p99=885ns
+open boost run 4: p99=914ns
+open lobwire64 run 5: p99=795ns
+open lobwire128 run 5: p99=824ns
+open rigtorp run 5: p99=906ns
+open boost run 5: p99=983ns
+open lobwire64 run 6: p99=869ns
+open lobwire128 run 6: p99=903ns
+open rigtorp run 6: p99=883ns
+open boost run 6: p99=885ns
+open lobwire64 run 7: p99=893ns
+open lobwire128 run 7: p99=907ns
+open rigtorp run 7: p99=780ns
+open boost run 7: p99=915ns
+open lobwire64 run 8: p99=851ns
+open lobwire128 run 8: p99=855ns
+open rigtorp run 8: p99=783ns
+open boost run 8: p99=1005ns
+open lobwire64 run 9: p99=894ns
+open lobwire128 run 9: p99=973ns
+open rigtorp run 9: p99=917ns
+open boost run 9: p99=846ns
+results: results/aws-c7i-metal-24xl/latency-p64-open-r1800000
+RUN_RC=0

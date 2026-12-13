@@ -1,0 +1,30 @@
+# lobwire latency harness
+# run_index: 6
+# cpu: Intel(R) Xeon(R) Platinum 8488C
+# os: Linux 7.0.0-1021-aws x86_64
+# compiler: gcc 13.3.0
+# flags:  -O3 -DNDEBUG (Release)
+# boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+# counter: rdtsc (lfence-fenced)
+# invariant_counter: yes
+# hypervisor_flag: clear
+# ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+# resolution_ns: 0.416667
+# mlockall: yes
+# queue: lobwire64, capacity: 1024, payload_bytes: 256
+# mode: open (round trip, ns)
+# pinning: A=cpu2 B=cpu4
+# warmup_samples: 1000000
+# recorded_samples: 10000000
+# measured_seconds: 10.000000
+# target_rate: 1000000.000000
+# achieved_rate: 1000000.017333
+# publishable: yes
+pct            rtt_ns
+p50               645
+p90               768
+p99               860
+p99.9             896
+p99.99            918
+max              1034
+min               437

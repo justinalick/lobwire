@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: boost, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 19.999999
+#target_rate: 500000.000000
+#achieved_rate: 500000.030917
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,19.000,965.0,HISTFAAAA3F4nC2Ib2gbdRiA+76/393lX9OuyZJmxpKVrNZZRp1lljLcKENwqCiWMVxBQTaGQlHcF/0gMb3+McuOmtU0lC1k8SxnTUvM6shqLGeJIcYQg6sluqy0XSi1hqyGeIQaooP5wMMDj5W/amhoIG83PIL8X3goDmgLDSd2H43LHD5DAQkLOl2LRmfUm0zGk10XzwZgEVOo0AgNMqJ2RRVq2tPG9GlLwDBjn7Ddak89d6079lqiP3p6jYfC+dKXUBwGx1Xw1mB9EWq3cfwB8B/jQpgEvkHHMPVUsX6FVJ2M8BMJ/sxICqmOU9ccK35Fp5OsL0pr31H3fVb6gV7bYOVv6fhtWoyx7i+oX2RTl6lUJfN3mGKSxMcY+TMSrmPwUyolUJFJfhgDRUgtoPA1rPwBuRGoXlq+DsE30yOQeGv2vdQ9WIhBaoQ472NWJqUC60owtU21eJerraqCG/pcWVP/e992qLES0Ud+MU+O7ssEHhPmDM7PjdkrtqTXlJfbxbR5R2rNRg4F5i1r33eUKxZJsawkO6pLlu3EobWp1nrKvLl1MHRnP/+gzRcx+JMtvn8tgqc5/KNp9F6j766uVGoeH9EocmNmg4tUWPFPldfLZHLsdI5sXieyQqJTyP+K0k3Ym4TsHKyfi58XnhaeqHQGjII5o91Wl3Qyl9bMsFusWx1jatwO3aZOrkoKTJmsEh+rkHWmRCTq4Hw0y8o0SiMcz4S5eWaLiaoFNqxZYmNcTOPnPNolbo/jdXnOoZ1QTasCunHVni6kXlH5mrzaCUO+UWguW4sm4UnZJnbs9PuPuc4Vns++FB8G5Q3HDXC/v/xBPg6jn4DyG5SnIOGH+F9QFWG1DjOzUArB7hgW5yHK4/Qs8LMQ+gciNyBUgtok7LqhnIGIA5QweN7xXPCMwcKr4lDlhNhXeCHwVP3Z9Tbesvu4p6nQwqtzXJWTqJNJoQMLeAvK4AcRYjAkweCZCy8P2npeOf6ivXew591Tr7vhwxxc+siFa+DC36EAO5iDIvpQgSARcJksYg18pAZV3IIKZLEOMqZBgi0IQx0uiuCDIT+cOTnQdfqAqbel12rtbD9yoPWY/rDN2NfTf/TwKfvA8e6Ovq5u+1HrWWt3b9sRk9He2qmzWk1Wvc6uamFViPQhiGo0I0GO1SI24n5EC/4HuKFu/g==
