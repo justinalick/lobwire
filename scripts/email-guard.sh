@@ -45,6 +45,15 @@ while IFS= read -r hit; do
   fi
 done < <(git grep -InoE "${email_re}" -- . || true)
 
+echo "Checking tracked files for private key material"
+# Matches PEM/OpenSSH private key headers (RSA, EC, OPENSSH, ENCRYPTED, ...).
+# Only the path is printed, never the content.
+key_re='-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----'
+while IFS= read -r path; do
+  echo "::error::${path}: private key material in tracked file"
+  status=1
+done < <(git grep -IlE -e "${key_re}" -- . ':!scripts/email-guard.sh' || true)
+
 if [[ ${status} -eq 0 ]]; then
   echo "email-guard: OK"
 fi
