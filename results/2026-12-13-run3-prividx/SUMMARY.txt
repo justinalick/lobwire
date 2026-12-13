@@ -1,0 +1,47 @@
+Run 3: private-index A/B and perf counters, x86 (aws-c7i-metal-24xl)
+2026-12-13, Xeon Platinum 8488C, turbo off at 2.4 GHz, cores 2 and 4 isolated
+(isolcpus, nohz_full, rcu_nocbs), GCC 13.3 -O3, capacity 1024, closed loop,
+10 runs x 1e7 recorded samples per queue and payload, interleaved by run
+index. All 90 runs publishable. Code: commit 9e68806 (lobwire64p added).
+
+Latency: median across the 10 runs of each statistic, round trip in ns.
+== latency-p16
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire64    10  10   636   790   802   1706   [604-707]
+lobwire64p   10  10   542   810   900   1302   [505-603]
+rigtorp      10  10   530   681   750   1468   [501-595]
+== latency-p256
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire64    10  10   696   900   920   1564   [675-767]
+lobwire64p   10  10   702   904   988   1562   [644-772]
+rigtorp      10  10   632   812   938   1257   [584-673]
+== latency-p64
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire64    10  10   652   792   802   1882   [603-736]
+lobwire64p   10  10   584   892   956   1760   [563-623]
+rigtorp      10  10   570   702   766   1751   [527-624]
+
+Fraction of the 10x10 run pairs where the first queue is faster (ties count 0.5):
+== latency-p16
+  lobwire64p faster than rigtorp: p50 0.43, p99 0.00
+== latency-p256
+  lobwire64p faster than rigtorp: p50 0.06, p99 0.07
+== latency-p64
+  lobwire64p faster than rigtorp: p50 0.34, p99 0.00
+
+perf stat on cores 2,4 (perf stat -C 2,4), payload 64, median of 3 runs,
+divided by round trips (warmup + recorded samples). Both cores spin the whole
+time, so cycles and instructions mostly measure spin-wait, not work.
+queue                cycles   instructions L1-dcache-load LLC-load-misse memory_orderin demand_data_rd       xsnp_fwd
+lobwire64           3408.95        8114.76           6.00           0.00           1.85           6.00           1.87
+lobwire64p          2916.41        5629.16           5.26           0.00           3.27           5.26           1.87
+rigtorp             2854.98        4936.40           5.65           0.00           2.49           5.65           2.94
+
+perf c2c (c2c-*.report*.txt): all HITMs local. Top line for lobwire64 has
+118 of 1773 load HITMs; for rigtorp 147 of 1992. Other lines have 4 to 5
+each. Sample counts are too small to attribute the gap; raw perf.data files
+are not committed because their headers record the host.
+
+Reading: the private index closes most of the p50 gap to rigtorp and has the
+fewest coherence misses per round trip, but its p99 and p99.9 are worse and
+memory-ordering machine clears nearly double. Not a clean win.
