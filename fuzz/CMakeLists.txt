@@ -1,0 +1,11 @@
+# libFuzzer targets. Configure with Clang and, normally, ASan+UBSan:
+#   cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+#     -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLOBWIRE_FUZZ=ON -DLOBWIRE_ASAN=ON -DLOBWIRE_UBSAN=ON
+if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  message(FATAL_ERROR "LOBWIRE_FUZZ needs Clang (libFuzzer)")
+endif()
+
+add_executable(hl_parse_fuzz hl_parse_fuzz.cpp)
+target_link_libraries(hl_parse_fuzz PRIVATE lobwire_hl_simdjson lobwire_options)
+target_compile_options(hl_parse_fuzz PRIVATE -fsanitize=fuzzer)
+target_link_options(hl_parse_fuzz PRIVATE -fsanitize=fuzzer)

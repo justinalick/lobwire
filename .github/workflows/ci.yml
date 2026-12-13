@@ -91,3 +91,34 @@ jobs:
         run: cmake --build build
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  fuzz:
+    # Short libFuzzer run of the Hyperliquid parser on every push, seeded with
+    # the synthetic fixtures. Longer documented runs are done locally.
+    needs: email-guard
+    runs-on: ubuntu-latest
+    name: clang / fuzz (hl_parse, 60 s)
+    env:
+      CC: clang
+      CXX: clang++
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Reduce ASLR entropy for sanitizers
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DLOBWIRE_FUZZ=ON -DLOBWIRE_ASAN=ON -DLOBWIRE_UBSAN=ON
+          -DLOBWIRE_BUILD_TESTS=OFF -DLOBWIRE_BUILD_BENCH=OFF
+      - name: Build
+        run: cmake --build build --target hl_parse_fuzz
+      - name: Fuzz
+        run: |
+          mkdir -p seed corpus
+          split -l 1 -a 4 fixtures/hyperliquid/messages.jsonl seed/f
+          ./build/fuzz/hl_parse_fuzz -dict=fuzz/hl.dict -max_total_time=60 -max_len=8192 \
+            -print_final_stats=1 corpus seed
