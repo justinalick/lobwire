@@ -54,10 +54,10 @@ class LobwireQueue {
 
 // v0.1.1 experiment: SpscRing with private own-index copies. Same consume
 // path as LobwireQueue.
-template <typename T, std::size_t N>
+template <typename T, std::size_t N, std::size_t Pad = 64>
 class LobwirePrivIdxQueue {
  public:
-  static std::string name() { return "lobwire-prividx/pad64"; }
+  static std::string name() { return "lobwire-prividx/pad" + std::to_string(Pad); }
   bool try_push(const T& v) noexcept { return q_.try_push(v); }
   template <typename F>
   bool try_consume(F&& f) noexcept {
@@ -69,7 +69,7 @@ class LobwirePrivIdxQueue {
   }
 
  private:
-  SpscRingPrivIdx<T, N, 64> q_;
+  SpscRingPrivIdx<T, N, Pad> q_;
 };
 
 template <typename T, std::size_t N>

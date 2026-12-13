@@ -11,8 +11,8 @@
 #   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
 #   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024),
 #   MODES (default "closed open"), QUEUES (default
-#   "lobwire64 lobwire128 rigtorp boost"; lobwire64p is the v0.1.1
-#   private-index experiment).
+#   "lobwire64 lobwire128 rigtorp boost"; lobwire64p and lobwire128p are
+#   the v0.1.1 private-index experiment at 64 and 128 byte spacing).
 #
 # <machine-id> is the ID from docs/HARDWARE.md. The hostname is never
 # recorded. Any run the harness marks NOT PUBLISHABLE makes the whole
