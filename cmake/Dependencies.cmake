@@ -29,3 +29,22 @@ if(LOBWIRE_BUILD_BENCH)
     EXCLUDE_FROM_ALL)
   FetchContent_MakeAvailable(benchmark)
 endif()
+
+if(LOBWIRE_BUILD_BENCH)
+  # Baseline 1: rigtorp SPSCQueue, header only.
+  # v2.0.1 -> cd49c7cb430fbb298d981c1793c0d46348c4c9d5 (annotated tag object a3136134),
+  # verified with `git ls-remote` on 2026-12-13.
+  FetchContent_Declare(
+    spscqueue
+    GIT_REPOSITORY https://github.com/rigtorp/SPSCQueue.git
+    GIT_TAG v2.0.1
+    GIT_SHALLOW TRUE
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(spscqueue)
+
+  # Baseline 2: Boost.Lockfree spsc_queue from the system Boost (headers only).
+  # Not fetched: Boost.Lockfree pulls in a large part of Boost. CI installs
+  # Ubuntu's libboost-dev (1.83 on ubuntu-24.04). The exact version used is
+  # printed in every benchmark result via BOOST_LIB_VERSION.
+  find_package(Boost 1.74 REQUIRED CONFIG)
+endif()

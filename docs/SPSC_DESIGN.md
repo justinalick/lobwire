@@ -121,7 +121,18 @@ acquire reload, which carries the happens-before edge from section 3.
 `std::uint64_t` is correct and lets the compiler keep it in a register across inlined calls.
 
 **Cost.** Two extra words of state and, with the layout below, two extra padded blocks of memory.
-Measured effect: pending (issue #16 throughput benchmarks will include a no-cache variant).
+Measured effect: not isolated. Boost.Lockfree 1.83 `spsc_queue` does not cache remote indices
+(it acquire-loads the other side's index on every push and pop; checked in
+`boost/lockfree/spsc_queue.hpp`), so part of any lobwire-versus-Boost gap is this choice, and the
+write-up must say so rather than credit it to anything else. A no-cache lobwire variant is not
+planned for v0.1.
+
+**Known difference from rigtorp v2.0.1.** rigtorp also keeps a private copy of its *own* index
+on the producer-private and consumer-private lines, so neither side loads its own shared index
+on the fast path (its comments cite about 2 ns of round trip saved and about 4% lower peak
+throughput from the extra store). lobwire reloads its own index from the shared atomic with
+relaxed. Whether that matters is a latency-harness question; it is not changed without a
+measurement.
 
 ## 5. False-sharing padding (issue #6, open)
 

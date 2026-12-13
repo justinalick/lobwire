@@ -69,8 +69,9 @@ jobs:
       TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
     steps:
       - uses: actions/checkout@v4
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Install Ninja and Boost headers
+        # libboost-dev provides Boost.Lockfree, a v0.1 benchmark baseline.
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libboost-dev
       - name: Reduce ASLR entropy for sanitizers
         if: matrix.config != 'release'
         # Ubuntu 24.04 runners use vm.mmap_rnd_bits=32, which makes TSan and
