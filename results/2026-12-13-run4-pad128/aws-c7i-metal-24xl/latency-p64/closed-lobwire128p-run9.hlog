@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 9
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128p, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2317823
+#recorded_samples: 10000000
+#measured_seconds: 5.845613
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1213.0,HISTFAAAA3t4nC2SX2xadRzF+/3+/tzLn1an7p9ZnImLmW6ZccZliZo26kMTkz0ZH3zaFmOM8WVGF/WJMYrLHWsrRcaubUVGgVLGKCMdQwYbUuy6jhKGHSI2SK4NoUklSBE72kgyz8nJJzmv5+wxjDzZ1UUGuh6J/E/oBN/VKF29tUfFWd7zrBG9NK9KbK88H82AkgKfC9tLxH+fBsd6kn+Jkk6T0muDk9r5od1eq8b1u2rtrOha5PaWyvYDmZnG9Cp4/WAyYvQi1CNglrGwiqZ1MTjKjQPi+IS6dFstXdu5sqmd8XUvz3Y7F7s9jqeLY1r9RY3drHYMq+XFbfmakDgjRG1CocEt33WbIzx5QShe56kbPBTTVGzMNUENComOkNASzV+FqgSeD4PHTCeW91i3eTQBPkiPv37oyCdHD+/b3/+Mmmt3aTkCckAKiJwfOtrfdzwGDvjq9Okvjux7cX8UfFCDLSzQhR2mp3R7swdNbzTmwHMGlj1gSoJegVuj1OvD+p+YjqCriOcKTDKQbANbAQx4sbpJQjUIL0A2BA4/FK6hzw6ZH8H8LyQaELlEQymUalhxk7UckX8R/TFaukmVe9T5D9XfVEvfs+Zl5rOw0E/Me14dLlDLVWqwUnuZRB08M4etMKbXwX4Hzk2hdMr6Xr7/1mv2j7cONg5b33aeGl0i+oeYCJHKIJXitNJSS3GuXBIyvwkLJdH2zRP5r1WpvKjPiuaGYB1+zL7OB8vcUWWJy6xZFnXTxBpB3yaYliAwi/4P2u9kXq4eSL5U0tbFNquQNRoGHXw2A0bcgCaY0EAy1I8NKME4DuOnfR8ds8DJ92WYByfPsA3BqSk8Pv6m/tXCieTnts4R2sR6D2NTRBcnvjUyGlWZh5hlljVkpvcwqamSy3R+kba/pcaHRIlx+Q9ccGPFhisyRu005Ub9FazkMCWTalxIzdK5ASa5mavKXGWNf4Tr/2auTSZf4eagtlhk2V+ZcYMalmn4gRhTiGOa5CaIY4ikp3lzjOSSZCNB2neJ5bZgsNNqnM6tUr+O+e6q65NMCbCVG6x5n1WqGq+Dt2osXGCRC8w0pfK4qSJT3QOSnCReZ2d+dP4MdQ9YzbCVAqW3/Ur1ufzuwt6KOC6kWY74yMm+XTt6RDXlHVMQgXZOiASBbsfeDgnuxDHAF/AtPIBf4h3A84D/AYzPkOs=

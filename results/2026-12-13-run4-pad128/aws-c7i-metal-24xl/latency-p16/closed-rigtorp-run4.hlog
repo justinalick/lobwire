@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 4
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2192593
+#recorded_samples: 10000000
+#measured_seconds: 6.023401
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,6.000,1912.0,HISTFAAAA3R4nC2SXWxaZRyH+/+/73k5HGClH2s3V7WpcS7zQuPFYuKFiV6o8c5wZ6IXJkv0wjsvNFmk7bFBQglDPPaDwrHBjhEkrF+Ss2ZtkRHGOtrgpKx2WJEQRMboKUHSUarLfJJfnuR3/QyI3/R0dJDhjieQ/w3/DU26QsfrtSeHlyF055nNkOhfeTX+kedb0r6Lag1dX3ENldtxG32PBCWrSxU6xZKhtnbG1xJ27Vp5XFBuc/EHLP43RBVouWHxy9J3GLgC8yPYjuNsGdUfhDUzW57md/c1kQi/NnmydKSP/3HaOWrYGxViStfEX6yeZKFJTj2mlqTGsoHNI7CtQ/s6jMgojoL5C8clhx3SEkYlqJhB/SxxMS3B2mu1AY/RoivwKXijW2CIDJBqUYMvIVB973vL2KaBp/LPZV+WTbbPDzcwbMXgZdy7TOZyxLXEW46pXKHyJO+8x+VkzcoqygfgiULmk/rX0B50DB0+n3zBOQHNi6IE1Z+gnYDSTSqr2Exz7l1q/Z42yrp4gfk2teWGpnnMB/zd2Uda+ZrgWtKqq4Ls7Xfe0tmW9Gm3zr+pW9ns8T3k3ftso8rtDHP5cU3jH/QoKM5g5j6O3NMkKtxci5v3s/QDlt8/oYa0jiWhdVXXjOnG6v32PV1pQWse0c5u8vZto/+6xrKlkeqceZ9Wr2niLYyuo7MB1lugKFj9MPWu8830hZ33I4PFZ+J9wc52t8I5SRIC4IbBgROUIiUUOcQzrO/cKyHcRYlF9Y2utCn8VupT1QvWAExlaCWGFjsNLVBbnKg1vnJALBOce5tGJOr8lV+0kL0YmXVjoQb2GZL3QswH4jB45sA6RcQtjNextYyJSWI5YlUH9TRI00YnEnTKxbfuU3mOln+m4hFNxbRzv3HZdZqdpuIMzT7kDxeo6w6JzJPwOMnZucKPmJLQH8S1aVzx05AXtzKY3Mbi7yjf5pZForiIPUwyDTJR1IfWaeyA2P4kKzfJ3SJTJSI5SaCCxSt4Y5eMeSEyDNaPfe+YP7A9Pdu7aIgKit5OXHgDwpCEt03nzl8YOnvK2IuMZ0xAhkbkGa+nekBGsQdZr2AUhmbBiVmSIz7O0hU0tIxBY6wv92L71NjpQH/tZO7Z5U6XocwrbIdPkhSYzp7X84DC40TZ41AFBETU4lXAXyiuCvgvyamIVg==

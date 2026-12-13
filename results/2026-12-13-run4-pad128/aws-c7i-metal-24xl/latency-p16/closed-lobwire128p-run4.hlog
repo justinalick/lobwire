@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 4
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128p, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2280845
+#recorded_samples: 10000000
+#measured_seconds: 5.827139
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,2839.0,HISTFAAAA3p4nC1TUWxaZRjt/33/vVy497Ku3UiztXbO1pis2RKzvZm4zGSJ8c0YX1z24pPGZYlZYnxwIYhIkeCFMtbUlhFExhgh3ayEYYN0RaSUMFwIEkSCrEO6VXpHcEVKUcw8J+ecfF9yHs+ofmZ4YAB1A8+A/yfpC97iNwZelZ89fmZApRFGpo43QIICuNh5rvOC8bnuyeRpxzuJW1AIkdxj4r5FQlmSNqL8nvFC6mzvjPSJ7ZT7WEQjDbXVbSySs2cmVJRSUAAD+0CkBAD6RsX+TajGB02aE1uHtacdTnDr0PMQ5p5gxc6Wr6qlR8LTaWVUy1vuCeaQplERCv9wUknprnANkxi1MtUymiy0/BfErrPdHfBbsPgZ1X9Bw9PqjpXTpnn/TXV9hw+nj5QsouXKYG99ML8tRvbGzH/zlj+E2GNha1uoro6VNlUbT/jWgirzu7JgGu6uKc13lNEFzvK5Ujc/nDUpC0Hu9g+KbI+bXRe7VxhTloaidMtLdQW27sCAHgN+0M3A/Ax2AiRz2fF++1xunUS0ZMlM2i6SjRG5hykPNluMKc47t5S+TcGwzSbbbHFZsXSTK3wzFNcrg12FIaiwuxTNNXXvBhszsBvX2PqPrLuhqn9Pcw+otI0JM2YeMJEa3F/DygokrkJVSxddpC0Rw0XXuc5l++TGIZM6wWX4JEjkbc0RlQpATUBgX37xfIiYwM7l2TgXEtKCNHF3/6ImeTB60H1cHrYcCB5wafSv+8cb45HnXZO2881J+9HQaO1Q9FRurHgiOZV5rVIi5Wkih4nBT4oVUkpgPQFzVfDdA/k3xrvM5ZapR0st19C+Tqs3WP8K2rIQXoHWHnjLNPAtxn0gx6G5A8E77NMS3vVixMmarrOxBS71C13M0/RDRu9kbhtV8iqNrtBgli4W0O/ivGla2sXkrxj3YOBTRcCK9QAmZ9Glw9w0U5RJ7hEppUknTNwptH0J8RLM/QSeBBS/Y6p/gmMX9FbMRzGSVaS/ojkrdSxhx4t6N5vehVALUnsQr0N3D6U1Yv6aJI2kdkGykeVXKi/lx7ojztEeE8UaCREd0agFTkWFIZYD0ifwQEYm3jx5KUAN6GfuM7KyNb40GFaX9icPt6bcap8YFkP8nFjDWZTggw81HKEACP0FALzxX3+BwMdwDD6CE2Al8C6sImzug38BIxuJew==

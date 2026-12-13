@@ -1,0 +1,59 @@
+Run 4: private index at 64 vs 128 byte spacing, x86 (aws-c7i-metal-24xl)
+2026-12-13, Xeon Platinum 8488C, turbo off at 2.4 GHz, cores 2 and 4 isolated
+(isolcpus, nohz_full, rcu_nocbs), GCC 13.3 -O3, capacity 1024, closed loop,
+10 runs x 1e7 recorded samples per queue and payload, interleaved by run
+index. All 120 runs publishable. Code: commit 75e8c02 (lobwire128p added).
+A different box from run 3, so compare queues within this run only.
+
+Latency: median across the 10 runs of each statistic, round trip in ns.
+== latency-p16
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire128p  10  10   521   708   762   3244   [492-571]
+lobwire64    10  10   645   788   808   1719   [578-773]
+lobwire64p   10  10   558   822   908   1598   [518-593]
+rigtorp      10  10   526   710   768   1557   [461-570]
+== latency-p256
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire128p  10  10   664   766   856   2480   [583-725]
+lobwire64    10  10   661   831   853   1312   [621-740]
+lobwire64p   10  10   689   911   988   2504   [650-778]
+rigtorp      10  10   636   818   929   1275   [578-674]
+== latency-p64
+queue        n  pub  p50  p99  p99.9  max   (median of runs; p50 range)
+lobwire128p  10  10   558   712   720   1646   [465-600]
+lobwire64    10  10   631   788   798   3351   [609-712]
+lobwire64p   10  10   597   872   942   1810   [551-613]
+rigtorp      10  10   556   752   796   2214   [508-611]
+
+Fraction of the 10x10 run pairs where the first queue is faster (ties count 0.5):
+== latency-p16
+  lobwire128p faster than rigtorp: p50 0.51, p99 0.53
+  lobwire128p faster than lobwire64p: p50 0.79, p99 0.97
+  lobwire64p faster than rigtorp: p50 0.28, p99 0.07
+  lobwire128p faster than lobwire64: p50 1.00, p99 0.98
+== latency-p256
+  lobwire128p faster than rigtorp: p50 0.33, p99 0.87
+  lobwire128p faster than lobwire64p: p50 0.73, p99 1.00
+  lobwire64p faster than rigtorp: p50 0.08, p99 0.09
+  lobwire128p faster than lobwire64: p50 0.56, p99 0.94
+== latency-p64
+  lobwire128p faster than rigtorp: p50 0.60, p99 0.67
+  lobwire128p faster than lobwire64p: p50 0.83, p99 1.00
+  lobwire64p faster than rigtorp: p50 0.29, p99 0.00
+  lobwire128p faster than lobwire64: p50 1.00, p99 0.96
+
+perf stat on cores 2,4 (perf stat -C 2,4), payload 64, median of 3 runs,
+divided by round trips (warmup + recorded samples). Both cores spin the whole
+time, so cycles and instructions mostly measure spin-wait, not work.
+queue                cycles   instructions L1-dcache-load LLC-load-misse memory_orderin demand_data_rd       xsnp_fwd
+lobwire64p          2824.49        5610.92           4.64           0.00           2.69           4.63           1.82
+lobwire128p         2657.56        3801.82           4.79           0.00           1.73           4.79           2.22
+rigtorp             2716.19        6391.97           5.42           0.00           2.55           5.41           2.83
+
+Reading: at 64 B, lobwire128p ties rigtorp at p50 (558 vs 556 ns, inside the
+run-to-run spread) and is lower at p99 and p99.9. It beats lobwire64p in 0.83
+of run pairs at p50 and 1.00 at p99. Memory-ordering machine clears drop to
+1.73 per round trip from 2.69 (lobwire64p) and 2.55 (rigtorp), consistent
+with adjacent-line prefetch pairing the producer's private index with the
+index the consumer polls at 64 B spacing. At 256 B rigtorp still has the
+lower p50. Single max values are one-run outliers; see the .hlog files.
