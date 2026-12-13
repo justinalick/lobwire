@@ -9,7 +9,8 @@
 #   instance) costs only the runs that had not finished.
 #
 #   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
-#   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024).
+#   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024),
+#   MODES (default "closed open").
 #
 # <machine-id> is the ID from docs/HARDWARE.md. The hostname is never
 # recorded. Any run the harness marks NOT PUBLISHABLE makes the whole
@@ -25,6 +26,7 @@ samples="${SAMPLES:-10000000}"
 rate="${RATE:-1000000}"
 payload="${PAYLOAD:-64}"
 capacity="${CAPACITY:-1024}"
+modes="${MODES:-closed open}"
 
 bin="${build}/bench/lobwire_latency"
 [[ -x "${bin}" ]] || { echo "missing ${bin}; build first" >&2; exit 2; }
@@ -38,7 +40,7 @@ mkdir -p "${out}"
   echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "git: $(git rev-parse HEAD)$(git diff --quiet || echo ' (dirty)')"
   echo "command: $0 ${build} ${cpus} ${machine} $*"
-  echo "env: RUNS=${runs} SAMPLES=${samples} RATE=${rate} PAYLOAD=${payload} CAPACITY=${capacity}"
+  echo "env: RUNS=${runs} SAMPLES=${samples} RATE=${rate} PAYLOAD=${payload} CAPACITY=${capacity} MODES=${modes}"
   echo "kernel_cmdline: $(cat /proc/cmdline 2>/dev/null || echo unknown)"
   for c in ${cpus//,/ }; do
     gov="/sys/devices/system/cpu/cpu${c}/cpufreq/scaling_governor"
@@ -50,9 +52,14 @@ mkdir -p "${out}"
 } > "${out}/MACHINE.txt"
 
 publishable=yes
-for mode in closed open; do
-  for q in lobwire64 lobwire128 rigtorp boost; do
-    for ((r = 0; r < runs; r++)); do
+# Run index is the outer loop so every queue and mode is sampled across the
+# whole session: a slow drift in machine state (thermal, frequency, memory
+# placement) then spreads over all queues instead of looking like a queue
+# difference. The first bare-metal run used queue-outer order; see
+# docs/v0.1-results.md, Limitations.
+for ((r = 0; r < runs; r++)); do
+  for mode in ${modes}; do
+    for q in lobwire64 lobwire128 rigtorp boost; do
       base="${out}/${mode}-${q}-run${r}"
       args=(--queue "${q}" --capacity "${capacity}" --payload "${payload}" --mode "${mode}"
             --samples "${samples}" --cpus "${cpus}" --run-index "${r}"
