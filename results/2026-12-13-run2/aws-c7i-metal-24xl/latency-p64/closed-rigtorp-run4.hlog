@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 4
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.400000 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2225124
+#recorded_samples: 10000000
+#measured_seconds: 5.934080
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,875.0,HISTFAAAA4h4nC2M328iVRzFe+/cub1z5wczzHQ6pbS7raytP15MTEx8WeOrRl988k3/AE18MD6SypKKlTbIshSbEWvDKiFICGnI2CCpXSTYxU3T1EqxYUmDlXSRZQmyG0KkWU/yPSf55HuO0/OlOjbGrI89FfN/gtHBd/izsevtp+AHTATpzSBowjzjQw0cFetzA+PAqE6Wp6oLKWmJr+EC2mE94LVZxwefJMA+DKJ79i25ebXgCDgDb1y8UHVtzvQmUlfi3Da+QPtMD6XARzFQByE4AFE4hC18wO1zifESnxcaExa/zPVxZXyTT7IJ1GESTIQpAjdYBj0Q445xgHq4jC3s2plOOS1n0pV+vT+bmhyoKXtxYTDTcpWu594bFqHPhKFzePoZMm+znlXpaJ0LVbjcp3y8w7cr+tIDWm1znjtcaJ0L/CId38T131jrDBX+QLU/iVVBXjdbO2GTd3EzI2+a9DDI91eF44Dob896U0r4vr33SFvOamnfQvJ3+9ItNfVYKQ2U8j9zofvyUUj235L3vLbS1kxxQ/TcEC/qQuwL4dCt17+i7Rxn/cidV0i5JpdLJP8Xt1Umw5+J74Fc7JDiHXJ2Qoq7JJdWm49JzOSCT0j2iCueaOUNfmOFb/kF0+TbP+nHD2n8IS0GaPgbGi+p0Ufc5rekEiSeE7x5Q6xX2N0SW/+OLaTZ81Vqudn432jna7b6KyoFudjnyJNBiX+Zxk0U+n48fJvJd2D7DJ5uQzPLnEdB3wTpD1vvRt1gMO9z5NSslJnwkQJeGa/gQy1uC9tL+o7ef6U6nbySuLay6H47P59xnk5bxuClFd2tWLao0p/y8nmuK1h8ezItHfM5oSsmJiOiyW9PbCiF2TVxTazJTdE/kxV6NCau0Yh+RoeiKa8o28/41YLmVQZKy3ExakS4Q+5IquEmstgA2+RNfECf8FtCc74r5/U1Y1cZPJ9X0/qpXrE1njXluK0jtvnUnKXs2YvKgRx0DVWP4Z2KGNmXwzP52YSj6mw8t23vKFmlLK/NBYSIsCvE+F1H0NbVCmrPlljsGrFrPmMwWV+M68taULtn5F5sTCTUrhRWklNeKUKXcIbZQy2YAR+//9ZVh2y4CKFYhhATii790jAVKJQFiVJKEIIIXEIAgUQxREizj7hGEB4xggCEAEmaICPk0A2DvCpjIkl4NEcQwdA+msXo8oeB/wFNbHE7

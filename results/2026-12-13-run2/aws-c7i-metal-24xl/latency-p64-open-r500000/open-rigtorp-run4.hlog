@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 4
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.400000 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 19.999999
+#target_rate: 500000.000000
+#achieved_rate: 500000.031604
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,19.000,848.0,HISTFAAAA194nC2SS4xaZRTH53z343Jf3BeXR8sUp05MtS40jalx5cK469JEF27cuOjGlaZLnBIyxZESShEJ4oiEmRB6QxAJIbQhUyQziFMkhE4InRBC6RQrJRQRCUFvU///nMfvJOeszqrzhnFlhfhs5YWI/ytogT5geyvvjl4MbpCIu+iCGLlBxyyJVf+5vQ+rH/X2YKMI3T743MRWAPnzhDOLolUUTODJN0Q2puu4cHof97ao0Xdkrc5UAlTzEdWI8+pf9KgsNLuM6mYX16X2PdZ1X8o9ZQd/sv0jqXfAunpicsw4mkz0oVDPMM0doTSl3R06/QM//JouT7mjq1Q4rV/+Te890FV9+vBjIrRDNL7F/Z/QwkN4mzD7Gbo1yFxOXHG83X9t+Pqh0lYm+gmuEGmIw6vKm7z9rUspyEAALeAOahBjNMcVXNF1GQflN6hUgyoY2vQTw4Depb1CkOnyS2bBhIQJO5RSbI/bkFOcV56zDr6gbBtSpiFXMWwoSUPH1BYyktN+aC6dP36l+UbusvpJ/B407kLnX3DcxIXbRLFGbld08d/IwSN29iXtSwjRfTb4K9d8qkQdQugfizoUyzkpddNW/12O3F4tHhhPusal3759SwmP7IsHSvu+EnlmD+0oWx67765xNJfLP9rq30tq3qqO+cRVPnDNmCixvbQQekZ5p3rXJlNq6YK39MHreHJALCs4V0P1XcL9B8R/geJjWH4++Aq670/fWbwXOee50LUVTj05G1VyZ8JSTApZXELIfMKHxKplKYytfbEjzk/n5cbptNFr3LTHlbK9ZKqbmi+NTNE1v0U1e192WtPrd6w5S2s9atldd1qb5uzZsSm3ljEnTS57QFmeqcsB44mtIvdtbbElFU+5xanVIyWkgTUizix+aS60rH7BYSnzSd5nKhuSyoCrc8eyyvVFD3tEZ4U5XeJr1DHV4sL6Y8al7+ny+iQ+1IWJTcKHg2iGqrAPMwjDGCKamxCDiUbbEEVFCKE05CGJKrCLCqBCCo21R1AhB3GUhTDa1DYGEAQvfPrFxxcvnV+7INvlVTNpNssMKfIixgwGhDDSIYQIzfrn+LwnEaIwxhyPKU4UKY6TFYZXZJ4TrYpIURpwDEVyDFCkJkyRQCKKQkjLoN1BgP4DjqFgFg==

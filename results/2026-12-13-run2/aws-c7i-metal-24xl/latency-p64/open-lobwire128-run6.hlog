@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 6
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.026000
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,877.0,HISTFAAAA3V4nC2TXWhbdRjG+77//zk5bZoPW7ZG8Yt5oYj0xgt3IRY2Bcdw6JCBKHNWtExwQoVdDXbMoj3LZpoe03hW4lazLMY0m6HELsaQhTSWWELIsjRmWdZm6THNQoxdyGI5/dCO+cCPB56r5+b3uOmb3o4OcqzjYcj/Ddvg22q5Y2D14XCTRUCCyLKsXqvv6X/+0KsHhj+JgAVEkLAJ6W2q4CNtjFGBtIiLzdA0m6Zl6uzMsm61g/NyVZ1FHe+pahq6lCHW43sysyPYZ3k290SpP76r9ozrpfBz5oHcC+l+ft/ki/43HbvFl3OHZ/Y4jm7tLx0InvS9u2aF4NDccOBXyIyA8yYoDuC/B98I5gMQdmLzdwhfBymJlhWwNbDJ44aI/sukegVbOSIk0JPGDRP130GbRIMruFXF+gXquofFaerjydqXxJOn5XMkqlAxQJQIiU8xhQWSv86U/yKLm0Q6xyou2lxiZ7LU36Rnb6vKAeZsiMvcZ5JW1vRLZyjMttqdxj9Z/78s/4Xae0MljHbPJznPV52psjY522Vc07dGuiOL3a1Wb3BZ4/XtSN7Slja14pk+z11dZMLQ9umTCT0vG2JX9cqUQW7qphd0UVuf6YyuOLrTfEE7vaJx3+kNB7qtvz0yU+tyf9cVuKdRgpz7qjqzyDYcrOMipxgZ+zKbEaivRArrtNbC8zIxfY18DWQ3Jn6A0C3wnzB/Ln8L9ffNJjAe9LyRH/a+7jxq3yPsDQyG94aGoq/N76t82twvHZfeKh+s8uB8RxFAem/iiFEE54fCOCQGjR9kx2D+SHEMyodTgxUJsh/LDnAes37mnAL5ePFnyJ0QT4ZiYDVBPAElM6ROQyYPcRH4ZZiTIOKAiRaYLkFqHSyXweSHtB0T1x68tCcgngb3LIpLUF5AuQJbf0PwH1TWwXua5MewOY6lAHH4MJ0kjQg6E1i/T4K30e+m0iY6TpH2CrX5SPQi08iSwCppjrPCFI2VWGGR8us0Jquu/Micv8Q1iky8wmRqXE5h3E2usMoIS0xulnNdYwqKKjPKTG7QiqCan6XGMMufoqa7JPQTo3hJ6Qa11nEyg3NzxC5ivI7CH2CMwpYCKStYg7AxZDukfCTsLgwUn6oY2o+ZNS5NjCkQF7GDB155etdOPeXYB6HbbtFttVCFjyKDo4D/Acuxosc=
