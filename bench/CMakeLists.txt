@@ -37,3 +37,6 @@ if(LOBWIRE_BUILD_TESTS)
            COMMAND lobwire_latency --dev --mode open --rate 200000 --samples 2000
                    --warmup-samples 1000 --warmup-seconds 0 --no-mlock --queue rigtorp --capacity 64)
 endif()
+
+add_executable(lobwire_hiccup hiccup.cpp)
+target_link_libraries(lobwire_hiccup PRIVATE lobwire_options Threads::Threads)
