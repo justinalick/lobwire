@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Fails if any commit in the given range has an author or committer email that
-# is not a GitHub noreply address, or if any tracked file contains an email
+# Fails if any commit in the given range has an author email that is not a
+# GitHub users.noreply address, or a committer email that is neither that nor
+# GitHub's web-flow identity, or if any tracked file contains an email
 # address that is not a GitHub noreply address.
 #
 # Usage: scripts/email-guard.sh <rev-range>     e.g. origin/main..HEAD
@@ -11,6 +12,11 @@ set -euo pipefail
 
 range="${1:?usage: email-guard.sh <rev-range>}"
 noreply='@users\.noreply\.github\.com$'
+# GitHub's own web-flow identity commits merges and squashes made in the web
+# UI or API. It is not a personal address, so it is accepted as committer
+# (never as author). Without this, every merge to main failed the guard and
+# skipped all build and test jobs on main.
+webflow='^noreply@github\.com$'
 email_re='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 status=0
 
@@ -22,7 +28,7 @@ while IFS=$'\t' read -r sha author committer; do
     echo "::error::commit ${sha}: author email is not @users.noreply.github.com"
     status=1
   fi
-  if ! grep -Eq "${noreply}" <<<"${committer}"; then
+  if ! grep -Eq "${noreply}" <<<"${committer}" && ! grep -Eq "${webflow}" <<<"${committer}"; then
     echo "::error::commit ${sha}: committer email is not @users.noreply.github.com"
     status=1
   fi
