@@ -1,0 +1,91 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  email-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determine commit range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$EVENT" == "pull_request" ]]; then
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [[ -n "$BEFORE" && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            range="${BEFORE}..${SHA}"
+          else
+            # New branch: every commit not already on the default branch.
+            range="origin/${DEFAULT_BRANCH}..${SHA}"
+          fi
+          echo "range=${range}" >> "$GITHUB_OUTPUT"
+      - name: Check commit emails and tracked files
+        run: scripts/email-guard.sh "${{ steps.range.outputs.range }}"
+
+  build-test:
+    needs: email-guard
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        config: [release, asan-ubsan, tsan]
+        include:
+          - compiler: gcc
+            cc: gcc
+            cxx: g++
+          - compiler: clang
+            cc: clang
+            cxx: clang++
+          - config: release
+            build_type: Release
+            cmake_flags: ""
+          - config: asan-ubsan
+            build_type: RelWithDebInfo
+            cmake_flags: "-DLOBWIRE_ASAN=ON -DLOBWIRE_UBSAN=ON"
+          - config: tsan
+            build_type: RelWithDebInfo
+            cmake_flags: "-DLOBWIRE_TSAN=ON"
+    name: ${{ matrix.compiler }} / ${{ matrix.config }}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Reduce ASLR entropy for sanitizers
+        if: matrix.config != 'release'
+        # Ubuntu 24.04 runners use vm.mmap_rnd_bits=32, which makes TSan and
+        # ASan builds from GCC 13 / Clang 18 abort with "unexpected memory mapping".
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Toolchain versions
+        run: |
+          cmake --version
+          "$CXX" --version
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          ${{ matrix.cmake_flags }}
+      - name: Build (tests and bench)
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

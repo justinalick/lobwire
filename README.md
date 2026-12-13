@@ -1,2 +1,34 @@
 # lobwire
-Wire-to-book market data path in C++20: lock-free rings and zero-copy parsers for Hyperliquid JSON, Binance SBE and Nasdaq ITCH, with published tail-latency benchmarks.
+
+lobwire is a C++20 market data path from wire to book: a socket, feed-specific parsers for
+Hyperliquid JSON, Binance spot SBE, and Nasdaq ITCH 5.0, a lock-free single-producer
+single-consumer ring, and an order book. Each stage is tested under sanitizers and benchmarked
+against named baselines on documented hardware, and losing results are published alongside
+winning ones. See [ROADMAP.md](ROADMAP.md) for scope, release plan, and acceptance criteria.
+
+**Status:** v0.1 in progress. No benchmark results are published yet.
+
+## Build and test
+
+Requires CMake 3.20 or newer and GCC or Clang with C++20 support. GoogleTest and Google
+Benchmark are fetched at configure time at pinned release tags.
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Sanitizer builds (ThreadSanitizer cannot be combined with AddressSanitizer):
+
+```sh
+cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLOBWIRE_ASAN=ON -DLOBWIRE_UBSAN=ON
+cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLOBWIRE_TSAN=ON
+```
+
+Options: `LOBWIRE_ASAN`, `LOBWIRE_UBSAN`, `LOBWIRE_TSAN`, `LOBWIRE_NATIVE` (adds
+`-march=native`, off by default), `LOBWIRE_BUILD_TESTS`, `LOBWIRE_BUILD_BENCH`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

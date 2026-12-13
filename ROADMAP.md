@@ -1,0 +1,407 @@
+# lobwire roadmap
+
+## Purpose
+
+lobwire is a public C++20 implementation of a market data path from wire to book: a socket, a
+feed-specific parser, a lock-free single-producer single-consumer ring, and an order book, each
+benchmarked in isolation and end to end. It is written for engineers who build low-latency
+trading systems and for anyone evaluating whether its author understands that work. "Done" means
+every component is correct under sanitizers and stress, every performance claim is backed by a
+reproducible measurement on documented hardware against a named baseline, and the methodology
+and results (including the ones where lobwire loses) are published in the repository.
+
+## Principles
+
+1. **Correctness before speed.** No optimization lands without a test that proves the code is
+   still correct. Sanitizer and stress failures block a release; slow code does not.
+2. **Every claim is backed by a reproducible measurement.** A claim in a README, write-up, or
+   commit message links to the benchmark, the raw data, and the command that produced it.
+3. **Null and losing results are published.** If a baseline wins, the write-up says so and
+   explains why.
+4. **Hardware and methodology are documented.** Every result records CPU model, core pinning,
+   compiler and flags, OS and kernel, and run count. Shared-vCPU machines are not valid for
+   latency claims.
+5. **No allocation, locks, or exceptions on the hot path.** Hot-path code is marked as such in
+   comments, and the rule is enforced by review and, where possible, by tests (for example a
+   test that fails if the global allocator is called inside the measured region).
+
+## Releases
+
+### v0.1 SPSC ring buffer
+
+**Goal.** A bounded, lock-free SPSC ring whose memory ordering can be defended line by line, that
+is TSan-clean and stress-tested on x86 and ARM, with a latency harness and a write-up comparing
+it against two established implementations.
+
+#### Deliverables
+
+- [ ] `include/lobwire/spsc_ring.hpp`: header-only `lobwire::SpscRing<T, Capacity>`.
+- [ ] `docs/SPSC_DESIGN.md`: every design decision below, with the reason and the alternative
+      rejected.
+- [ ] Unit tests (GoogleTest) covering the behavior in the test plan.
+- [ ] Stress test binary, run in CI under TSan and locally on x86 and ARM.
+- [ ] Throughput benchmarks (Google Benchmark).
+- [ ] Ping-pong latency harness (custom) with HdrHistogram output.
+- [ ] Baseline adapters for rigtorp SPSCQueue and Boost.Lockfree `spsc_queue`.
+- [ ] `docs/METHODOLOGY.md`, first version (see cross-cutting tracks).
+- [ ] `results/v0.1/`: raw histograms, machine descriptions, and run scripts.
+- [ ] `docs/v0.1-results.md`: the write-up.
+- [ ] Git tag `v0.1.0`.
+
+#### Queue design decisions to document
+
+Each item gets a section in `docs/SPSC_DESIGN.md` stating the choice, why it is correct, and
+what it costs.
+
+- [ ] **Index representation.** Monotonic 64-bit counters masked on access versus wrapped
+      indices. Document the overflow argument (2^64 increments is not reachable in practice) and
+      how full versus empty is distinguished without wasting a slot.
+- [ ] **Capacity.** Compile-time power of two, enforced with `static_assert`, so index wrap is a
+      mask rather than a modulo. Document whether runtime capacity is worth supporting (default:
+      no).
+- [ ] **Memory ordering, per atomic.** For each load and store: the order used, the
+      happens-before edge it creates, and why a weaker order would be wrong. Expected shape:
+      producer publishes the slot with a `release` store of the write index; consumer observes it
+      with an `acquire` load; symmetric for the read index; each side reads its own index with
+      `relaxed`. Every line is justified against the C++20 memory model, not against x86 TSO.
+- [ ] **Cached remote indices.** Producer keeps a local copy of the read index and only reloads
+      it (acquire) when the ring looks full; consumer does the same for the write index. Document
+      the reduction in cross-core cache line traffic and the correctness argument (a stale cache
+      is always conservative).
+- [ ] **False-sharing padding.** Project rule: hardcode 64 bytes and comment why. Open question
+      to settle with a measurement before v0.1 ships, see Risks.
+- [ ] **Slot storage.** Uninitialized storage with placement new and explicit destruction versus
+      requiring default-constructible `T`. Document object lifetime rules, `std::launder` needs,
+      and the requirement on `T` (at minimum nothrow move construction).
+- [ ] **API shape.** `try_push` / `try_pop` (non-blocking, bool result), and whether to offer
+      in-place `front()` / `pop()` to avoid a copy. No blocking API in v0.1.
+- [ ] **Destruction.** Destructor drains and destroys remaining elements; document that it must
+      not run concurrently with either side.
+- [ ] **What is not provided.** No MPSC, no dynamic resize, no blocking wait, no batching in
+      v0.1. Batching may be measured as a later experiment.
+
+#### Test plan
+
+- [ ] Empty ring: `try_pop` fails; `size` (if provided) is 0.
+- [ ] Full ring: exactly `Capacity` pushes succeed, the next fails.
+- [ ] FIFO order preserved across many wraparounds (push/pop counts well beyond `Capacity`).
+- [ ] Index wraparound near `UINT64_MAX`, tested by a test-only constructor or hook that starts
+      the counters near the limit.
+- [ ] Non-trivial `T`: a type that counts constructions and destructions; every constructed
+      object is destroyed exactly once, including objects left in the ring at destruction.
+- [ ] Move-only `T` (for example `std::unique_ptr<int>`) compiles and works.
+- [ ] `static_assert` coverage: non-power-of-two capacity fails to compile (checked with a
+      compile-failure test or a `requires` clause test).
+- [ ] Hot-path allocation check: a test that replaces global `operator new` and fails if it is
+      called during push/pop.
+
+#### Stress plan
+
+- [ ] Two threads, one producer and one consumer, transferring a strictly increasing sequence;
+      the consumer asserts every value is exactly previous + 1. Any gap, duplicate, or reorder
+      fails.
+- [ ] Payload that spans more than one cache line (for example 128 bytes with a checksum) to
+      detect torn reads.
+- [ ] Capacities swept over at least {1, 2, 64, 1024, 65536} (capacity 1 and 2 stress the
+      full/empty edge on nearly every operation).
+- [ ] Randomized delays (spin or yield) injected on either side to vary interleavings.
+- [ ] **Release builds:** 10^9 items per run, at least 10 runs per capacity, on x86 Linux and on
+      Apple Silicon (ARM's weaker memory model is the point of the ARM run).
+- [ ] **TSan builds:** at least 10^7 items per run, at least 100 runs per capacity, on x86 Linux
+      in CI and locally on ARM. Zero TSan reports.
+- [ ] Record per-platform pass counts in the write-up.
+
+#### Latency harness design
+
+- [ ] **Topology.** Ping-pong between two threads over two rings (A to B, B to A). One sample is
+      one round trip measured on thread A. Report round-trip time; do not report RTT/2 as
+      one-way latency without saying it is an approximation.
+- [ ] **Core pinning.** Linux: `pthread_setaffinity_np` to two physical cores, on distinct cores
+      not SMT siblings, and record whether they share an L2 or L3. Run a same-CCX/same-cluster
+      and a cross-CCX/cross-cluster configuration where the hardware has them. Recommended host
+      setup (recorded, not assumed): `isolcpus`/`nohz_full` on the measured cores, `performance`
+      governor, turbo state recorded.
+- [ ] **macOS limitation (to verify).** macOS does not expose hard thread-to-core affinity on
+      Apple Silicon. ARM latency numbers from macOS are therefore reported as indicative only;
+      a valid ARM latency claim needs Linux on ARM hardware with pinning.
+- [ ] **Clock.** x86: invariant TSC via `rdtsc`/`rdtscp` with fences as needed, calibrated
+      against `CLOCK_MONOTONIC_RAW` at startup; the harness refuses to run if invariant TSC is not
+      reported. ARM: `CNTVCT_EL0`. Document timer resolution per platform; Apple Silicon's
+      counter is reported to run at 24 MHz, about 42 ns per tick (to verify on the target
+      machine), which limits per-sample resolution there.
+- [ ] **Histogram.** HdrHistogram (HdrHistogram_c, exact release tag pinned when added) with 3
+      significant digits, range 1 ns to 10 s. Raw histogram logs are committed with results.
+- [ ] **Warmup.** Discard a fixed warmup period (default 1 s or 10^6 round trips, whichever is
+      longer) before recording, and state it. Page-fault all memory and touch the rings before
+      warmup.
+- [ ] **Coordinated omission.** Ping-pong is closed-loop: the next request is not sent until the
+      previous reply arrives, so a stall delays every later request and a naive harness hides
+      it. Two mitigations, both documented: (1) a closed-loop mode that reports the full
+      distribution including max and never drops slow samples; (2) an open-loop mode where the
+      producer sends on a fixed schedule and latency is measured from the scheduled send time,
+      not the actual send time. Results from mode 2 are the ones quoted for tail latency. Using
+      HdrHistogram's expected-interval correction is documented as an alternative and not used
+      unless mode 2 is impossible.
+- [ ] **Runs.** At least 10 independent process runs per configuration; report each run's
+      percentiles and the across-run spread (min and max of each percentile), not only a pooled
+      histogram.
+- [ ] **Throughput.** Separate Google Benchmark suite for items per second at several payload
+      sizes. Throughput and latency are never mixed in one table.
+
+#### Results table format
+
+One table per (machine, core pair, payload size, mode). Times in nanoseconds, round trip.
+
+| Queue | Capacity | p50 | p99 | p99.9 | p99.99 | max | samples per run | runs |
+|-------|----------|-----|-----|-------|--------|-----|-----------------|------|
+| lobwire SpscRing | | | | | | | | |
+| rigtorp SPSCQueue (tag) | | | | | | | | |
+| Boost.Lockfree spsc_queue (version) | | | | | | | | |
+
+Each table is preceded by a machine block: CPU model, microcode, core pair and topology, SMT
+state, governor and turbo, kernel, compiler and version, full flags, library versions, run count,
+warmup, and the exact command line.
+
+#### Acceptance criteria
+
+- Unit tests pass under GCC and Clang in Release, ASan+UBSan, and TSan CI jobs.
+- Release stress: 10 runs of 10^9 items per capacity pass with zero ordering errors on x86 Linux
+  and on Apple Silicon.
+- TSan stress: 100 runs of 10^7 items per capacity with zero TSan reports on x86 Linux and on
+  ARM.
+- Hot-path allocation test passes.
+- p50/p99/p99.9/p99.99/max reported for lobwire and both baselines, at least 10 runs each, on at
+  least one dedicated-CPU x86 Linux machine with pinned cores, with the full machine block.
+- Every atomic operation in `spsc_ring.hpp` has a comment naming its memory order and the reason.
+- Write-up published, including any configuration where a baseline wins.
+
+#### Baselines
+
+- rigtorp SPSCQueue (github.com/rigtorp/SPSCQueue), pinned to an exact tag. Verified 2026-12-13:
+  latest tag v2.0.1; it uses acquire/release indices with cached remote indices, and pads to 128
+  bytes on x86-64 and AArch64.
+- Boost.Lockfree `spsc_queue`, pinned to an exact Boost release (to verify: current release and
+  whether it caches remote indices).
+
+#### Out of scope
+
+MPSC or MPMC queues, blocking or futex-based waiting, dynamic resizing, shared-memory
+(inter-process) rings, and any parser or socket code.
+
+#### Risks and open questions
+
+- **64-byte padding is likely wrong for both test platforms.** Intel's adjacent-line prefetcher
+  pulls 64-byte lines in pairs, and Apple Silicon reports a 128-byte cache line
+  (`hw.cachelinesize`, to verify on the target machine). rigtorp pads to 128 on both. With 64,
+  lobwire may lose to rigtorp for a reason unrelated to its design, which confounds the
+  comparison. Proposal: measure 64 versus 128 on both platforms before v0.1 ships and let the
+  data decide; if 64 stays, the write-up states the cost.
+- Apple Silicon cannot pin threads (to verify), so ARM latency results may be noisy or invalid.
+  Decide whether to rent Linux ARM bare metal for v0.1 or defer ARM latency to a later release.
+- Access to a dedicated-CPU x86 Linux machine is a hard dependency for the acceptance criteria.
+  Not yet arranged.
+- TSan does not model all fence-based synchronization; this design avoids standalone fences, but
+  any future use of `std::atomic_thread_fence` needs a note on TSan coverage.
+- Boost is a large dependency for one baseline. Decide whether to fetch only Boost.Lockfree and
+  its headers or require a system Boost.
+
+### v0.2 Hyperliquid JSON parser
+
+**Goal.** A parser specialized for the fixed shapes of Hyperliquid websocket market data messages
+that is correct on recorded real traffic and measurably faster than a general-purpose parser on
+the same input, or a published explanation of why it is not.
+
+#### Deliverables
+
+- [ ] Recorded fixtures of real `l2Book`, `trades`, and `bbo` channel messages (verified
+      2026-12-13 in the Hyperliquid docs: endpoint `wss://api.hyperliquid.xyz/ws`; `l2Book`
+      returns `WsBook`, `trades` returns `WsTrade[]`, `bbo` returns `WsBbo`; prices and sizes are
+      decimal strings). Small samples committed; capture tool kept out of tests.
+- [ ] Parser producing typed structs with fixed-point prices and sizes, no allocation on the
+      hot path.
+- [ ] Differential test: every fixture parsed by lobwire and by simdjson yields identical
+      structs.
+- [ ] Fuzz target (libFuzzer) on the parser entry point.
+- [ ] Benchmarks against simdjson (On Demand API) on the recorded fixtures.
+- [ ] Write-up with results.
+
+#### Acceptance criteria
+
+- Differential test passes on all committed fixtures; fuzzing runs for a documented time with no
+  crashes or sanitizer reports.
+- Benchmarks report throughput (bytes/s and messages/s) and per-message latency percentiles
+  versus simdjson on documented hardware.
+- Malformed or unexpected-shape input is rejected, never misparsed (tested).
+
+#### Baselines
+
+simdjson On Demand, pinned to an exact release tag (to verify current tag when added).
+
+#### Out of scope
+
+Websocket framing, TLS, connection management, and generic JSON support.
+
+#### Risks and open questions
+
+- Hyperliquid can change message shapes without versioning; the parser must detect and reject
+  unknown shapes. How often shapes change is unknown.
+- Decimal string to fixed-point conversion needs a documented precision and rounding rule per
+  asset.
+- The docs also list an `l2` diff subscription; decide whether v0.2 covers it (to verify its
+  format before deciding).
+- simdjson is very fast on general JSON; a specialized parser may win only on small messages.
+  That outcome is publishable.
+
+### v0.3 Binance spot SBE decoder
+
+**Goal.** A hand-written decoder for Binance spot SBE market data streams that is correct
+against the official schema and compared against code generated by Real Logic's sbe-tool.
+
+#### Deliverables
+
+- [ ] Pinned copy of the Binance SBE stream schema (verified 2026-12-13: endpoint
+      `stream-sbe.binance.com`, schema `stream_1_0.xml`, streams `<symbol>@trade`,
+      `<symbol>@bestBidAsk`, `<symbol>@depth`, `<symbol>@depth20`).
+- [ ] Recorded binary fixtures for each message type.
+- [ ] Hand-written decoder for `TradesStreamEvent`, `BestBidAskStreamEvent`, and the depth
+      messages.
+- [ ] sbe-tool generated C++ for the same schema (pinned sbe-tool release), wired into tests and
+      benchmarks.
+- [ ] Differential test: both decoders agree on every fixture.
+- [ ] Fuzz target.
+- [ ] Benchmarks and write-up.
+
+#### Acceptance criteria
+
+- Differential test passes on all fixtures; fuzzing clean under ASan+UBSan.
+- Schema id and version are checked on every message; mismatches are rejected (tested).
+- Per-message decode latency percentiles and throughput reported versus sbe-tool output on
+  documented hardware.
+
+#### Baselines
+
+Real Logic sbe-tool generated C++ (github.com/real-logic/simple-binary-encoding), pinned
+release (to verify current tag when added).
+
+#### Out of scope
+
+Binance JSON streams, FIX SBE, user data streams, and order entry.
+
+#### Risks and open questions
+
+- Access to SBE market data streams may require an API key (to verify current authentication
+  requirements). Fixtures must not contain credentials.
+- Schema evolution: Binance may publish new schema versions; decide the support policy.
+- sbe-tool generated code is already close to optimal; a hand-written decoder may tie. That is
+  a valid, publishable result.
+- Diff depth update speed has changed several times in 2025 and 2026 (now 10 ms per the
+  changelog, 2026-11-30). Benchmarks must not depend on it.
+
+### v0.4 Nasdaq ITCH 5.0 replay parser
+
+**Goal.** Parse and replay Nasdaq TotalView-ITCH 5.0 files and build a correct order book from
+them, with measured per-message cost.
+
+#### Acceptance criteria
+
+- All ITCH 5.0 message types defined in the spec are parsed; unknown types are counted and
+  skipped.
+- Book state after replaying a sample file matches an independent reference (method to decide).
+- Parse and book-update latency percentiles and messages/s reported on documented hardware.
+- Committed fixtures are small slices, not full-day files.
+
+#### Open questions
+
+- Sample files are published at emi.nasdaq.com/ITCH/Nasdaq ITCH/ (verified 2026-12-13). Their
+  license for redistribution of slices in a public repository is unknown (to verify).
+- Full-day files are several GB; decide how CI obtains test data without committing it.
+- Choice of independent reference for book validation.
+- Spec: Nasdaq TotalView-ITCH 5.0 specification PDF on nasdaqtrader.com (verify the revision
+  used).
+
+### v0.5 End-to-end wire-to-book pipeline
+
+**Goal.** Socket to parser to ring to book in one process, with per-stage latency measured on the
+same clock.
+
+#### Acceptance criteria
+
+- Per-stage and end-to-end latency percentiles (p50/p99/p99.9/max) reported on documented
+  hardware, measured with timestamps from a single clock domain.
+- Replay mode (from recorded fixtures) is deterministic and produces the same book as the
+  standalone v0.2 to v0.4 components.
+- Live mode is never used in tests.
+- No allocation on the hot path, verified by test.
+
+#### Open questions
+
+- Where to timestamp ingress: kernel receive timestamps (`SO_TIMESTAMPING`) versus user space
+  after `recv`. Kernel bypass is out of scope, so the floor is the kernel stack.
+- Which feed drives the live demo, given network distance to the exchange dominates.
+- One thread per stage versus fused stages; must be decided by measurement.
+
+### v1.0 Stable API, full methodology, results write-up
+
+**Goal.** A stable, documented public API, a complete methodology document, and a single
+results write-up covering every release.
+
+#### Acceptance criteria
+
+- Public headers documented; API changes after v1.0 follow semantic versioning.
+- `docs/METHODOLOGY.md` covers every harness in the repository.
+- Results reproducible by a third party from the repository and documented hardware.
+- All prior release criteria still pass in CI.
+
+#### Open questions
+
+- Which hardware to standardize on for the final results.
+- Whether to revisit any non-goal (see below).
+
+## Cross-cutting tracks
+
+### Benchmarking methodology (`docs/METHODOLOGY.md`)
+
+Created at v0.1, extended each release. Covers clocks and calibration, core pinning and host
+tuning, warmup, coordinated omission, run counts and how variance is reported, histogram
+configuration, and the required machine block for every result.
+
+### Hardware matrix
+
+| Role | Platform | Valid for |
+|------|----------|-----------|
+| ARM memory-ordering tests | Apple Silicon (macOS) | Correctness and stress; latency indicative only (no pinning, to verify) |
+| Latency and throughput | Dedicated-CPU x86-64 Linux (bare metal or dedicated host) | All performance claims |
+| ARM latency (optional) | Linux on ARM bare metal | ARM performance claims |
+| CI | GitHub-hosted `ubuntu-latest` | Build, tests, sanitizers only |
+
+Shared-vCPU machines, including GitHub-hosted runners and ordinary cloud VMs, are not valid for
+latency claims and their numbers are never published as results.
+
+### CI and sanitizers
+
+GitHub Actions on every push and pull request: GCC and Clang, each in Release, ASan+UBSan, and
+TSan. Tests run in every job. Benchmarks are built but not run in CI. Warnings are errors.
+
+### Email guard
+
+The `email-guard` CI job fails if any commit in a pull request (or in a push range) has an author
+or committer email that does not end in `@users.noreply.github.com`, or if any tracked file
+contains an email address that is not a GitHub noreply address. All other CI jobs depend on it.
+Offending addresses are not printed in logs.
+
+### Data fixtures
+
+Small recorded samples are committed under a `fixtures/` directory with a README stating source,
+capture date, and capture method. Tests never connect to live feeds.
+
+## Non-goals
+
+| Non-goal | Reason | Revisit after v1.0? |
+|----------|--------|---------------------|
+| Order entry | Market data path only; order entry needs exchange credentials and risk controls | Maybe |
+| Trading logic | Not a strategy project; would dilute the measurement focus | No |
+| FIX | Session protocol aimed at order entry; the chosen feeds deliver the same market data without it | Maybe |
+| CME MDP3 | Realistic use needs licensed data and multicast infrastructure | Maybe |
+| MPSC queues | SPSC is sufficient for a single-feed pipeline; MPSC is a different design problem | Maybe |
+| Kernel bypass | Requires specific NICs and drivers; the kernel stack is the stated baseline | Maybe |
+| Windows | Pinning, clocks, and sanitizers are measured on Linux and macOS only | No |
