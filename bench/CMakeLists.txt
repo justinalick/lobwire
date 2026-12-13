@@ -49,3 +49,13 @@ if(LOBWIRE_BUILD_TESTS)
   # Smoke run: corpus validation plus one short pass of each benchmark.
   add_test(NAME hl_bench_smoke COMMAND lobwire_hl_bench --benchmark_min_time=0.01s)
 endif()
+
+# v0.2: per-message parse latency, lobwire versus simdjson.
+add_executable(lobwire_hl_latency hl/hl_latency.cpp)
+target_link_libraries(lobwire_hl_latency PRIVATE lobwire_hl_simdjson lobwire_options hdr_histogram_static)
+target_compile_definitions(lobwire_hl_latency PRIVATE
+  LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures"
+  "LOBWIRE_CXX_FLAGS=\"${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_lw_bt}} (${CMAKE_BUILD_TYPE})\"")
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME hl_latency_smoke COMMAND lobwire_hl_latency --dev --passes 2)
+endif()

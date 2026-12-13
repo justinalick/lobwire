@@ -59,6 +59,23 @@ struct Corpus {
   }
 };
 
+// True if both messages hold the same parsed content.
+inline bool same_message(const Message& a, const Message& b) {
+  if (a.channel != b.channel) return false;
+  switch (a.channel) {
+    case Channel::kL2Book: return a.book == b.book;
+    case Channel::kBbo: return a.bbo == b.bbo;
+    case Channel::kTrades:
+      if (a.trade_count != b.trade_count) return false;
+      for (std::size_t i = 0; i < a.trade_count; ++i) {
+        if (!(a.trades()[i] == b.trades()[i])) return false;
+      }
+      return true;
+    case Channel::kNone: return false;
+  }
+  return false;
+}
+
 inline Corpus load_corpus(const std::string& dir) {
   Corpus c;
   c.dir = dir;
