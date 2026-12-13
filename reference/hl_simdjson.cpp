@@ -2,6 +2,8 @@
 
 #include "hl_simdjson.hpp"
 
+#include <lobwire/hl/hex.hpp>
+
 #include <cstdint>
 #include <limits>
 #include <string_view>
@@ -66,25 +68,12 @@ ParseError convert(const RawLevel& raw, Scale scale, Level& out) noexcept {
   return ParseError::kOk;
 }
 
-int nibble(char c) noexcept {
-  if (c >= '0' && c <= '9') return c - '0';
-  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-  return -1;
-}
-
 template <std::size_t N>
 ParseError hex(od::value v, std::array<std::uint8_t, N>& out) noexcept {
   std::string_view s;
   LW_TRY(v.get_string().get(s));
   if (s.size() != 2 + 2 * N || s[0] != '0' || s[1] != 'x') return ParseError::kShape;
-  for (std::size_t i = 0; i < N; ++i) {
-    const int hi = nibble(s[2 + 2 * i]);
-    const int lo = nibble(s[3 + 2 * i]);
-    if ((hi | lo) < 0) return ParseError::kShape;
-    out[i] = static_cast<std::uint8_t>((hi << 4) | lo);
-  }
-  return ParseError::kOk;
+  return decode_hex(s.data() + 2, out) ? ParseError::kOk : ParseError::kShape;
 }
 
 ParseError coin(od::value v, const CoinTable& coins, CoinId& out) noexcept {
