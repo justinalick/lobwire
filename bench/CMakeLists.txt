@@ -17,3 +17,23 @@ if(LOBWIRE_BUILD_TESTS)
   target_link_libraries(lobwire_queues_test PRIVATE lobwire_baselines lobwire_options GTest::gtest_main)
   gtest_discover_tests(lobwire_queues_test)
 endif()
+
+# Latency harness (issues #17 to #19).
+add_executable(lobwire_latency latency/latency_harness.cpp)
+target_link_libraries(lobwire_latency PRIVATE
+  lobwire_baselines lobwire_options hdr_histogram_static Threads::Threads)
+# Recorded in every result's machine block.
+string(TOUPPER "${CMAKE_BUILD_TYPE}" _lw_bt)
+target_compile_definitions(lobwire_latency PRIVATE
+  "LOBWIRE_CXX_FLAGS=\"${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_lw_bt}} (${CMAKE_BUILD_TYPE})\"")
+
+if(LOBWIRE_BUILD_TESTS)
+  # Smoke runs: the harness starts, measures, and writes its outputs. --dev
+  # because CI runners are not qualified machines; the numbers are discarded.
+  add_test(NAME latency_smoke_closed
+           COMMAND lobwire_latency --dev --samples 2000 --warmup-samples 1000
+                   --warmup-seconds 0 --no-mlock --queue lobwire64)
+  add_test(NAME latency_smoke_open
+           COMMAND lobwire_latency --dev --mode open --rate 200000 --samples 2000
+                   --warmup-samples 1000 --warmup-seconds 0 --no-mlock --queue rigtorp --capacity 64)
+endif()

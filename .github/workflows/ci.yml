@@ -69,9 +69,10 @@ jobs:
       TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
     steps:
       - uses: actions/checkout@v4
-      - name: Install Ninja and Boost headers
+      - name: Install Ninja, Boost headers, and zlib
         # libboost-dev provides Boost.Lockfree, a v0.1 benchmark baseline.
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libboost-dev
+        # zlib1g-dev is needed for HdrHistogram_c interval logs.
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libboost-dev zlib1g-dev
       - name: Reduce ASLR entropy for sanitizers
         if: matrix.config != 'release'
         # Ubuntu 24.04 runners use vm.mmap_rnd_bits=32, which makes TSan and

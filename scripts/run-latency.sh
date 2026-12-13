@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Runs the v0.1 latency matrix: every queue, RUNS independent processes each,
+# closed and open loop. Writes one directory per invocation under results/.
+#
+#   scripts/run-latency.sh <build-dir> <cpuA,cpuB> <machine-id> [extra harness args]
+#
+#   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
+#   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024).
+#
+# <machine-id> is the ID from docs/HARDWARE.md. The hostname is never
+# recorded. Any run the harness marks NOT PUBLISHABLE makes the whole
+# directory unpublishable; the script says so at the end.
+set -euo pipefail
+
+build="${1:?usage: run-latency.sh <build-dir> <cpuA,cpuB> <machine-id> [args]}"
+cpus="${2:?missing cpu pair}"
+machine="${3:?missing machine id from docs/HARDWARE.md}"
+shift 3
+runs="${RUNS:-10}"
+samples="${SAMPLES:-10000000}"
+rate="${RATE:-1000000}"
+payload="${PAYLOAD:-64}"
+capacity="${CAPACITY:-1024}"
+
+bin="${build}/bench/lobwire_latency"
+[[ -x "${bin}" ]] || { echo "missing ${bin}; build first" >&2; exit 2; }
+
+out="results/latency/$(date -u +%Y%m%dT%H%M%SZ)-${machine}-p${payload}-c${capacity}"
+mkdir -p "${out}"
+
+{
+  echo "machine_id: ${machine}"
+  echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "git: $(git rev-parse HEAD)$(git diff --quiet || echo ' (dirty)')"
+  echo "command: $0 ${build} ${cpus} ${machine} $*"
+  echo "env: RUNS=${runs} SAMPLES=${samples} RATE=${rate} PAYLOAD=${payload} CAPACITY=${capacity}"
+  echo "kernel_cmdline: $(cat /proc/cmdline 2>/dev/null || echo unknown)"
+  for c in ${cpus//,/ }; do
+    gov="/sys/devices/system/cpu/cpu${c}/cpufreq/scaling_governor"
+    echo "cpu${c}_governor: $(cat "${gov}" 2>/dev/null || echo unknown)"
+    echo "cpu${c}_thread_siblings: $(cat /sys/devices/system/cpu/cpu${c}/topology/thread_siblings_list 2>/dev/null || echo unknown)"
+  done
+  echo "no_turbo: $(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo unknown)"
+  echo "microcode: $(grep -m1 microcode /proc/cpuinfo 2>/dev/null | cut -d: -f2- | tr -d ' ' || echo unknown)"
+} > "${out}/MACHINE.txt"
+
+publishable=yes
+for mode in closed open; do
+  for q in lobwire64 lobwire128 rigtorp boost; do
+    for ((r = 0; r < runs; r++)); do
+      base="${out}/${mode}-${q}-run${r}"
+      args=(--queue "${q}" --capacity "${capacity}" --payload "${payload}" --mode "${mode}"
+            --samples "${samples}" --cpus "${cpus}" --run-index "${r}"
+            --hdr-log "${base}.hlog" --percentiles "${base}.hgrm")
+      [[ "${mode}" == open ]] && args+=(--rate "${rate}")
+      "${bin}" "${args[@]}" "$@" > "${base}.txt"
+      grep -q 'publishable: yes' "${base}.txt" || publishable=no
+      echo "${mode} ${q} run ${r}: $(grep -E '^p99 ' "${base}.txt" | awk '{print "p99=" $2 "ns"}')"
+    done
+  done
+done
+
+echo "results: ${out}"
+if [[ "${publishable}" != yes ]]; then
+  echo "NOT PUBLISHABLE: at least one run was not publishable; see *.txt. Do not commit." >&2
+  exit 1
+fi

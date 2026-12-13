@@ -12,8 +12,8 @@ winning ones. See [ROADMAP.md](ROADMAP.md) for scope, release plan, and acceptan
 
 Requires CMake 3.24 or newer (the rigtorp SPSCQueue baseline needs it), GCC or Clang with C++20
 support, and Boost headers 1.74 or newer for the Boost.Lockfree baseline (`libboost-dev` on
-Debian and Ubuntu, `brew install boost` on macOS). GoogleTest, Google Benchmark, and rigtorp
-SPSCQueue are fetched at configure time at pinned release tags. Configure with
+Debian and Ubuntu, `brew install boost` on macOS), and zlib headers for HdrHistogram logs (`zlib1g-dev`). GoogleTest, Google Benchmark, rigtorp
+SPSCQueue, and HdrHistogram_c are fetched at configure time at pinned release tags. Configure with
 `-DLOBWIRE_BUILD_BENCH=OFF` to build without benchmarks and baselines.
 
 ```sh
