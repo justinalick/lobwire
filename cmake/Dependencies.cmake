@@ -44,7 +44,26 @@ if(LOBWIRE_BUILD_BENCH)
 
   # Baseline 2: Boost.Lockfree spsc_queue from the system Boost (headers only).
   # Not fetched: Boost.Lockfree pulls in a large part of Boost. CI installs
-  # Ubuntu's libboost-dev (1.83 on ubuntu-24.04). The exact version used is
-  # printed in every benchmark result via BOOST_LIB_VERSION.
+  # the runner image's libboost-dev, so the version can change with the image;
+  # the exact version used is printed in every benchmark result via
+  # BOOST_LIB_VERSION.
   find_package(Boost 1.74 REQUIRED CONFIG)
+endif()
+
+if(LOBWIRE_BUILD_BENCH)
+  # HdrHistogram_c for the latency harness, with interval-log support (needs
+  # zlib). 0.12.1 is a lightweight tag on 30e9ce6ef5dcdc60f9270e1ca03c0966eaaf71d0,
+  # verified with `git ls-remote` on 2026-12-13.
+  set(HDR_HISTOGRAM_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+  set(HDR_HISTOGRAM_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+  set(HDR_HISTOGRAM_INSTALL_SHARED OFF CACHE BOOL "" FORCE)
+  set(HDR_HISTOGRAM_INSTALL_STATIC OFF CACHE BOOL "" FORCE)
+  set(HDR_LOG_REQUIRED ON CACHE BOOL "" FORCE)
+  FetchContent_Declare(
+    hdrhistogram
+    GIT_REPOSITORY https://github.com/HdrHistogram/HdrHistogram_c.git
+    GIT_TAG 0.12.1
+    GIT_SHALLOW TRUE
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(hdrhistogram)
 endif()
