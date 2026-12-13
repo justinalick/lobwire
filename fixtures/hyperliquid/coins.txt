@@ -1,0 +1,6 @@
+# coin market szDecimals (synthetic fixture scale table)
+BTC perp 5
+ETH perp 4
+SOL perp 2
+kPEPE perp 0
+@1 spot 2

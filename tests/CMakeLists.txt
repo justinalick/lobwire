@@ -1,7 +1,8 @@
 include(GoogleTest)
 
-add_executable(lobwire_tests version_test.cpp spsc_ring_test.cpp)
-target_link_libraries(lobwire_tests PRIVATE lobwire::lobwire lobwire_options GTest::gtest_main)
+add_executable(lobwire_tests version_test.cpp spsc_ring_test.cpp hl_decimal_test.cpp hl_parser_test.cpp)
+target_link_libraries(lobwire_tests PRIVATE lobwire::lobwire lobwire::hl lobwire_options GTest::gtest_main)
+target_compile_definitions(lobwire_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
 gtest_discover_tests(lobwire_tests)
 
 # Separate executable: it replaces global operator new, which is program-wide.
@@ -13,4 +14,9 @@ if(NOT LOBWIRE_SANITIZERS)
   add_executable(lobwire_alloc_tests spsc_ring_alloc_test.cpp)
   target_link_libraries(lobwire_alloc_tests PRIVATE lobwire::lobwire lobwire_options GTest::gtest_main)
   gtest_discover_tests(lobwire_alloc_tests)
+
+  add_executable(lobwire_hl_alloc_tests hl_parser_alloc_test.cpp support/counting_new.cpp)
+  target_link_libraries(lobwire_hl_alloc_tests PRIVATE lobwire::hl lobwire_options GTest::gtest_main)
+  target_compile_definitions(lobwire_hl_alloc_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+  gtest_discover_tests(lobwire_hl_alloc_tests)
 endif()
