@@ -75,10 +75,46 @@ max would measure the hypervisor, not the queue. It also fails the invariant TSC
 harness as specified will refuse to run. `isolcpus` and `nohz_full` would remove the guest
 timer tick but not host preemption of a shared vCPU.
 
-## Candidate: AWS bare metal (not yet run)
+## aws-c7i-metal-24xl: AWS c7i.metal-24xl, x86 (QUALIFIED)
 
-Bare-metal x86 instances meet criteria 1 to 4 by construction, with kernel parameters under
-our control. Spot prices observed 2026-12-13 (Linux, lowest AZ, USD per hour, before EBS):
+First run 2026-12-13, spot, ap-northeast-1. Raw machine block:
+[`results/2026-12-13/aws-c7i-metal-24xl/MACHINE.txt`](../results/2026-12-13/aws-c7i-metal-24xl/MACHINE.txt).
+
+| Item | Value |
+| --- | --- |
+| Type | Bare metal, hypervisor CPUID flag clear |
+| CPU | Intel Xeon Platinum 8488C (Sapphire Rapids), family 6 model 143 |
+| Topology | 1 socket, 48 cores, SMT on (96 CPUs), 1 NUMA node, L3 105 MiB shared |
+| Kernel | Linux 7.0.0-1021-aws, Ubuntu 24.04 |
+| Isolation | `isolcpus`, `nohz_full`, `rcu_nocbs` = 2, 50, 4, 52 (measured cores 2 and 4 plus SMT siblings) |
+| Frequency | governor `performance`, turbo on (not fixed in the first run) |
+| Invariant TSC | Yes |
+| Hiccup, isolated cores | max gap 3.9 us, 0 gaps >= 10 us in 20 s |
+
+Qualified: criteria 1 to 5 hold. Frequency was recorded but not fixed; fix it for the next run.
+
+## aws-c8g-metal-24xl: AWS c8g.metal-24xl, ARM (QUALIFIED)
+
+First run 2026-12-13, spot, ap-northeast-1. Raw machine block:
+[`results/2026-12-13/aws-c8g-metal-24xl/MACHINE.txt`](../results/2026-12-13/aws-c8g-metal-24xl/MACHINE.txt).
+
+| Item | Value |
+| --- | --- |
+| Type | Bare metal, hypervisor flag clear |
+| CPU | AWS Graviton4 (Arm Neoverse V2) |
+| Topology | 1 socket, 96 cores, no SMT, 1 NUMA node, L3 36 MiB shared |
+| Kernel | Linux 7.0.0-1021-aws, Ubuntu 24.04 |
+| Isolation | `isolcpus`, `nohz_full`, `rcu_nocbs` = 2, 4 |
+| Frequency | No cpufreq interface exposed |
+| Counter | `cntvct_el0`, 1 GHz architectural |
+| Hiccup, isolated cores | max gap 4.4 us, 0 gaps >= 10 us in 20 s |
+
+Qualified: criteria 1 to 5 hold. Stands in for Apple Silicon as the weakly ordered platform
+(decision 2026-12-13).
+
+## Other AWS bare-metal candidates
+
+Spot prices observed 2026-12-13 (Linux, lowest AZ, USD per hour, before EBS):
 
 | Instance | CPU generation | ap-northeast-1 | ap-southeast-1 |
 | --- | --- | --- | --- |
@@ -88,6 +124,4 @@ our control. Spot prices observed 2026-12-13 (Linux, lowest AZ, USD per hour, be
 | c7a.metal-48xl | AMD Genoa | 1.24 | 5.48 |
 | c5.metal | Cascade Lake | 1.29 | 1.44 |
 
-c7a.metal-48xl is the natural second machine for the cross-CCX configuration the roadmap
-asks for. Whether metal instances expose cpufreq and C-state control is to be verified on first
-boot and recorded here.
+c7a.metal-48xl is the natural machine for the cross-CCX configuration the roadmap asks for.

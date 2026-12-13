@@ -54,6 +54,8 @@ compile_commands.json
 # Temporary files
 *.tmp
 *.log
+# Benchmark and stress evidence is committed on purpose.
+!results/**/*.log
 *.bak
 *.swp
 
