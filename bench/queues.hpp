@@ -22,6 +22,8 @@
 
 #include <lobwire/spsc_ring.hpp>
 
+#include "spsc_ring_prividx.hpp"
+
 #include <boost/lockfree/spsc_queue.hpp>
 #include <boost/version.hpp>
 #include <rigtorp/SPSCQueue.h>
@@ -48,6 +50,26 @@ class LobwireQueue {
 
  private:
   SpscRing<T, N, Pad> q_;
+};
+
+// v0.1.1 experiment: SpscRing with private own-index copies. Same consume
+// path as LobwireQueue.
+template <typename T, std::size_t N>
+class LobwirePrivIdxQueue {
+ public:
+  static std::string name() { return "lobwire-prividx/pad64"; }
+  bool try_push(const T& v) noexcept { return q_.try_push(v); }
+  template <typename F>
+  bool try_consume(F&& f) noexcept {
+    T* p = q_.front();
+    if (p == nullptr) return false;
+    std::forward<F>(f)(*p);
+    q_.pop();
+    return true;
+  }
+
+ private:
+  SpscRingPrivIdx<T, N, 64> q_;
 };
 
 template <typename T, std::size_t N>
