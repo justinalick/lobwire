@@ -40,22 +40,6 @@ const bench::Corpus& TheCorpus() {
   return c;
 }
 
-bool Same(const Message& a, const Message& b) {
-  if (a.channel != b.channel) return false;
-  switch (a.channel) {
-    case Channel::kL2Book: return a.book == b.book;
-    case Channel::kBbo: return a.bbo == b.bbo;
-    case Channel::kTrades:
-      if (a.trade_count != b.trade_count) return false;
-      for (std::size_t i = 0; i < a.trade_count; ++i) {
-        if (!(a.trades()[i] == b.trades()[i])) return false;
-      }
-      return true;
-    case Channel::kNone: return false;
-  }
-  return false;
-}
-
 // Validates the corpus once and splits it by channel.
 const std::vector<Selected>& BySelection() {
   static const std::vector<Selected> sel = [] {
@@ -75,9 +59,9 @@ const std::vector<Selected>& BySelection() {
         continue;
       }
       const ParseError e = ref.parse(c.padded(i), c.coins, b);
-      if (!r.ok() || e != ParseError::kOk || !Same(a, b)) {
+      if (!r.ok() || e != ParseError::kOk || !bench::same_message(a, b)) {
         std::fprintf(stderr, "corpus frame %zu: lobwire %s at %u, simdjson %s, outputs %s\n", i,
-                     to_string(r.error), r.offset, to_string(e), Same(a, b) ? "equal" : "differ");
+                     to_string(r.error), r.offset, to_string(e), bench::same_message(a, b) ? "equal" : "differ");
         std::exit(2);
       }
       const auto ch = static_cast<std::size_t>(a.channel);

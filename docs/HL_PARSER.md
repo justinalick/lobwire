@@ -116,5 +116,25 @@ any rejection or difference. Frames for other channels (`subscriptionResponse`, 
 dropped. `channel:0` is all frames, `1` l2Book, `2` trades, `3` bbo. One iteration parses each
 selected frame once; `bytes_per_second` counts frame bytes.
 
+### Per-message latency
+
+`lobwire_hl_latency` times one parse call per frame with the fenced cycle counter from
+`bench/latency/clock.hpp` and records every sample in HdrHistogram (1 ns to 10 s, 3 significant
+digits). Each frame is parsed by both parsers back to back, and the one that goes first alternates
+by pass. One warmup pass is discarded, the counter's own overhead is printed (not subtracted), and
+p50, p99, p99.9, p99.99, and max are reported per channel.
+
+```sh
+LOBWIRE_HL_CORPUS=captures/hyperliquid/<run> ./build/bench/lobwire_hl_latency --cpu 2 --passes 50 --out <dir>
+```
+
+It refuses to run unpinned, under a hypervisor flag, or without an invariant counter unless `--dev`
+is given, and then prints NOT PUBLISHABLE.
+
+**Coordinated omission.** This is the service time of a synchronous call in a closed loop with
+no arrival schedule and no queue, so the loop hides no waiting time, and every sample, including
+stalls, is kept. Queueing under real arrival rates is a pipeline property, measured in v0.5, where
+the per-frame receive times from `hl-record.py` (`recv_ns.txt`) can drive an open-loop replay.
+
 No results are published yet. Valid numbers need a dedicated-CPU machine (docs/HARDWARE.md) and,
 for the headline figures, a real recording rather than the synthetic corpus.
