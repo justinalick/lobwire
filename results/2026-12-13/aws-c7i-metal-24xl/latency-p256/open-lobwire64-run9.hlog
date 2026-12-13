@@ -1,0 +1,27 @@
+#[lobwire latency harness
+#run_index: 9
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 256
+#mode: open (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.024417
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,1534.0,HISTFAAAA6B4nC2Tb2hbVRTAe8677+XlvbwsoYlupnV0KcLwDxudA7fhsCCCOClOcB+G6OzmREX9MkWYZFnWJm2MNcaa1qzGrjxKjFnRktUyS4xZqDF7S0ONXVayEEtJZ+hCLCV0NfMm9V7OPef+zr3nnA/ntNi+aG5qYm42bS3mfw1U8GVxqelweQv8yaEREZBBhlCFwCEhPCFIeOSJwGuFlicM+9vbnz5w6tj+7m4vHHvfDy6Q4YwTUuCGTWqGwYl+SKACBbAwYUxSKeIEkRkXt06cbFi9zKWEiMrFe8S4qiLKfA8f1fj5Jc0GX+JjUo7PSFG1zN+RFD6iSasz6sFtKaGgKwuL4oY+p/EYi9K4Vn5wUD9jSjVnDYG2me323Ust3p2BjmR78tDY48698132g5kTm8+lupwOiHQPX4LS2ZwV0rfBdwlkJ27EIDYPG7cxcB/i3zC5IAZ+Rrud+NYwe5PkQ0zlF6Z4nZ34h5kd4twhEvyVWAZUpXsk+rfKEmMHcmy2Vz02yRXdwtTnquSMarUiWsJ88UdJSatj3wvTAf1UQaPMGS1f68YTeuu1VveKsRpo946ZRqOtyrk9s3Ntmxf3WafNiZ/Mo6F97vttC1/tzZ7f6fm91ebbXVV25G+ZJ+8YlZAhctlUvaibumtIBMXyb+rAnFi6wo18yffcIolvSXCFjVxjKitk/S6G/kA5ytT6sPQXKinom4HUPagNQy0F/g9zp9fOw/Lzy6+5nvJ2FF7wPbn+0g+HRjvH364cCVmgdtz7RmgERt8d/g4qZzIf90WhcAFGUhDvh/ynEM5A5TOwLkDaBWsuiMxD1AHFG6D0wlU75K/DmgNKN2DBATUHpBUY64eaAvlesNogGIfNCxCJQegcWD6xXQHfR1cvg/zBwHtJGZxvVX0wcXr6zeAQeE65h2D29ZET4X4YfMV+1t21eMT/zvSzCycXD1cPFF7M7ol2Fh/xmrOPrT40afY+EG8um2q6/PastizZDVVxVieLHtGlnaDdtMpFOSc/T6psjnExcWYc8xiAHrDBq527HjboiBYFjkHa4wQ4aHQ6AeSQEo4DgtRguDpGlrpZ0hgJlFBFlYREbLgAVYTF+qzUTcp31LFECWGwmT4QKUWiRzXdDBFJIw4lQATCoaDhNITTEp7XEDTQCeME5HggDFHRn9sQTY3AQMhWMqA18fTYovWKpUZeNf4Ljfok7KBawkeRRT29G2lBB/EoPoMn8T+Eb1gr

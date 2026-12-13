@@ -1,0 +1,12 @@
+machine_id: aws-c7i-metal-24xl
+date_utc: 2026-12-13T12:08:57Z
+git: 8cefeb7f846d7a6790195a240939724051d18bc8
+command: scripts/run-latency.sh build-release 2,4 aws-c7i-metal-24xl 
+env: RUNS=10 SAMPLES=10000000 RATE=1000000 PAYLOAD=256 CAPACITY=1024
+kernel_cmdline: BOOT_IMAGE=/vmlinuz-7.0.0-1021-aws root=PARTUUID=<redacted> ro console=tty1 console=ttyS0 nvme_core.io_timeout=4294967295 isolcpus=2,50,4,52 nohz_full=2,50,4,52 rcu_nocbs=2,50,4,52 panic=-1
+cpu2_governor: performance
+cpu2_thread_siblings: 2,50
+cpu4_governor: performance
+cpu4_thread_siblings: 4,52
+no_turbo: 0
+microcode: 0x2b000685

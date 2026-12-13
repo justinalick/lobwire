@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 2
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2465775
+#recorded_samples: 10000000
+#measured_seconds: 5.127499
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1431.0,HISTFAAAA+p4nC2NbYjadQDH7/f0//0fPL3uYfewtS16oBtjrSeORlQvImI0qAiKGAT19l4HvQicEzNzop44E7F/zsSZJ2Y3cWru5px4Zk7szuwyMfHEmXOe2Z3cnOtgfeHLB7584HtIuTQxMoIGIw+D/ifYL3xPqI282nk43MUMZo+9JaKSMODMY60x59TwTHZB/kr37eg79ijon7Ev7nyk+KRxBWyeri4UFkxPrjwbHNuRRXkll5QO2QCnYzWC+FT3sGva+mjgeOLUcM4vSU+uT1mero06hbDExXkPlKlIa7gDA3wZFVEf6Wls1Cdp8mWpcSIzXzxsnU7NqOa8L5inHVOl2eaE98XeVPage9Y+Kz5feaLzTPy13PvuPvC6gKoBWudg4E9o2mOGcmIJ4tYtorpHig8ksSRTLVGTgXrTNH5Ouvkbk4gz5bvMeoc0tgWHhfjOM6XLRLxGzD5Jusnkt5nMKluLsGXzlO4Knx5Kdq6OmprSiuaIbihTpMbUnnGnQVa9dFT9lTRvlWrzknxTEqjO9Bq8b4+LXeTtei69KzMqmZyRxr8lzh6JNjjFBaJ2E8ffOLSGgyEuWcMhLYkm8fpPxOYXPBskeB3X/sEpD7b+wG42kdaFXTrsb+LO15zTQIpb2LNFnFGi+GLUnKCh+1S9Rm0aVvNAGk0y2WVGtcU0A2TQYIsKVF1BASdUuGEsiVTXQcYNWgrQ+ri2DBqn2sfEg8ZD/ecCM+nZ0AFxsnpyZyZ/1DXdm2w85pWuyOx8UFgZd7MDXstYqIsvEBOyIS3Zoz7Oghs4xWepEztRGHWAAr67WAQ2WOEKtC61zfWO9D5TvZT6vPSpRQ3CS8hTBCYjtGegYhUqf2QSAeT9F1kvYrkSp6+xnQH2X8KVDo5v4L0IWy0hvwEXv0NtD/LcIau70LUJ639A7X1YvEGCl1GtizJxZP8dtw282s5410h5jfF8T8VtaSrCqtbZ+i1a87DtrmQQZXIXSOUbUl/G1tvUFkSJm8hpQY47sBUl6jaM/wKTCRT7FfWzVLuOehEcvo30RVxb4sQBLndxMIv9uyixShsbqBpBpr9grAVrXxLzPVCIAPUNoDSB8M8gedr4cmE+N7/6uF6qYzNMHoWQHrxx8sSiCFzAA+VMhS1RD5ulGpljVvNImO9xJSErrKAkDEIbNDF1UoAiCROHTC/xSvyje0Jq3Mk1qJbv04KQY6JAvu8l4NkPz74+AB84gBLIQRGKoA2yQAu7pInqOAd1eMjqmRC2YAfxyvpsl+2xPj490eP1nE3IcaoJB69nh9RB+5IASuzfO6EZHn/zxCTPMhhCAm8SaEDwPIT/AU7o0f0=

@@ -1,0 +1,3 @@
+cpu=2 pinned=yes seconds=20.0 reads=1293561363 gaps_ge_1us=3 gaps_ge_10us=0 gaps_ge_100us=0 gaps_ge_1ms=0 max_gap_ns=3863
+cpu=4 pinned=yes seconds=20.0 reads=1289058330 gaps_ge_1us=2 gaps_ge_10us=0 gaps_ge_100us=0 gaps_ge_1ms=0 max_gap_ns=3933
+cpu=0 pinned=yes seconds=20.0 reads=1299090378 gaps_ge_1us=3692 gaps_ge_10us=24 gaps_ge_100us=0 gaps_ge_1ms=0 max_gap_ns=91159

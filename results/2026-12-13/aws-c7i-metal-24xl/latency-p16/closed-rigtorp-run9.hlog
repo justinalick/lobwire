@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 9
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2702167
+#recorded_samples: 10000000
+#measured_seconds: 4.939599
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,4.000,2399.0,HISTFAAAA3h4nC1S709bZRTmnPe9b997+2NAkVVGtjAwWZxOUecHoxJnolsyk2lcsvhlWfziP2CiflBWG8IqYoW2IpAOsDbYTSi16WrXNKySDrBinZU1rOuuTVdqae5YM7EjV/Sa+Zzz5Dw5ec759LTbhs0NDaS34QHI/xM04pv6YkPP5oPFOQGZZREzXNk92qZ2D32C8zIO3iFbVro8qov1mXPXGwuupoHPJe+6ceT7lpzH4D0rltNcHdGrX5tiTl1kiSansXIB82VQziweW7DCzmXw3eVrVd1ISIisc09OX1lqn5hpDk23BK+0ebbM+aVDM5eaHJGmwI3GcGWX8s3u1CSfifOpFEv30tAUV+qQi8LKO9XXE0VImVV9RT9FPeS59laTxCgyRA6oR4JoRDBwdugxJypUMeX1in6op2+fctLzMUSfr81B9kTphO3F+dcS/aA+VX8k2uFtjx8NHJx6JfXs0Au9fkj4ofADqOdgbRi2fofi6dDpZM/Fl9yn1h7f3hvZnzi8E4bgF7DyHcjrELiN9U+ZzS5U7SRzk7hnifMqm3KRVATrN9B/Ca95qGMdPC5IxCD+/pAfik9ku7NPZ5+MDoP97ZQLCleheBuCCrXdJ5GC0D/KVn+T0oXOis9onTD4J42Jmtg729o/zt1/8tR1Vh5jq7Pi0AbxZzAzgMEVkMfR+9bKM8EO756yReFbrMZyrCQFaJ44SJG6BR8c32vp2n/gwxEIgA02YRCzuMor6ODj0pbgF+NirMXakTywfQ2WPyrch9IAxoOY2mG5CTrxmZD4kYbH6IhTSv9Mp3067x1SHaPlb3WVX4lcITUZFTtRK0J9jnizJF7AqEzUAZ7/g85M06hMUznBt6F3TIryeV5b1i2sizPLu+IucXBTF7dKsZvc7WxULvPVRUENs34/S4bE5DaZv4vFW8T3NyYiusA9rCuoXCDuv8j4V7zPI8z/xHwbgvUXuhmTqmk66BAcc/TeP6SUEJMZLOYxdAuXqyDPktIolGIQekM9Yj8T7LS3ykZFF+YqXITjR7skg2SyGKiBSc2a5AaJskYtTAZLc1vXkSq814tJdOOCLk2maYbIaGeD6MMUfDAPj7a2UkrxIQQE7YRyhlr/B4GKWg4FrQBFjQTNmj6I3bgHT2InduA+PIbvIp4H/BLwYXxZ+/KqZj2MZ034LztWeY0=

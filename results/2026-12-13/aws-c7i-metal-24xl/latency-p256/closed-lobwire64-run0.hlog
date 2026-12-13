@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 256
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2011441
+#recorded_samples: 10000000
+#measured_seconds: 6.089102
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,6.000,1468.0,HISTFAAAA9R4nC2TXUybZRTHOc953ud5KaUgEqymI8bNCyNhxq9Es8y5C7Ml0ws1C9mtuzLGmMWo8cKU2nSkYkGoyJraNQVfm65A7SofpStYKmMdlFJK1xEoyEpDOoawlabrarFmnuT8/v/8rs9RabufrKjAuxWPB/9PKC/5sCpV8dbuY9HKCGVUlCmP1DGFTCZvqK2vP37m04/fbyNO+LrlzNnmOmXjq4zJxGdUKrmiof5Z+UsnFI2q5nca65T1J1VHmpTNcjmjhFKZwgAakiEOqpGHVYGnnc36t10nk1GwXpAuQ9v3YPoJpBAp2ME5AKXLMKmFwV4S/xF2bJA3Q3IEuq6jlAP7FeJV48oUkWYE20VcUdOwHX1XcTjAHfvY9g8a3DTbQd0rle4btDMmSPt0+47g2KiyL7O0iSXCTDPLCgWFcZwb2sT2TT7qFrXWmpJalP5i+QVeuMW6+hTOEDN38MQUyx6w6Fq1q8hiYyz2G3fH2Kha4Rph/QdMWhA8DwXXpMzSKpjmqXeR2q9R3Z9ir5Eum6hvCT1OujIu7u5h/zQG/sbgHDp6eCKH2V9p7A6WzNQ2z/WdNL6Oxh5qLmGhUyzuYaGAWxH066ipixuSuDGByZuo96Bay4tzKK2ix4txN0ZHWLoTQ4skacCtJRKIC/1jZHqeBGIkPEBWHtDEHLHcIPEONG8R2xLbdaIlhetRzGdxcI7nW6l3G7Uh6paoN1FZitPshOCWhHBAuP9I5r4nBH2CtZf5dwRzSK7/js2U2LaB7ayx+wPVhWtc8nHbbZ4d59vWmthNHvSLG1E+aBKH79Z4F8TZPW5/KA7meFpfK83z1IQ4PMFTAV70Vk/2MOeoENoU1F1C5KIsZKYJC+25hZpdjA7x5CpmVrFdT3uXMeji1hHMFNG8iJF9TPv5eh5d47ieRf0Matw8eBUzCYz40HYblx08FkSdE9vDqC/fyRCT1oi2QDTXiTNFHCna5iPrB6AzkZyG+DMYfQSWB9C5CZZlcPVh6g/w2CA8BRonrLhIphW2uqH3q9kv7V7Y/kD3bv+p5Osz5zVHDS97XjA1Rc7Pvmk8tnU6eFpvhHRL7gv955M/QOwSsV6C6Z8hcgUyVujUYXoS/HEoumFnGnLfomYMzA4wXQVdH2R/Ia5v1HrQfTT9iWUcPGf730sd0x7PXGh/Jfpi+HD6eesbu8quJ7oacrWG54yKqCJfbZZbnvJWxnmOJaifT5NBEgc7aMlnLedOuOBUU61MSWTlf0UikEO0DCRlCKTqv0Kw7IFwerhsugk5RH4Hcg/Ia+QoGQIyAuRfbby+RQ==
