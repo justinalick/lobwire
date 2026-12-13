@@ -133,12 +133,21 @@ reported.
 
 ## Throughput benchmarks
 
-Google Benchmark, one producer thread and one consumer thread, 2^20 items per iteration, real
-time, with a consumer-side checksum so the work cannot be optimized away and a dropped item fails
+Google Benchmark, one producer thread and one consumer thread, 2^20 items per iteration, with a
+consumer-side checksum so the work cannot be optimized away and a dropped item fails
 the benchmark. Payloads of 8, 64, and 256 bytes; capacities 1024 and 65536. Threads are pinned
 with `LOBWIRE_BENCH_CPUS=P,C` and the `pinned` counter records whether they were. Repetitions
 and aggregates (`--benchmark_repetitions=10`) are required for published numbers, and the
 median and spread are reported.
+
+The consumer thread is started once per benchmark and kept spinning between iterations. Each
+iteration is timed manually (`UseManualTime`, `steady_clock`) from just before the producer
+releases the consumer to just after the consumer reports it has drained every item. Thread
+creation and join are outside the timed region. An earlier version created and joined the
+consumer inside every timed iteration; on the first bare-metal run (isolated `nohz_full` cores)
+its medians sat at almost exactly whole milliseconds with 0.01% spread, consistent with a
+tick-quantized wait (not yet confirmed from the raw per-repetition times)
+being measured instead of the queue. Those numbers were discarded, not published.
 
 ## Baselines
 
