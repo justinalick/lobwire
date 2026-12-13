@@ -4,6 +4,10 @@
 #
 #   scripts/run-latency.sh <build-dir> <cpuA,cpuB> <machine-id> [extra harness args]
 #
+#   OUT=<dir> resumes an earlier invocation: runs whose output is complete
+#   are skipped, so an interrupted host (for example a reclaimed spot
+#   instance) costs only the runs that had not finished.
+#
 #   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
 #   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024).
 #
@@ -25,9 +29,10 @@ capacity="${CAPACITY:-1024}"
 bin="${build}/bench/lobwire_latency"
 [[ -x "${bin}" ]] || { echo "missing ${bin}; build first" >&2; exit 2; }
 
-out="results/latency/$(date -u +%Y%m%dT%H%M%SZ)-${machine}-p${payload}-c${capacity}"
+out="${OUT:-results/latency/$(date -u +%Y%m%dT%H%M%SZ)-${machine}-p${payload}-c${capacity}}"
 mkdir -p "${out}"
 
+[[ -f "${out}/MACHINE.txt" ]] && mv "${out}/MACHINE.txt" "${out}/MACHINE.$(date -u +%s).txt"
 {
   echo "machine_id: ${machine}"
   echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -53,7 +58,15 @@ for mode in closed open; do
             --samples "${samples}" --cpus "${cpus}" --run-index "${r}"
             --hdr-log "${base}.hlog" --percentiles "${base}.hgrm")
       [[ "${mode}" == open ]] && args+=(--rate "${rate}")
-      "${bin}" "${args[@]}" "$@" > "${base}.txt"
+      # A run is complete only if its summary printed the max line; partial
+      # files from an interrupted run are overwritten.
+      if [[ -f "${base}.txt" ]] && grep -q '^max ' "${base}.txt"; then
+        echo "${mode} ${q} run ${r}: already complete, skipped"
+        grep -q 'publishable: yes' "${base}.txt" || publishable=no
+        continue
+      fi
+      "${bin}" "${args[@]}" "$@" > "${base}.txt.tmp"
+      mv "${base}.txt.tmp" "${base}.txt"
       grep -q 'publishable: yes' "${base}.txt" || publishable=no
       echo "${mode} ${q} run ${r}: $(grep -E '^p99 ' "${base}.txt" | awk '{print "p99=" $2 "ns"}')"
     done
