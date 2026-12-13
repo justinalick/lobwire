@@ -241,3 +241,29 @@ experiment; it changes the release frequency, not the ordering argument.
 | Invalid capacity and padding rejected at compile time | `static_assert`s at the top of `tests/spsc_ring_test.cpp` |
 | No allocation in push/pop | `tests/spsc_ring_alloc_test.cpp` (Release builds; sanitizer runtimes own `operator new`) |
 | Cross-thread ordering | Stress test (issue #13, next PR) under TSan and on ARM |
+
+## Stress test (issue #13)
+
+`stress/spsc_stress.cpp` runs one producer and one consumer thread over a strictly increasing
+sequence and fails on any gap, duplicate, reorder, leftover item, or torn payload. Two payloads:
+`narrow` (one `uint64_t`) and `wide` (128 bytes, two 64-byte lines, 15 derived words plus a
+checksum, so a consumer that sees a half-written slot fails the checksum). Capacities
+{1, 2, 64, 1024, 65536}; capacity 1 and 2 hit the full and empty edges on almost every operation.
+`--delay random` injects short spins (about 1 in 64 operations) and yields (about 1 in 4096) on
+both sides to vary interleavings.
+
+`ctest` runs a short smoke pass in every CI job, including both TSan jobs. The full plan is
+`scripts/run-stress.sh release|tsan <build-dir>`, which logs host facts (OS, CPU model, compiler,
+commit) and never the hostname.
+
+**The test was checked against broken rings before being trusted** (mutation testing, run
+locally on x86-64, GCC 13.3 and Clang 18.1):
+
+| Mutation | Detected by | Result |
+| --- | --- | --- |
+| Producer publishes `write_` with relaxed instead of release | Clang TSan, `wide`, capacity 64, 10^5 items | Data race reported on the payload read |
+| Producer publishes `write_` before constructing the element | GCC `-O2` Release, `wide`, capacity 64, 5x10^6 items | 3 of 3 runs fail (reorder or torn payload detected) |
+
+The first mutation is invisible to an x86 Release run because x86 stores are not reordered with
+other stores (TSO); only TSan or a weakly ordered CPU catches it. That is the reason the plan
+requires both TSan and an ARM run.
