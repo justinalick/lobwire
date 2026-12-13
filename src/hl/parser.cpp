@@ -11,8 +11,10 @@
 //
 // Hot path: everything in this file. No allocation, no exceptions, no locks.
 
+#include <lobwire/hl/hex.hpp>
 #include <lobwire/hl/messages.hpp>
 
+#include <array>
 #include <cstdint>
 #include <limits>
 
@@ -37,6 +39,16 @@ namespace {
 
 constexpr std::uint64_t kMaxPx = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
 
+// Bytes that end the plain run of a JSON string: the closing quote, a
+// backslash, and control bytes (< 0x20), which JSON forbids unescaped.
+constexpr std::array<bool, 256> kStringStop = [] {
+  std::array<bool, 256> t{};
+  for (int c = 0; c < 0x20; ++c) t[static_cast<std::size_t>(c)] = true;
+  t['"'] = true;
+  t['\\'] = true;
+  return t;
+}();
+
 class Cursor {
  public:
   explicit Cursor(std::string_view s) noexcept : begin_(s.data()), p_(s.data()), end_(s.data() + s.size()) {}
@@ -53,7 +65,11 @@ class Cursor {
     return {err_, static_cast<std::uint32_t>((err_ == ParseError::kOk ? p_ : err_at_) - begin_)};
   }
 
+  // Whitespace never appears in compact frames, so the common case is one
+  // compare: every JSON whitespace byte is <= ' ', and every byte that can
+  // start a token is > ' '.
   void ws() noexcept {
+    if (p_ != end_ && static_cast<unsigned char>(*p_) > ' ') return;
     while (p_ != end_ && (*p_ == ' ' || *p_ == '\n' || *p_ == '\r' || *p_ == '\t')) ++p_;
   }
   // Next non-whitespace byte, or 0 at end of input.
@@ -90,13 +106,11 @@ class Cursor {
     if (p_ == end_ || *p_ != '"') return type_mismatch();
     ++p_;
     const char* const start = p_;
-    while (p_ != end_ && *p_ != '"') {
-      const auto c = static_cast<unsigned char>(*p_);
-      if (c == '\\') return fail(ParseError::kShape);
-      if (c < 0x20) return fail(ParseError::kSyntax);
-      ++p_;
-    }
+    // One table load per byte instead of three compares.
+    while (p_ != end_ && !kStringStop[static_cast<unsigned char>(*p_)]) ++p_;
     if (p_ == end_) return fail(ParseError::kSyntax);
+    if (*p_ == '\\') return fail(ParseError::kShape);
+    if (*p_ != '"') return fail(ParseError::kSyntax);  // control byte
     out = std::string_view(start, static_cast<std::size_t>(p_ - start));
     ++p_;
     return true;
@@ -127,18 +141,24 @@ class Cursor {
     return true;
   }
 
-  // "0x" followed by exactly 2 * N hex digits.
+  // A string holding "0x" and exactly 2 * N hex digits, decoded in the same
+  // pass that finds its end: the length is fixed, so there is no separate
+  // scan for the closing quote. A quote, backslash, or control byte inside
+  // the digits is not a hex digit and is rejected as kShape, as any other
+  // malformed hash is.
   template <std::size_t N>
   bool hex(std::array<std::uint8_t, N>& out) noexcept {
-    std::string_view s;
-    if (!string(s)) return false;
-    if (s.size() != 2 + 2 * N || s[0] != '0' || s[1] != 'x') return fail(ParseError::kShape);
-    for (std::size_t i = 0; i < N; ++i) {
-      const int hi = nibble(s[2 + 2 * i]);
-      const int lo = nibble(s[3 + 2 * i]);
-      if ((hi | lo) < 0) return fail(ParseError::kShape);
-      out[i] = static_cast<std::uint8_t>((hi << 4) | lo);
+    ws();
+    if (p_ == end_ || *p_ != '"') return type_mismatch();
+    constexpr std::size_t kLen = 2 + 2 * N;  // "0x" + digits
+    if (static_cast<std::size_t>(end_ - p_) < kLen + 2 || p_[1] != '0' || p_[2] != 'x' ||
+        !decode_hex(p_ + 3, out) || p_[kLen + 1] != '"') {
+      // Fall back to the generic string rules for the right error code.
+      std::string_view s;
+      if (!string(s)) return false;
+      return fail(ParseError::kShape);
     }
+    p_ += kLen + 2;
     return true;
   }
 
@@ -204,13 +224,6 @@ class Cursor {
   const char* pos() const noexcept { return p_; }
 
  private:
-  static int nibble(char c) noexcept {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-  }
-
   // The next byte starts some JSON value, but not the type we wanted.
   bool type_mismatch() noexcept {
     if (p_ == end_) return fail(ParseError::kSyntax);

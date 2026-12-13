@@ -102,6 +102,29 @@ simdjson selects its On Demand kernel at compile time. Without `-march` flags on
 kernel is `fallback` (no SIMD); with `LOBWIRE_NATIVE=ON` on an Ice Lake host it is `icelake`.
 The benchmark prints the kernel in its context block, and published results must state it.
 
+## Profile-driven changes
+
+The first version lost to the simdjson reference on throughput (shared-vCPU signal, not a
+result). Each change below was made only after a callgrind profile pointed at it. Instruction
+counts are deterministic, so they are usable on a shared machine where wall time is not; they
+are not latency claims. Counts are instructions per frame on the synthetic corpus, GCC 13, `-O2 -g`.
+
+| Change | lobwire | simdjson reference |
+|--------|---------|--------------------|
+| Baseline (PR 42) | 23,697 | 18,384 |
+| Whitespace skip: one compare when the next byte is not whitespace (compact frames never have any) | 22,658 | 18,384 |
+| String scan: one 256-entry table load per byte instead of three compares | 21,217 | 18,384 |
+| Hex: shared table decoder (`hex.hpp`, used by both parsers); lobwire decodes fixed-length hashes and addresses in the same pass that finds the closing quote | 15,679 | 16,557 |
+
+After these, per channel: l2Book 40,149 vs 40,660, trades 23,169 vs 24,728, bbo 3,329 vs 3,600.
+Fewer instructions is not the same as less time: on the shared container lobwire leads on trades
+and is still slightly behind on l2Book in wall time. Only a pinned run on qualified hardware
+decides.
+
+The hex decoder is shared on purpose. A faster decoder in lobwire alone would be a win for hex
+decoding, not for the parser design. The fused scan is lobwire's alone because it depends on
+knowing the field's exact length, which is the point of a specialized parser.
+
 ## Benchmark
 
 ```sh
