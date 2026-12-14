@@ -17,6 +17,12 @@
 # alternates which decoder goes first per frame pass (see sbe_latency.cpp),
 # over RUNS independent processes.
 #
+# Large corpus: after the fixture runs, a synthetic corpus of LARGE_FRAMES
+# frames (default 10^6, about 190 MB of frames, larger than any last-level
+# cache on the measured machines) is generated with the committed generator
+# into a git-ignored directory and run through the throughput benchmark too.
+# Its shuffled rows are the cold, unmemorizable case. LARGE_FRAMES=0 skips it.
+#
 # BINANCE_LATENCY_EXTRA passes extra flags to lobwire_binance_latency (for
 # example --dev when testing this script on a VM; such output is never
 # published).
@@ -87,6 +93,18 @@ run)
         --benchmark_repetitions=20 --benchmark_enable_random_interleaving=true --benchmark_min_time=0.5s \
         --benchmark_out="${out}/throughput.json.tmp" --benchmark_out_format=json
       mv "${out}/throughput.json.tmp" "${out}/throughput.json"
+    fi
+    large_n="${LARGE_FRAMES:-1000000}"
+    if [[ "${large_n}" != 0 && ! -f "${out}/throughput-large.json" ]]; then
+      large="build-bn-corpus-${large_n}"
+      [[ -f "${large}/frames.hex" ]] || python3 -I scripts/gen-binance-fixtures.py \
+        --frames "${large_n}" --out "${large}" > /dev/null
+      echo "large corpus: ${large_n} frames, frames.hex sha256 $(sha256sum "${large}/frames.hex" | cut -d' ' -f1)" \
+        >> "${out}/CORPUS-large.txt"
+      LOBWIRE_BINANCE_CORPUS="$(pwd)/${large}" taskset -c "${cpu}" "${b}/lobwire_binance_bench" \
+        --benchmark_repetitions=10 --benchmark_enable_random_interleaving=true --benchmark_min_time=2s \
+        --benchmark_out="${out}/throughput-large.json.tmp" --benchmark_out_format=json
+      mv "${out}/throughput-large.json.tmp" "${out}/throughput-large.json"
     fi
     for r in $(seq 0 $((runs - 1))); do
       [[ -f "${out}/latency-run${r}.txt" ]] && continue
