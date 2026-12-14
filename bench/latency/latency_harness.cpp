@@ -16,7 +16,8 @@
 //
 // Clock: see clock.hpp. The harness refuses to run without an invariant
 // counter unless --dev is given; --dev output is stamped NOT PUBLISHABLE.
-// Output is also NOT PUBLISHABLE when the threads are not pinned.
+// Output is also NOT PUBLISHABLE when either thread is not pinned, or when any
+// sample fell outside the histogram range and was dropped.
 //
 // HOT PATH: the measured loops below do no allocation, no locking, and no I/O.
 // hdr_record_value only updates counts in a preallocated array.
@@ -80,6 +81,7 @@ struct Options {
   std::string hdr_log;      // HdrHistogram interval log (base64, compressed)
   std::string percentiles;  // .hgrm percentile distribution text
   int run_index = -1;       // recorded only
+  bool open_t1_after_pop = false;  // --open-t1 after-pop (see run_open)
 };
 
 [[noreturn]] void usage() {
@@ -89,7 +91,8 @@ struct Options {
                "         [--mode closed|open] [--rate MSGS_PER_SEC]\n"
                "         [--samples N] [--warmup-samples N] [--warmup-seconds S]\n"
                "         [--cpus A,B] [--hdr-log FILE] [--percentiles FILE]\n"
-               "         [--run-index I] [--dev] [--qualified-vm] [--no-mlock]\n");
+               "         [--run-index I] [--dev] [--qualified-vm] [--no-mlock]\n"
+               "         [--open-t1 callback|after-pop]\n");
   std::exit(2);
 }
 
@@ -121,6 +124,11 @@ Options parse(int argc, char** argv) {
     else if (a == "--dev") o.dev = true;
     else if (a == "--qualified-vm") o.qualified_vm = true;
     else if (a == "--no-mlock") o.mlock = false;
+    else if (a == "--open-t1") {
+      const std::string v = val();
+      if (v == "after-pop") o.open_t1_after_pop = true;
+      else if (v != "callback") usage();
+    }
     else usage();
   }
   if (o.mode != "closed" && o.mode != "open") usage();
@@ -199,14 +207,20 @@ struct Result {
   std::uint64_t recorded = 0;
   std::uint64_t warmup = 0;
   std::uint64_t errors = 0;
+  std::uint64_t dropped = 0;   // hdr_record_value refused the value (out of range)
   double seconds = 0;          // measured phase wall time
   double achieved_rate = 0;    // sends per second during measured phase
 };
 
+// The pin result is written to pinned/why before the release increment of
+// `ready`. Thread A reads them only after its acquire load of `ready` sees the
+// increment, so the writes happen-before the reads and there is no data race
+// (release/acquire on the same atomic; relaxed would not order the plain
+// writes).
 template <typename Queue, typename M>
-void echo_thread(Queue& ab, Queue& ba, int cpu, std::atomic<int>& ready) {
-  std::string why;
-  pin(cpu, why);
+void echo_thread(Queue& ab, Queue& ba, int cpu, std::atomic<int>& ready, bool& pinned,
+                 std::string& why) {
+  pinned = pin(cpu, why);
   ready.fetch_add(1, std::memory_order_release);
   bool stop = false;
   M tmp{};
@@ -255,7 +269,8 @@ Result run_closed(Queue& ab, Queue& ba, const Options& o, const Calibration& cal
     const std::uint64_t t1 = ticks();
     if (reply.w[0] != seq) ++r.errors;
     ++seq;
-    hdr_record_value(h, std::llround(static_cast<double>(t1 - t0) * ns_per_tick));
+    if (!hdr_record_value(h, std::llround(static_cast<double>(t1 - t0) * ns_per_tick)))
+      ++r.dropped;
   }
   // ---- end measured region ----
   const std::uint64_t end = ticks();
@@ -265,7 +280,9 @@ Result run_closed(Queue& ab, Queue& ba, const Options& o, const Calibration& cal
   return r;
 }
 
-template <typename Queue, typename M>
+// T1AfterPop is a template parameter so the default measured loop carries no
+// extra branch.
+template <typename Queue, typename M, bool T1AfterPop>
 Result run_open(Queue& ab, Queue& ba, const Options& o, const Calibration& cal,
                 hdr_histogram* h) {
   Result r;
@@ -300,14 +317,37 @@ Result run_open(Queue& ab, Queue& ba, const Options& o, const Calibration& cal,
         }
       }
     }
-    ba.try_consume([&](const M& x) {
-      const std::uint64_t t1 = ticks();
-      if (x.w[0] != received) ++r.errors;
-      if (received >= warm) {
-        hdr_record_value(h, std::llround(static_cast<double>(t1 - x.w[1]) * ns_per_tick));
+    if constexpr (!T1AfterPop) {
+      // Default (all published open-loop runs): t1 is taken inside the
+      // callback, before try_consume's release store of the read index.
+      ba.try_consume([&](const M& x) {
+        const std::uint64_t t1 = ticks();
+        if (x.w[0] != received) ++r.errors;
+        if (received >= warm) {
+          if (!hdr_record_value(h, std::llround(static_cast<double>(t1 - x.w[1]) * ns_per_tick)))
+            ++r.dropped;
+        }
+        ++received;
+      });
+    } else {
+      // --open-t1 after-pop: t1 is taken after try_consume returns, the same
+      // span closed mode times. Exists to test whether the open/closed gap
+      // (v0.1 finding 5) is partly this difference.
+      std::uint64_t seq_in = 0;
+      std::uint64_t sched_in = 0;
+      if (ba.try_consume([&](const M& x) {
+            seq_in = x.w[0];
+            sched_in = x.w[1];
+          })) {
+        const std::uint64_t t1 = ticks();
+        if (seq_in != received) ++r.errors;
+        if (received >= warm) {
+          if (!hdr_record_value(h, std::llround(static_cast<double>(t1 - sched_in) * ns_per_tick)))
+            ++r.dropped;
+        }
+        ++received;
       }
-      ++received;
-    });
+    }
   }
   const std::uint64_t end = ticks();
   r.warmup = warm;
@@ -333,24 +373,30 @@ int run(const Options& o, const Calibration& cal, std::vector<std::string>& bloc
   }
 
   std::atomic<int> ready{0};
-  std::thread b([&] { echo_thread<Queue, M>(*ab, *ba, o.cpu_b, ready); });
+  bool pinned_b = false;
+  std::string why_b;
+  std::thread b([&] { echo_thread<Queue, M>(*ab, *ba, o.cpu_b, ready, pinned_b, why_b); });
   std::string why_a;
   const bool pinned_a = pin(o.cpu_a, why_a);
+  // Acquire pairs with the echo thread's release increment: after this loop,
+  // pinned_b and why_b are safe to read (see echo_thread).
   while (ready.load(std::memory_order_acquire) == 0) {
   }
-  // The echo thread's own pin result is not observable here without extra
-  // synchronization; it uses the same call, so the A result stands for both.
-  const bool pinned = pinned_a && o.cpu_b >= 0;
-  if (!pinned) {
+  if (!pinned_a) {
     publishable = false;
-    reasons.push_back("threads not pinned (" + why_a + ")");
+    reasons.push_back("thread A not pinned (" + why_a + ")");
   }
-  block.push_back("pinning: " + (pinned ? "A=cpu" + std::to_string(o.cpu_a) + " B=cpu" +
-                                              std::to_string(o.cpu_b)
-                                        : std::string("none")));
+  if (!pinned_b) {
+    publishable = false;
+    reasons.push_back("thread B not pinned (" + why_b + ")");
+  }
+  block.push_back("pinning: A=" +
+                  (pinned_a ? "cpu" + std::to_string(o.cpu_a) : std::string("none")) +
+                  " B=" + (pinned_b ? "cpu" + std::to_string(o.cpu_b) : std::string("none")));
 
   const Result r = o.mode == "closed" ? run_closed<Queue, M>(*ab, *ba, o, cal, h)
-                                      : run_open<Queue, M>(*ab, *ba, o, cal, h);
+                     : o.open_t1_after_pop ? run_open<Queue, M, true>(*ab, *ba, o, cal, h)
+                                           : run_open<Queue, M, false>(*ab, *ba, o, cal, h);
 
   M stop{};
   stop.w[0] = kStop;
@@ -359,7 +405,8 @@ int run(const Options& o, const Calibration& cal, std::vector<std::string>& bloc
   b.join();
 
   block.push_back("warmup_samples: " + std::to_string(r.warmup));
-  block.push_back("recorded_samples: " + std::to_string(r.recorded));
+  block.push_back("recorded_samples: " + std::to_string(r.recorded - r.dropped));
+  block.push_back("dropped_samples: " + std::to_string(r.dropped));
   block.push_back("measured_seconds: " + std::to_string(r.seconds));
   if (o.mode == "open") {
     block.push_back("target_rate: " + std::to_string(o.rate));
@@ -368,6 +415,10 @@ int run(const Options& o, const Calibration& cal, std::vector<std::string>& bloc
       reasons.push_back("open loop could not sustain the target rate");
       publishable = false;
     }
+  }
+  if (r.dropped != 0) {
+    publishable = false;
+    reasons.push_back("samples outside the histogram range were dropped");
   }
   if (r.errors != 0) {
     block.push_back("SEQUENCE ERRORS: " + std::to_string(r.errors));
@@ -513,6 +564,8 @@ int main(int argc, char** argv) {
   block.push_back("queue: " + o.queue + ", capacity: " + std::to_string(o.capacity) +
                   ", payload_bytes: " + std::to_string(o.payload));
   block.push_back("mode: " + o.mode + " (round trip, ns)");
+  if (o.mode == "open")
+    block.push_back(std::string("open_t1: ") + (o.open_t1_after_pop ? "after-pop" : "callback"));
 
   switch (o.payload) {
     case 16: return dispatch_capacity<16>(o, cal, block, publishable, reasons);

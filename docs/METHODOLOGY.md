@@ -41,7 +41,8 @@ development runs and stamps the output `NOT PUBLISHABLE`. An invariant TSC is ne
 sufficient: shared-vCPU guests can report one (the project's cloud build container does). So the
 output is also `NOT PUBLISHABLE` when:
 
-- the threads are not pinned,
+- either thread is not pinned (thread B reports its own `pthread_setaffinity_np` result to A
+  before the run starts),
 - the CPUID hypervisor bit is set and the operator has not passed `--qualified-vm`, which asserts
   that the VM meets the qualification checklist in [HARDWARE.md](HARDWARE.md),
 - `--dev` was given,
@@ -49,6 +50,8 @@ output is also `NOT PUBLISHABLE` when:
   tests do),
 - any reply carried the wrong sequence number,
 - open-loop mode could not sustain at least 99% of the requested rate.
+- any sample fell outside the histogram range (1 ns to 10 s) and `hdr_record_value` refused it.
+  The output reports `dropped_samples`; it is 0 in every publishable run.
 
 Each reason is listed in the output. `NOT PUBLISHABLE` output never goes into `results/`.
 
@@ -105,6 +108,13 @@ lobwire handles it in two ways, both documented in every result:
    `t0 + k / R`, or as soon as possible after it if A has fallen behind, and measures latency from
    the scheduled time, not the actual send time. A stall therefore shows up in every message
    scheduled during it. **Tail latency is quoted from this mode.**
+
+The two modes end their timed span at slightly different points. Closed loop takes `t1` after
+`try_consume` returns, so the span includes the consumer's release store of its index. Open loop
+(default, and every published open-loop run) takes `t1` inside the consume callback, before that
+store. `--open-t1 after-pop` makes open loop time the same span as closed loop; it exists to test
+whether part of the open-versus-closed difference reported in v0.1 is this choice, and is not used
+for published numbers until that test has run.
 
 HdrHistogram's expected-interval correction (`hdr_record_corrected_value`) back-fills samples
 for a closed-loop run. It is not used: open-loop measurement is possible here, and measuring the
