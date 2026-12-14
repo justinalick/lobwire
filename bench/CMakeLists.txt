@@ -59,3 +59,23 @@ target_compile_definitions(lobwire_hl_latency PRIVATE
 if(LOBWIRE_BUILD_TESTS)
   add_test(NAME hl_latency_smoke COMMAND lobwire_hl_latency --dev --passes 2)
 endif()
+
+# v0.3: Binance SBE decoder versus sbe-tool generated C++.
+add_executable(lobwire_binance_bench binance/sbe_decode_bench.cpp)
+target_include_directories(lobwire_binance_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(lobwire_binance_bench PRIVATE lobwire_binance_sbetool lobwire_options benchmark::benchmark)
+target_compile_definitions(lobwire_binance_bench PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME binance_bench_smoke COMMAND lobwire_binance_bench --benchmark_min_time=0.01s)
+endif()
+
+# v0.3: per-message decode latency, lobwire versus sbe-tool.
+add_executable(lobwire_binance_latency binance/sbe_latency.cpp)
+target_include_directories(lobwire_binance_latency PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(lobwire_binance_latency PRIVATE lobwire_binance_sbetool lobwire_options hdr_histogram_static)
+target_compile_definitions(lobwire_binance_latency PRIVATE
+  LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures"
+  "LOBWIRE_CXX_FLAGS=\"${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_lw_bt}} (${CMAKE_BUILD_TYPE})\"")
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME binance_latency_smoke COMMAND lobwire_binance_latency --dev --passes 2)
+endif()

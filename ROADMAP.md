@@ -285,7 +285,9 @@ result states that it was measured on synthetic frames whose size mix is assumed
       `uk.co.real-logic:sbe-all` 1.42.1), generated at build time.
 - [x] Differential test: both decoders agree on every fixture and on 120,000 mutants.
 - [x] Fuzz target, both directions of acceptance checked.
-- [ ] Benchmarks and write-up.
+- [x] Throughput benchmark, latency harness, and bare-metal script (`bench/binance/`,
+      `scripts/binance-bench-box.sh`); callgrind profile on the container.
+- [ ] Bare-metal results and write-up.
 
 #### Acceptance criteria
 
