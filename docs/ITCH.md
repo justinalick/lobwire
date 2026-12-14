@@ -99,8 +99,17 @@ at all eight byte offsets.
   accepting any side byte fails two.
 
 The generator and the parser were both written from one reading of the spec, so a shared
-misreading would pass every test above. The check against that is a differential test against an
-independent third-party parser (next section).
+misreading would pass every test above. The check against that is the differential test against
+an independent third-party parser:
+
+- `tests/itch_differential_test.cpp`: itchcpp decodes every fixture to the same fields as lobwire
+  (all 23 types). Then 101,312 seeded mutants (type byte, side byte, random bytes, cuts,
+  extensions) must agree wherever the two policies agree and show exactly the documented
+  difference where they do not (longer than spec, bad side).
+- `fuzz/itch_fuzz.cpp` (libFuzzer, ASan+UBSan, coverage-instrumented libraries): the same
+  per-message comparison, plus the input replayed as a whole BinaryFILE. CI runs it for 60 s per
+  push with a cached corpus. Local run 2026-12-14: 120 s, 29.8 million inputs, 310 edges, no
+  findings.
 
 ## Baseline and differential reference
 

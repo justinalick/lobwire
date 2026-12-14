@@ -85,3 +85,21 @@ endif()
 if(LOBWIRE_BUILD_TESTS OR LOBWIRE_BUILD_BENCH OR LOBWIRE_FUZZ)
   include(${CMAKE_CURRENT_LIST_DIR}/BinanceSbeTool.cmake)
 endif()
+
+if(LOBWIRE_BUILD_TESTS OR LOBWIRE_BUILD_BENCH OR LOBWIRE_FUZZ)
+  # bbalouki/itchcpp: v0.4 baseline and differential-test reference for the
+  # ITCH 5.0 parser (MIT). v1.6.4 -> 23f882809f7b323454359afc5e50215db7d014f7
+  # (annotated tag object 61e1a24c), verified with `git ls-remote` on
+  # 2026-12-14. Pinned by commit. Its own CMakeLists uses CMAKE_SOURCE_DIR
+  # and cannot be added as a subproject, so it is only downloaded here
+  # (SOURCE_SUBDIR names a directory with no CMakeLists.txt) and the two
+  # translation units the parser needs are compiled in reference/.
+  FetchContent_Declare(
+    itchcpp
+    GIT_REPOSITORY https://github.com/bbalouki/itchcpp.git
+    GIT_TAG 23f882809f7b323454359afc5e50215db7d014f7
+    GIT_SUBMODULES ""
+    SOURCE_SUBDIR lobwire-do-not-configure
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(itchcpp)
+endif()

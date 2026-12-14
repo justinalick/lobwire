@@ -19,3 +19,16 @@ target_include_directories(lobwire_binance_sbetool_unchecked PUBLIC ${CMAKE_CURR
 target_compile_definitions(lobwire_binance_sbetool_unchecked PRIVATE LOBWIRE_SBETOOL_UNCHECKED=1)
 target_link_libraries(lobwire_binance_sbetool_unchecked PUBLIC lobwire::binance
                       PRIVATE lobwire_sbe_generated_unchecked lobwire_options)
+
+# bbalouki/itchcpp's eager parser and message definitions, compiled from the
+# fetched sources (cmake/Dependencies.cmake). Third-party code: no lobwire
+# warning flags.
+add_library(itchcpp_upstream STATIC ${itchcpp_SOURCE_DIR}/src/parser.cpp
+                                    ${itchcpp_SOURCE_DIR}/src/messages.cpp)
+target_include_directories(itchcpp_upstream SYSTEM PUBLIC ${itchcpp_SOURCE_DIR}/include)
+target_compile_features(itchcpp_upstream PUBLIC cxx_std_20)
+
+# itchcpp behind lobwire's ITCH structs: differential reference.
+add_library(lobwire_itch_itchcpp STATIC itch_itchcpp.cpp)
+target_include_directories(lobwire_itch_itchcpp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(lobwire_itch_itchcpp PUBLIC lobwire::itch PRIVATE itchcpp_upstream lobwire_options)

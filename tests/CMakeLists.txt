@@ -26,6 +26,11 @@ target_link_libraries(lobwire_itch_tests PRIVATE lobwire::itch lobwire_options G
 target_compile_definitions(lobwire_itch_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
 gtest_discover_tests(lobwire_itch_tests)
 
+add_executable(lobwire_itch_differential_tests itch_differential_test.cpp)
+target_link_libraries(lobwire_itch_differential_tests PRIVATE lobwire_itch_itchcpp lobwire_options GTest::gtest_main)
+target_compile_definitions(lobwire_itch_differential_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+gtest_discover_tests(lobwire_itch_differential_tests)
+
 # Separate executable: it replaces global operator new, which is program-wide.
 # Not built under sanitizers: ASan and TSan ship their own operator new and
 # delete, which collide with ours (duplicate symbols under Clang TSan,
