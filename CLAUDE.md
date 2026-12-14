@@ -32,7 +32,3 @@ Out of scope until stage 5 ships: FIX, CME MDP3, MPSC, kernel bypass, order entr
 ## Writing
 - US English. No em dashes in READMEs, docs, or write-ups.
 - Commit messages: imperative, short subject, body explains why.
-
-## Privacy
-- Never put my personal email in commits, docs, or examples. Use my GitHub noreply address.
-- No material from client, employer, or NDA work.
