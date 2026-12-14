@@ -82,3 +82,7 @@ id_ed25519*
 # Locally recorded market data (scripts/hl-record.py). Never committed:
 # venue redistribution terms are unreviewed (ROADMAP.md, data fixtures).
 captures/
+
+# User-downloaded exchange data (scripts/fetch-itch-sample.sh). Never committed:
+# Nasdaq sample files may not be redistributed (ROADMAP.md, data fixtures).
+data/

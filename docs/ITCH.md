@@ -133,8 +133,38 @@ There is no dominant open-source ITCH parser comparable to simdjson for JSON or 
 A win against itchcpp says lobwire beats one maintained library, not the state of the art; the
 write-up will say so.
 
+## Benchmarks
+
+- `bench/itch/itch_bench.cpp` (Google Benchmark): whole-corpus replay, lobwire versus itchcpp's
+  eager parser and its zero-copy overlay. Two workloads, because a handler that is inlined lets
+  the compiler drop fields it never reads:
+  - **All**: every field of every message is materialized (copied into a local behind
+    `benchmark::DoNotOptimize`; both parsers pay the copy). Measures decoding.
+  - **Book**: only what a book needs (order refs, side, shares, price of A, F, E, C, X, D, U).
+    Measures what v0.5 will pay. The overlay runs here only.
+  Per-type rows run All on a corpus holding one message type.
+- `bench/itch/itch_latency.cpp`: one length-prefixed message per sample, both parsers back to
+  back, alternating order, HdrHistogram, counter overhead printed. A parse costs less than one
+  counter read, so these percentiles are mostly the counter; throughput is the cost number.
+- `bench/itch/itch_check.cpp`: field-by-field lobwire versus itchcpp over a whole file, for real
+  sample files. Prints counts only.
+- `scripts/itch-bench-box.sh`: the bare-metal procedure (fixtures, a 5-million-message synthetic
+  corpus larger than any LLC, and optionally the first 1 GiB of a Nasdaq sample file after the
+  check passes).
+
+Container profile (callgrind instructions per message, deterministic; not a performance claim,
+2026-12-14, GCC 13 `-O3`, fixtures mix): All 87.8 lobwire versus 95.4 itchcpp; Book 46.3 lobwire
+versus 55.1 overlay and 93.1 eager. On the All workload the two are close: decoding every field
+costs about the same however it is dispatched. The difference is in Book, where lobwire's inlined
+handler lets unread fields go undecoded and avoids a `std::function` call per message.
+
 ## Real data
 
-Nasdaq publishes sample BinaryFILE files at emi.nasdaq.com. They are never committed or
-redistributed here. A fetch script (v0.4, later PR) downloads a file the user picks to a
-git-ignored directory and prints Nasdaq's terms notice.
+Nasdaq publishes sample BinaryFILE files at
+[emi.nasdaq.com/ITCH/Nasdaq ITCH/](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) (listing verified
+2026-12-14; `MMDDYYYY.NASDAQ_ITCH50.gz` files are 3.5 to 5.6 GB compressed). They are never
+committed or redistributed here. `scripts/fetch-itch-sample.sh FILE [--head-bytes N]` downloads
+a file the user picks into `data/itch/` (git-ignored), prints that Nasdaq's terms govern it, and
+can stream-decompress only a prefix so the whole file is not needed. Published results name the
+file and the prefix size and contain timings and a pass or fail, never message content or
+counts.

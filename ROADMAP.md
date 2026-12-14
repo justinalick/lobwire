@@ -350,8 +350,11 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
 - [x] Unit and allocation tests.
 - [x] Differential test and fuzz target against bbalouki/itchcpp `v1.6.4` (see `docs/ITCH.md` for
       why this baseline).
-- [ ] Fetch script for a user-chosen Nasdaq sample file into a git-ignored directory.
-- [ ] Throughput benchmark and per-message latency harness; bare-metal results.
+- [x] Fetch script for a user-chosen Nasdaq sample file into a git-ignored directory
+      (`scripts/fetch-itch-sample.sh`) and a field-by-field check tool (`lobwire_itch_check`).
+- [x] Throughput benchmark and per-message latency harness (`bench/itch/`), bare-metal script
+      (`scripts/itch-bench-box.sh`).
+- [ ] Bare-metal results.
 - [ ] Write-up with results.
 
 #### Acceptance criteria
