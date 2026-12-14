@@ -197,7 +197,10 @@ Options parse(int argc, char** argv) {
       o.runs = std::atoi(val().c_str());
     } else if (a == "--capacity") {
       const std::string v = val();
-      if (v != "all") o.capacities = {static_cast<std::size_t>(std::strtoull(v.c_str(), nullptr, 10))};
+      // assign(1, x), not = {x}: GCC 13 on AArch64 with ASan+UBSan reports a
+      // false -Warray-bounds on the initializer_list copy.
+      if (v != "all")
+        o.capacities.assign(1, static_cast<std::size_t>(std::strtoull(v.c_str(), nullptr, 10)));
     } else if (a == "--payload") {
       const std::string v = val();
       if (v != "all") o.payloads = {v};
