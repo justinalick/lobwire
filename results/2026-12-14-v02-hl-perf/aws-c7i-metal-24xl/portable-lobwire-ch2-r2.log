@@ -1,0 +1,30 @@
+corpus <recording>: 90606 frames checked equal, 149 unsupported-channel frames skipped
+2026-12-14T04:20:11+00:00
+Running build-hl-portable/bench/lobwire_hl_bench
+Run on (96 X 800 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x48)
+  L1 Instruction 32 KiB (x48)
+  L2 Unified 2048 KiB (x48)
+  L3 Unified 107520 KiB (x1)
+Load Average: 1.00, 0.98, 0.68
+channel_arg: 0 all, 1 l2Book, 2 trades, 3 bbo
+corpus: <recording>
+simdjson_builtin_implementation: fallback
+simdjson_version: 5.4.1
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+corpus <recording>: 90606 frames checked equal, 149 unsupported-channel frames skipped
+2026-12-14T04:20:20+00:00
+Running build-hl-portable/bench/lobwire_hl_bench
+Run on (96 X 800 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x48)
+  L1 Instruction 32 KiB (x48)
+  L2 Unified 2048 KiB (x48)
+  L3 Unified 107520 KiB (x1)
+Load Average: 1.00, 0.98, 0.69
+channel_arg: 0 all, 1 l2Book, 2 trades, 3 bbo
+corpus: <recording>
+simdjson_builtin_implementation: fallback
+simdjson_version: 5.4.1
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
