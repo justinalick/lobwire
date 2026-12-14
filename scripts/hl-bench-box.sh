@@ -8,6 +8,10 @@
 #                                           (simdjson kernel "fallback" on
 #                                           x86-64) and -march=native
 #   scripts/hl-bench-box.sh run <machine-id> <corpus-dir>
+#   scripts/hl-bench-box.sh perf <machine-id> <corpus-dir>
+#                                           hardware counters per parser and
+#                                           channel (needs linux-tools; see
+#                                           the perf phase below)
 #
 # <corpus-dir> is a recording from scripts/hl-record.py (messages.jsonl and
 # coins.txt). It is copied to the box privately for the run and never
@@ -24,7 +28,7 @@
 # cloud account details.
 set -euo pipefail
 
-phase="${1:?usage: hl-bench-box.sh build|run <machine-id> <corpus-dir>}"
+phase="${1:?usage: hl-bench-box.sh build|run|perf <machine-id> <corpus-dir>}"
 cpu="${MEASURE_CPU:-2}"
 runs="${RUNS:-10}"
 
@@ -97,6 +101,71 @@ run)
         LOBWIRE_HL_CORPUS="${dir}" "${b}/lobwire_hl_latency" ${HL_LATENCY_EXTRA:-} --cpu "${cpu}" --passes 20 \
           --out "${out}/hgrm-run${r}" > "${out}/latency-run${r}.txt.tmp"
         mv "${out}/latency-run${r}.txt.tmp" "${out}/latency-run${r}.txt"
+      done
+    done
+  done
+  echo "done: ${res}"
+  ;;
+
+perf)
+  # Hardware counters for one parser on one channel per process, from
+  # `perf stat` over the whole process, user space only. Each process runs a
+  # fixed iteration count (no Google Benchmark calibration runs, so every
+  # counted parse is a reported one). Corpus load and the validation pass are
+  # also counted; a setup-only process (filter matching nothing) is measured
+  # in every round so its counts can be subtracted. Parsers alternate which
+  # goes first by round (interleaved A/B in one session). Recording only.
+  # Summarize with scripts/hl-perf-summary.py.
+  machine="${2:?usage: hl-bench-box.sh perf <machine-id> <corpus-dir>}"
+  corpus="$(cd "${3:?usage: hl-bench-box.sh perf <machine-id> <corpus-dir>}" && pwd)"
+  rounds="${PERF_ROUNDS:-3}"
+  res="results/${machine}/perf"
+  mkdir -p "${res}"
+  command -v perf >/dev/null || { echo "perf not found: install linux-tools-\$(uname -r)" >&2; exit 1; }
+  echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid >/dev/null
+  echo 0 | sudo tee /proc/sys/kernel/nmi_watchdog >/dev/null  # frees a counter
+
+  pstate=/sys/devices/system/cpu/intel_pstate
+  if [[ "${FIXED_FREQ:-1}" == 1 && -d "${pstate}" ]]; then
+    echo 1 | sudo tee "${pstate}/no_turbo" >/dev/null
+    echo 100 | sudo tee "${pstate}/max_perf_pct" >/dev/null
+    echo 100 | sudo tee "${pstate}/min_perf_pct" >/dev/null
+  fi
+  {
+    echo "machine_id: ${machine}"
+    echo "perf: $(perf --version)"
+    echo "cpu: $(lscpu | sed -n 's/^Model name: *//p')"
+    echo "measured_cpu: ${cpu}"
+    echo "no_turbo: $(cat ${pstate}/no_turbo 2>/dev/null || echo unknown)"
+    echo "gcc: $(gcc --version | head -1)"
+    echo "rounds: ${rounds}"
+    echo "messages.jsonl sha256: $(sha256sum "${corpus}/messages.jsonl" | cut -d' ' -f1)"
+  } > "${res}/PERF.txt"
+
+  basic="cycles,instructions,branches,branch-misses,L1-icache-load-misses,L1-dcache-load-misses"
+  # Fixed iteration counts per channel (0 all, 1 l2Book, 2 trades, 3 bbo),
+  # about 8 to 10 s each on a 2.4 GHz Sapphire Rapids core.
+  iters=(200 1000 800 400)
+  count() {  # <out-prefix> <bench> <filter> <min_time>
+    local out="$1" bench="$2" filter="$3" mt="$4"
+    [[ -f "${out}-basic.csv" ]] || LOBWIRE_HL_CORPUS="${corpus}" perf stat -x, --all-user -e "${basic}" \
+      -o "${out}-basic.csv" -- taskset -c "${cpu}" "${bench}" --benchmark_filter="${filter}" \
+      --benchmark_min_time="${mt}" --benchmark_out="${out}-bench.json" --benchmark_out_format=json \
+      >/dev/null 2>"${out}.log" || true
+    [[ -f "${out}-topdown.csv" ]] || LOBWIRE_HL_CORPUS="${corpus}" perf stat -x, --all-user -M TopdownL1 \
+      -o "${out}-topdown.csv" -- taskset -c "${cpu}" "${bench}" --benchmark_filter="${filter}" \
+      --benchmark_min_time="${mt}" >/dev/null 2>>"${out}.log" || true
+  }
+  for r in $(seq 0 $((rounds - 1))); do
+    for kind in native portable; do
+      b="build-hl-${kind}/bench/lobwire_hl_bench"
+      count "${res}/${kind}-setup-r${r}" "${b}" '^none$' 1x
+      for ch in 1 2 3 0; do
+        order=(Lobwire Simdjson)
+        (( r % 2 == 1 )) && order=(Simdjson Lobwire)
+        for p in "${order[@]}"; do
+          count "${res}/${kind}-${p,,}-ch${ch}-r${r}" "${b}" "^BM_${p}/channel:${ch}\$" "${iters[$ch]}x"
+        done
       done
     done
   done
