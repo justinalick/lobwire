@@ -1,0 +1,24 @@
+lobwire binance_latency
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+baseline: sbe-tool 1.42.1 generated C++, schema stream_1_0.xml (id 1, version 0)
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: 2
+corpus: fixtures/binance, synthetic (600 frames timed)
+passes: 2000 measured, 1 warmup discarded
+counter_overhead_ns: p50 20, p99 21, max 23 (included in every sample)
+
+template decoder      samples      p50      p99    p99.9   p99.99        max
+all      lobwire      1200000       39       79      151      170       1186
+all      sbe-tool     1200000       50       98      227      239       1158
+trade    lobwire       480000       40       68       84       98        720
+trade    sbe-tool      480000       52       76       84       91       1158
+bbo      lobwire       434000       33       48       51       60        913
+bbo      sbe-tool      434000       32       48       50       60        832
+depth20  lobwire       114000       62       82       89       98        797
+depth20  sbe-tool      114000       83      100      104      111        713
+depth    lobwire       172000       51      138      168      176       1186
+depth    sbe-tool      172000       63      224      236      244        644
+(ns per decode call)

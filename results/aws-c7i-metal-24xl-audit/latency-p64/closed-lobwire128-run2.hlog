@@ -1,0 +1,26 @@
+#[lobwire latency harness
+#run_index: 2
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2367035
+#recorded_samples: 10000000
+#dropped_samples: 0
+#measured_seconds: 5.492010
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1678.0,HISTFAAABD54nEVTf0xbVRTm3HfffT/7AwrSgTo3dUw2hUVnphIlcSNBcWLEaNSYLfsHf/5BTEyMuobVUjtCGsZIh7VhqIRVgkCaBStZTMWE4NI1hBHSNA00HTQMK2NIFtZVz30l8b13++797jnf953zbu93nrMVFYmmosIl7LwBB2nR0kUvrBeAfxkBYt47BQMkRz3KaEniw2hb5zDM/gO5OHFOKJk7LLoqu5fURIfuzlWuX7AkZq3Be5b4dcvqrw8Mesz935g8f2i+G+qQoyRwT+q/zWZzoj8rDp/Vgj+y/rts9jt5OaxMBOxd31rikWKHo3T6UtlaviYwZG+f3+X6pWL+YkVy6cng+XJ/9r6Fs2U9d22XVx72/mnNrZid1/TOMS11zrblljei0pxXinwtDf5sHolLyWtyLKCEp5X0LdvcBTXk0Td+VyN9Wu9WeedNLXJGXxvTku1a+mLZTFLJxJTx88r2LTl+xbq1whwdbPG6OPM37bspbXqFkQWSu0Cif8Fvy2TQDcG20FuJhvk3J3elStotKXVTHidJCEM3ZOFENwxC6wIcdcJXHvCSTzuh6agfjh/ft89uLTHrKlNLrPW1Tze1bIMDWpzwdgjebWp4KQ4eiMFV0iP06Bk1Zpq2jtpdx2K1m4c3nvUdm+6F3KuxV5KvrTZGOyD9/Poz2edmnrpywl3dtT/3qLtqotl3oKsuX7fd2B2Ckfcjn/R8PuCBq6Nk8hIs9kNoDLbCkL9Bxn+CTj8EfeDyQmgDnB9kTybeSL288KXjSPbQVG3f4cm29Iupxnzz1qnQEoRPZ7/44XTmDORvQ/9Hy+8lXo82RD+bqll+IrFnsyJxIGrdMI1racVl7hbzQpLMwRo01NtLK3SZylaVEEoYo0RlhDBZVoHIiBCdUqbrwBCjTKX2g/XNTpgRwmRaCLIhOW8fto6WzJdOls4d8VW6Hsnu7npwpG7U3lcxb/Pbpvbk9YApoA0qGesdqV0bsIxb1quy5b2Vaw+l9gbemXks+ni4xlGTPpk9uF2dqfZUBeuWy1O2qdLh4vXKtDzNXCwrhBUvnaJucUh0mP1SSo4oXcpi8bC0yC6zTnFAmRN8gp+kYIS0ttbvr9cZyFiHIBMm4L9BIPhDqIi1YGE6YUAo8CnClAGl+FBCZQ6puAAMBGZsMEKNPY5imkpwzwyYx+gOAWcjRMQgLoQinAbXAgI8H2RDHTeRi3BO7CPSc4dIbNzcDtqlhbFj2HBJFYJMRhbCPBK9IL+MPkDl4bwEwnF0wr2iisr1rCjMdyhgwbw4wwQ6krkP/N74qXmZhiTFcphhBJeyJP/fIpEgIjJDh3IvhKsBr433Ao+IzBEoWOAdYtxYwTyeHwlxgQmcDHvCj5fAlSinBWPwVAFv2CnT6EABxksqqGi8twZMiYkQBWcSJWIhU8AogU+ryPdAynHyMTlETuHsPzv1WQ0=
