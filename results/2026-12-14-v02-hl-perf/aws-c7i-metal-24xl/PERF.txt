@@ -1,0 +1,8 @@
+machine_id: aws-c7i-metal-24xl
+perf: perf version 7.0.14
+cpu: Intel(R) Xeon(R) Platinum 8488C
+measured_cpu: 2
+no_turbo: 1
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+rounds: 3
+messages.jsonl sha256: d7de86b0f7768b1bb3873b622dc023e16d01868a0817c9edc5b5e8539d1acc75
