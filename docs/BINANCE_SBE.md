@@ -86,8 +86,9 @@ padding; a test decodes every fixture at an odd address under UBSan.
 
 A `static_assert` requires a little-endian host. Both target platforms are.
 
-Not done yet, on purpose: bulk `memcpy` of depth levels when the group block length is exactly
-16. It may help depth-heavy traffic; it is a change to make with a profile in hand, not before.
+Not done, on purpose: bulk `memcpy` of depth levels when the group block length is exactly 16.
+After the change below, depth costs about 12 instructions per level against sbe-tool's 17; a
+bulk copy might help depth-heavy traffic, but no measurement says it is needed yet.
 
 ## Testing
 
@@ -147,6 +148,50 @@ Whether upstream considers them bugs (SBE assumes a trusted encoder) is not yet 
 - `fuzz/binance_sbe_fuzz.cpp` (libFuzzer, ASan+UBSan): the same checks on arbitrary input, with
   the exact-size input buffer that makes overreads visible. CI runs it for 60 s on every push,
   seeded with the fixtures.
+
+## Benchmarks
+
+- `bench/binance/sbe_decode_bench.cpp` (Google Benchmark): throughput per template and for the
+  whole fixture mix. Frames sit back to back in one buffer at unaligned offsets, as websocket
+  payloads would. Every frame is decoded by both decoders and compared before any timing.
+- `bench/binance/sbe_latency.cpp`: per-call decode latency in HdrHistogram, one frame at a time,
+  both decoders timed back to back per frame with the order alternating by pass. Same method and
+  same refusal rules as the v0.2 harness: it will not run unpinned, under a hypervisor, or
+  without an invariant counter unless given `--dev`, and then it prints NOT PUBLISHABLE. Decode
+  takes tens of nanoseconds, about the cost of the counter read (printed), so compare the two
+  decoders with each other, not with zero. Coordinated omission does not apply: there is no
+  arrival schedule or queue, only service time of a synchronous call.
+- `scripts/binance-bench-box.sh`: the bare-metal procedure. Throughput runs both decoders in one
+  process with `--benchmark_enable_random_interleaving`, 20 repetitions, so the baseline is
+  rerun interleaved in the same session; latency runs 10 independent processes.
+
+## Profile-driven changes
+
+Instruction counts from callgrind are deterministic, so they are usable on the shared container
+where wall time is not. They are not latency claims. Counts are instructions per frame on the
+synthetic fixtures, including the benchmark loop (the same for both), GCC 13.3, `-O2 -g`
+(RelWithDebInfo), x86-64, 2026-12-14. Command:
+
+```sh
+valgrind --tool=callgrind --toggle-collect='*Run<*' build/bench/lobwire_binance_bench \
+  --benchmark_filter='BM_Lobwire/template:2$' --benchmark_min_time=200x
+```
+
+| Change | trade | bestBidAsk | depth20 | depth | mix |
+|--------|------:|-----------:|--------:|------:|----:|
+| First version (PR 51) | 179.4 | 117.2 | 534.4 | 357.6 | 214.9 |
+| Force-inline the block, group, and symbol steps (GCC left `read_symbol` out of line: four callers) | 166.4 | 105.2 | 514.4 | 337.0 | 200.5 |
+| sbe-tool reference, for comparison | 190.5 | 88.2 | 731.4 | 420.2 | 236.5 |
+
+Tried and reverted: keeping each per-template decoder out of line so `decode` reaches it by tail
+call, meant to spare bestBidAsk the register saves the depth loops need. It moved bestBidAsk by
+less than one instruction per frame, made trades worse by 3, and made the mix worse by 1.4.
+
+**bestBidAsk loses by about 17 instructions per frame.** The profile puts the gap in the
+function prologue and epilogue (about 17 per call: `decode` saves registers that only the group
+loops need) and the `Reader` bookkeeping; the field loads themselves are two instructions each in
+both decoders. Fewer instructions is not less time; whether this gap shows up in wall time is a
+question for the bare-metal run.
 
 ## Data
 

@@ -37,6 +37,11 @@ const char* to_string(DecodeError e) noexcept {
 
 namespace {
 
+// The small shared steps (block, group, symbol) are forced inline: GCC kept
+// read_symbol out of line (four callers), and the call cost about 12
+// instructions per frame. See "Profile-driven changes" in docs/BINANCE_SBE.md.
+#define LOBWIRE_INLINE [[gnu::always_inline]] inline
+
 template <typename T>
 T load(const std::byte* p) noexcept {
   T v;
@@ -63,7 +68,7 @@ class Reader {
 
 // Root block: needs at least `min` bytes in the schema and `block` on the
 // wire. Returns a pointer to its start and advances past all `block` bytes.
-bool take_block(Reader& r, std::size_t block, std::size_t min, const std::byte*& p, DecodeError& err) noexcept {
+LOBWIRE_INLINE bool take_block(Reader& r, std::size_t block, std::size_t min, const std::byte*& p, DecodeError& err) noexcept {
   if (block < min) {
     err = DecodeError::kBlockLength;
     return false;
@@ -78,7 +83,7 @@ bool take_block(Reader& r, std::size_t block, std::size_t min, const std::byte*&
 }
 
 // groupSize16Encoding followed by `count` entries of {price, qty}.
-DecodeResult read_levels(Reader& r, std::span<Level> buf, std::size_t& count) noexcept {
+LOBWIRE_INLINE DecodeResult read_levels(Reader& r, std::span<Level> buf, std::size_t& count) noexcept {
   if (r.remaining() < wire::kGroup16HeaderLen) return r.fail(DecodeError::kTruncated);
   const std::size_t block = load<std::uint16_t>(r.here());
   const std::size_t n = load<std::uint16_t>(r.here() + 2);
@@ -97,7 +102,7 @@ DecodeResult read_levels(Reader& r, std::span<Level> buf, std::size_t& count) no
 }
 
 // varString8 symbol, then end of input.
-DecodeResult read_symbol(Reader& r, std::string_view& symbol) noexcept {
+LOBWIRE_INLINE DecodeResult read_symbol(Reader& r, std::string_view& symbol) noexcept {
   if (r.remaining() < 1) return r.fail(DecodeError::kTruncated);
   const std::size_t len = load<std::uint8_t>(r.here());
   if (len == 0) return r.fail(DecodeError::kEmptySymbol);
