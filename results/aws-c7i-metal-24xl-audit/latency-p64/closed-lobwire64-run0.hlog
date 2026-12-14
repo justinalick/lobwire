@@ -1,0 +1,26 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2342601
+#recorded_samples: 10000000
+#dropped_samples: 0
+#measured_seconds: 5.617899
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,1633.0,HISTFAAABVZ4nDVUfUxbVRTnnHvfRz9sC1TGBjKyuanLtizMbIqG4RL/8iPELFFnssztP7MYnVEzYyJCLR0iK6ySwrraYVc7rNghdli3ppJaG1IYq6yDt1obVpFVxK4wVic0vtfCuXn33Hs+f/ck71epO11aVMTuLyoIWdUgfnhAkSzaly4YTjHIUJ4CshrKsyxF8cogS1Cr0ihLdm5QlZVolHKlUk4REIHSwo6IPGVBLt7ywiFB4Mu3WcBOBqo9jw08bzOB4zoE+tl0nE7/yyTPc21WPnBRG3IpJnuUfTeVk/PKgZXypU8UjQty76fy6Cg/16waT9L5WzRhI4EoDi9QvYCeSXJ/hno/Zp1ujf1v+fxVZcCu8vg01qatwbva3tYyV7LMHi5rW3k0+3np3H/FobvqXkE1k1pv6lPa0rKxq9zEPXb6oizZTObOYnoS5r1wWcDsH9DlwNgCjs+SpoQsc5ux6DjDHdbj5aKT6vQoH4/y1q/5rIMX9JqmZbb9HBtIMWkrM+Hn58aJexk7L+HIAjgu4cTrtmcdOyybfY9YFRkuR4eogUmCCw7VHqrSlGjL5GU8rxWHxcqRIt31hgPH6DCX2ehf375peUeiVn8erMdcH3mawdoBSz+i9QJM/gCDP0NnEHq+J95/wNKKI20YNaIjRuMO7L2J9+1od6MuQ92D2OVF/zd4+UsMXqBdLdjYipEWtHfgdJDaB9ATwfAtzLaQnik2/BvJNlOhhS66afqkLJmg/hh1TVHjBHU3yUIXaNBGjW20LUNCp7iQkaRX0PY7ZsI4naHTThzxYfYLTF5E/V90bgITN9A3jQNxNLSwMzl0NJNIBwl2k3aBHTcTz2ckYCUjS3i5gxkaRK8TdWdw2IIxI02dRedp7O3GfjvmhqjvLA7rMXUHjHFY+hOzerCfyB2dPWBqg/je2BOmHaadiVd8NZHHPbu7nho6MfaMa//QvlRd5p3IHleNYXd6u+tFy+bZjU1ViQpbzWC5aV3vg/Mlw1vbix1qm8qgHiqPygTZOJ/hwsU2fkDu4Y1yY4WrNFYZ2yjs9Otg+bD97fhbXUZw/4JL1yEXBN8oxOdg8QppvAeDMchNQdMNiEUweA6G9ND6QeO74VHoPdp/RHi/7ySkfkVPDGKL4OxG9zl0NjGeDM7YSY+NdHUTh5n1reBgCs0CmkLomaWtd6DxGhiGIHQGfPMQeDXc0PScY5/xTXutud7+wnLD7HUQ9BAxw7wbElcg9BWZuQmZGOinoPMGjBnI+HfQ+C3Ez4CgA+E2hF4eeE23v3/v/JGlLdPV/ocsFRM1g+ucWkHbU+Lc4i1dLtaXpjSmaou6X+1XC6pAxX1lRNn1wKLSUT4utyrGFCMyS0mE84rLwdoUWdrPxpkwTfFjZI5kiIGYuUnMoUs8OTkz0dMI1TEzcgNr5hKMnxUecPFhPsraOZ9SYFyMifEwDtki6aR6OkMENilmJjCLesaCZszBMoRIHzihD0ywBHo4/uHBKBw/eLihBw4dPNbQBXUv1e/vhfpd9XXv7anf83Ddtspq7dPbtJVV27XllVW1lVWVGzZpVCrNJp5XqlikckqpEmmBiiihhBU5iojHPD0VdtENVIZ5h8h2SCRCYzBPa5IwFOSSp2CA/CqcGZRJBAlsvohYVkYx7yRrYTyhIokiEjafIf7l+SaimawFsWIDbrUkrPqBggQKCu1EISKufIRCimFBZGJcBSO9SOot2uWruAhP1oBKRehqbAGBgmfEQVCpBCfSOZXeClIHXJuTOAvpXeJNBCZptdSASH2YAhyJ7DksZEJe55leUqX4JOI1wJ8A/web/RIO

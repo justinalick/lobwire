@@ -12,6 +12,7 @@ release plan, and acceptance criteria.
 | v0.1 lock-free SPSC ring, latency harness | Released (v0.1.0, v0.1.1) | [docs/v0.1-results.md](docs/v0.1-results.md) |
 | v0.2 Hyperliquid websocket JSON parser | Released (v0.2.0) | [docs/v0.2-results.md](docs/v0.2-results.md) |
 | v0.3 Binance spot SBE market data decoder | Released (v0.3.0) | [docs/v0.3-results.md](docs/v0.3-results.md) |
+| Rerun of v0.1.1 to v0.3 after review | Measured 2026-12-14 | [docs/audit-rerun-results.md](docs/audit-rerun-results.md) |
 | v0.4 Nasdaq ITCH 5.0 replay parser | Not started | |
 | v0.5 socket, order book, end-to-end pipeline | Not started | |
 

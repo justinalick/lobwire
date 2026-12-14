@@ -1,0 +1,12 @@
+lobwire_stress items=1000000000 runs=10 seed=3931204549925
+PASS payload=narrow delay=random capacity=1 run=0 items=1000000000 seed=3931204549926 379.13s
+PASS payload=narrow delay=random capacity=1 run=1 items=1000000000 seed=3931204549927 368.39s
+PASS payload=narrow delay=random capacity=1 run=2 items=1000000000 seed=3931204549928 370.46s
+PASS payload=narrow delay=random capacity=1 run=3 items=1000000000 seed=3931204549929 368.30s
+PASS payload=narrow delay=random capacity=1 run=4 items=1000000000 seed=3931204549930 370.85s
+PASS payload=narrow delay=random capacity=1 run=5 items=1000000000 seed=3931204549931 368.65s
+PASS payload=narrow delay=random capacity=1 run=6 items=1000000000 seed=3931204549932 377.42s
+PASS payload=narrow delay=random capacity=1 run=7 items=1000000000 seed=3931204549933 368.22s
+PASS payload=narrow delay=random capacity=1 run=8 items=1000000000 seed=3931204549934 377.20s
+PASS payload=narrow delay=random capacity=1 run=9 items=1000000000 seed=3931204549935 367.82s
+SUMMARY passes=10 failures=0

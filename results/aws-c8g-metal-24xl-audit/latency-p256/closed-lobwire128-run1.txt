@@ -1,0 +1,30 @@
+# lobwire latency harness
+# run_index: 1
+# cpu: unknown
+# os: Linux 7.0.0-1021-aws aarch64
+# compiler: gcc 13.3.0
+# flags:  -O3 -DNDEBUG (Release)
+# boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+# counter: cntvct_el0 (isb)
+# invariant_counter: yes
+# hypervisor_flag: clear
+# ticks_per_ns: 1.000000 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+# counter_hz_architectural: 1000000000
+# resolution_ns: 1.000000
+# mlockall: yes
+# queue: lobwire128, capacity: 1024, payload_bytes: 256
+# mode: closed (round trip, ns)
+# pinning: A=cpu2 B=cpu4
+# warmup_samples: 3376712
+# recorded_samples: 10000000
+# dropped_samples: 0
+# measured_seconds: 3.754716
+# publishable: yes
+pct            rtt_ns
+p50               344
+p90               352
+p99               361
+p99.9             372
+p99.99            421
+max               435
+min               298

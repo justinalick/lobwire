@@ -112,9 +112,11 @@ lobwire handles it in two ways, both documented in every result:
 The two modes end their timed span at slightly different points. Closed loop takes `t1` after
 `try_consume` returns, so the span includes the consumer's release store of its index. Open loop
 (default, and every published open-loop run) takes `t1` inside the consume callback, before that
-store. `--open-t1 after-pop` makes open loop time the same span as closed loop; it exists to test
-whether part of the open-versus-closed difference reported in v0.1 is this choice, and is not used
-for published numbers until that test has run.
+store. `--open-t1 after-pop` makes open loop time the same span as closed loop. The 2026-12-14
+[audit rerun](audit-rerun-results.md#open-loop-t1-callback-versus-after-pop-review-item-m4)
+measured both: on x86, moving `t1` adds 44 to 74 ns to open-loop p50 and closes most of the
+open-versus-closed gap at 64 and 256 bytes, but not at 16 bytes. Rule: compare queues within one
+mode with either setting; compare open loop with closed loop only with `after-pop`.
 
 HdrHistogram's expected-interval correction (`hdr_record_corrected_value`) back-fills samples
 for a closed-loop run. It is not used: open-loop measurement is possible here, and measuring the

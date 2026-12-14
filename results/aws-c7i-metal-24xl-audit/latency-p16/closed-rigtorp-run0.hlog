@@ -1,0 +1,26 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2316128
+#recorded_samples: 10000000
+#dropped_samples: 0
+#measured_seconds: 5.822964
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,4543.0,HISTFAAAA214nC1SX2xTdRjd9/3+3Nu7Dko3ZtAyEQXMEjUxRkhcnA88+Wg0oI9EEyIxmvgk+lCw1m5rZr0rtStdHXWrS2Uwu7VbS7stBZsyLu0spZYGcSxdNbM0uJSbQmpnFzz5zndOztN5OAbTUHtLC/m85THI/wpN4tutxZbe+4+DPs71XZ+EhGrbjMHx6soJVSGnsyT/kLjOsUcZcc6zXc5JdVVsXNTUN6Uln/7OvGaxweVfhY1TgvKbtBSirrvoKGGpD0fTJPMAjN+jWiCD/STQ15o7I6g2jT2klUtaa+yZ0RvbI0G9MtI+72+vKwfuhHWO1A7lrG6x2jY/slv5V1qp6SZiYugP5guI2QVcGsDENNhtkLsK3p7Bl6K7i09UnnQJKeaiDRwjdjDC0Z5jr+953tCt79J16kUtRY7S1qMcELCV7+K64w5YRpnmRHlf5Vnfy/mDG0ecBTg/DmY7VM5BbgHGUhiYBbsFSv2gnPSEIfD+6XdmPsscKX26+JrSO/qu84O/TqF5CJYvwrIJa8MYKTDLI0yMk0Sa5KbI/GXBHyTWb6jnb1IfJ/6Y0LCSfietPMSVICbTdPVPWL0K6x5QZci5sfhF9AyYpsA/jDYrr/3EUnFWlbl8U0iN64o/SHm3tH5Nimdax0o7C7Nt8jWNekGjFjRJsy6zyWtrbO4sq1yhlrvcvICRe7CeBZsHjArIveVD+W756cCeiljgCnMxD18ENxw/ugxv9Lz43GFDh17qlDjlOmrY253BEi7zCZ6RAgdq+2sHvYc3PkytgcMNo81+09BYgnialAfRWIXGBEleJia/4PRSyyRdvcQ9VWa8p3XL3PkV3xgR7cM8EW6Toyx5kzWcvDZPiwPSoJlGB1jlH5r4nWS/FMsxol6n5QxVY3T9geSfpOdr3JGlPpkFLmnL6ywxzVUTSy2wxaAUMfP8d9x6m1yYoxGv4K4TY5oUgySwRpRhni+SmVskNEtuT1JfXbi/SZNpEs8TT5WoM0LWRL2raEti6Gcs3CC1MGS9YJmC+sfOb8Hzgr37SleifWxXlBdpPy1jlMXBCyff88Gbrxza/1ZHh0Fn0NFt2zolkYsSBYoUmxCQUWgqbC2MYDMUtU0PIt1aG1IBd2LzCO7Dp/AXwK8JfoTXEXfgEMNJwB8ZhjneEnAN8D8/+Hg2

@@ -1,0 +1,29 @@
+#[lobwire latency harness
+#run_index: 5
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128, capacity: 1024, payload_bytes: 64
+#mode: open (round trip, ns)
+#open_t1: callback
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#dropped_samples: 0
+#measured_seconds: 10.000000
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.022750
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,1665.0,HISTFAAABY54nC1UbUyTVxT2nHvf+768tF35sJQNPzAy59eyOGeW6GZiTLZli8kWky1xP8ySZfvhn338cz/AkNowbJqCDDqsHVbWda7ho3ZYCGEVm4qsEsI6UhWxIumajhSEplbsdu9b39L7cs95znme85ykdc1tVRs2sGcbSg95/gb+xePlCxsOZ0uBfkopU4zG7ae+jUMY5sFK2jGOMxCFMUxAGmMQBze/L5FVjNOcOl3uM0eq/ebUruKWljeWdiT3FD+OH3V/N/O5/1RhGNZbIPsA4pdhtA8aL2FfDFpu4di/EChAuouM+zD+kNjjmEnjyk067SIxpxT/iySyZPwCa79Ko+dkt0PqG5ZGc4p3kAX9au+YvJ6Vm6/qJq4rnjZ956qy1FTmntAXLGUurz5zR3EOKS2/60bcSvGeLvWPkrtQllkz+G6osQWjL14+t1buv1zpuamLdlZ52/TBMb39SXWvy+B6Un13UL+yrOv4rTJ4v9z/xOhcUzuuqumEwXapbKhRP12QQ2E5eVNdvcX8P5fZUlJxUIoPy4sxmgsxbyPtfEi6nVKrnYxepKs9OLcG0VZMnoWlHnCcCB/zfxk5mPugdVd0e3532mzbFqruq3LWxavGtmRMHTXWHdkXJ3e31y/UzxyYafAdKuxM7vS/Nd2Q3efdbHmpo95WOWsa0ufLHZVDupWKtC6m81ZZDVlTweiumKuLVeW35mqstQM7bJtCe2Nb8/Xrb8ZeHjkceXX+tZ5jkQOuTxuPtr9j+SZ9vLMZrJ9NfzHwK8ydHo+C1QHhi2BpQl8IVvpw+m+YfAjZNK4/hU47sXVg4BKGbpNCDNN2WrSS5GXiuSb5lslYFzvzG50cppECc87S7vPymWU68pj6RmRvkV75Q54r0FyeWn6SW+M0mGKtAZryUIuDjeXJwj0pc5tMhYgnQx1NJPADtUSwdRBT3WS8CSOPcOIeLMQg/SN6/BBZhKIFkl8Xz0HvMc/JmdcH9iYOLGzx7ho3u82Tm3OVE7VJQ9zgrsrqopVOnVvfs3HAMGDqM9oq+urC1VNbXaZcTbwhaPY2ZM2d5pVtkzWW+oQpZso2LNbmX7m7aXTz+L4zDb6D1j1Le5LvjuzPf5Q4tPS29ZT1/ejpwieJk4kuCH+VG4CVJiiehYn70HEBbM9gPgjZUegOCM/W72DzGjj/g3EHKbRhR4BM/oKxAWyeIdPXMJAgxWuYGsKBOeK+gfZnxL2IC4+xMEXtLhJySCtRMj9LUsuS6yxNDLLkBC0u0unrcrZLij2VO/qlzBUpl5JDbZKlX848oJ4JOn+LWZ10/XsWy5OpORLsl1r9xJam4SYSXsbuc9T+J3YmSNSDi+cxuI6ZR5DuxYgLepoh1A6z7/V8OFMfMM/VzKsRdZ5aiJPMQBCO7D+y3ahWGw0mqhpUxigDA2MGyhApVajKX8CjPEAo8gtDQhXGjAwZT1LCA4AcbOAnQYUgU1WRY4AcDypwMFD+5RdKARV+CryCyBgKmNaU34ADeC/gF+AoXs5/lURvXgUK18IfDhNdtS4K5TCkiuDnQc4s1BBRzj+ci6KRciEqSkK5eERTYMAUnqZCkSgTLwHgLfmMgkMRONGUJ0BEQJvmuapSTlPLIYrIqoCqmIJPqnGLf/iNZzQZWOIC+pxK6KREMCoiRZmsmajVC8u4EKY5wYt5hDAtzjSVTFGEeaB1Bx2KZTBQURUQzTRFG0vzFLS5OB40HkQd1ZYFGpMs9FNtH6I5EWYIa3lep2huSaUQFdNo7fmpWURK4lBsB6m2Nl4PijYqKVlNxAEoCzwtL5kgTOKza2svLUX0JxQ0dgolp6hcIhW5UkfB9YKQA/wQXbUUlD7aLoBKYs8ae7kGK4H0QgJWlCr5XxndqBHV4gkeOoH/A8BiAQ0=

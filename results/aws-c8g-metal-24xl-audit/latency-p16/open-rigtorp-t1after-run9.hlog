@@ -1,0 +1,30 @@
+#[lobwire latency harness
+#run_index: 9
+#cpu: unknown
+#os: Linux 7.0.0-1021-aws aarch64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: cntvct_el0 (isb)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 1.000000 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#counter_hz_architectural: 1000000000
+#resolution_ns: 1.000000
+#mlockall: yes
+#queue: rigtorp, capacity: 1024, payload_bytes: 16
+#mode: open (round trip, ns)
+#open_t1: after-pop
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1000000
+#recorded_samples: 10000000
+#dropped_samples: 0
+#measured_seconds: 9.999999
+#target_rate: 1000000.000000
+#achieved_rate: 1000000.064200
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,9.000,7139.0,HISTFAAAAsR4nC2MW0jTcRzF/Z7/7////2ZrXkqxWrZFRETIiLAY0Y2CiOiheogeLIx6CHoKgkJkhnRZY9nUZf8srMTKbK0VFpkXxpo6xppmw8ZSsbIQW2usuWxZ63I4Hw6cA0dbXTsvKwsdWf8k/E/KgL1z3mdtjP0rBoTs0soecsLMvGJAFcm1aUdKHQdSNyidpsb3MAWE6Ciz35L803L4u+rpVXXDQ427Pdfcll99cX7jzwKHqej52wXuJ4vGqhaH+otNviXp8zpLQhd4q1d+6MNT+lCvfnxGN3lJF7YsCVcVT7Zqe9wLrb6i2XBhXVWB7/K8ibt5Nn9OPDnX06JWPmYP96msn3g0JTf/lOIXpU9esaFGtI0zl4O1xYVYvRDrRPICnNPk+0aeFA2a4LQj8Ri2Mcw8EG6eZk1uljwrNgRF52UpOCWFn8lTCTmkcEsbT7bzln7u7edDr3iii484efICj3+Q2x7IT1OStVMKfBZTihgeYC4zs3oF/yzs99HygVLNVFcZPWY6GNufOjR2fLiePC6KBGj2K8Vq8cyJ1g5MdiPUC18QM69x8w2mRlEzgXAUfTF4fyFVK0RuCJ4mwV4rNH7BnSBsbjgewd2EdhOin8k8SuPDFHtJYy8o2k2DnaQ8oaiLlNuUvk519XSnMlJu2ePfFlkfKJkpHso7IzsQJBPZqYnOUJlCHsEh1sh+uVmOyHE5LbfyBt4lD/HH3MVD3KxK8BHewx38Oq/mAdEjKKgwzs/lEgMxjbZkq9FQVr7vRMU5OnrKSi2ZXyspGSyZdxtVlG/ZX36kbKthw8o1S1cVLSwsVGvU2VyTyyTGJLVGq1tm2G1cbSzdtWndCsN2w/YdO43LS3T5+fkSZMyBCgyMQMAfWA7WQsiUebimwiWGw9iMURkDhIeUmd4AV4AXhMXoB94RXhH0OIlDuCfg/F//BkEQI04=
