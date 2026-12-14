@@ -1,6 +1,6 @@
 include(GoogleTest)
 
-add_executable(lobwire_tests version_test.cpp spsc_ring_test.cpp hl_decimal_test.cpp hl_hex_test.cpp hl_parser_test.cpp)
+add_executable(lobwire_tests version_test.cpp spsc_ring_test.cpp hl_decimal_test.cpp hl_decimal_property_test.cpp hl_hex_test.cpp hl_parser_test.cpp)
 target_link_libraries(lobwire_tests PRIVATE lobwire::lobwire lobwire::hl lobwire_options GTest::gtest_main)
 target_compile_definitions(lobwire_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures"
                                             LOBWIRE_PROJECT_VERSION="${PROJECT_VERSION}")
