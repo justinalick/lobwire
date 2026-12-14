@@ -37,6 +37,11 @@ add_library(lobwire_options INTERFACE)
 target_compile_options(lobwire_options INTERFACE
   -Wall -Wextra -Wpedantic -Werror)
 
+# Library code (src/ and the public headers) also builds with implicit
+# narrowing and sign conversions as errors. Tests and benches do not yet.
+add_library(lobwire_strict INTERFACE)
+target_compile_options(lobwire_strict INTERFACE -Wconversion -Wsign-conversion)
+
 set(LOBWIRE_SANITIZERS "")
 if(LOBWIRE_ASAN)
   list(APPEND LOBWIRE_SANITIZERS address)
