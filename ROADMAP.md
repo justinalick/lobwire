@@ -348,7 +348,7 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
 - [x] Synthetic fixture generator written from the spec (`scripts/gen-itch-fixtures.py`,
       `fixtures/itch/`).
 - [x] Unit and allocation tests.
-- [ ] Differential test and fuzz target against bbalouki/itchcpp `v1.6.4` (see `docs/ITCH.md` for
+- [x] Differential test and fuzz target against bbalouki/itchcpp `v1.6.4` (see `docs/ITCH.md` for
       why this baseline).
 - [ ] Fetch script for a user-chosen Nasdaq sample file into a git-ignored directory.
 - [ ] Throughput benchmark and per-message latency harness; bare-metal results.

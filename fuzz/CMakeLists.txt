@@ -14,3 +14,8 @@ add_executable(binance_sbe_fuzz binance_sbe_fuzz.cpp)
 target_link_libraries(binance_sbe_fuzz PRIVATE lobwire_binance_sbetool lobwire_options)
 target_compile_options(binance_sbe_fuzz PRIVATE -fsanitize=fuzzer)
 target_link_options(binance_sbe_fuzz PRIVATE -fsanitize=fuzzer)
+
+add_executable(itch_fuzz itch_fuzz.cpp)
+target_link_libraries(itch_fuzz PRIVATE lobwire_itch_itchcpp lobwire_options)
+target_compile_options(itch_fuzz PRIVATE -fsanitize=fuzzer)
+target_link_options(itch_fuzz PRIVATE -fsanitize=fuzzer)
