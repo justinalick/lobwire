@@ -58,6 +58,14 @@ if(LOBWIRE_SANITIZERS)
   endif()
 endif()
 
+if(LOBWIRE_FUZZ)
+  # Coverage instrumentation for every target, not only the fuzz executables:
+  # libFuzzer is guided by edges in the code under test, which lives in
+  # libraries (lobwire_hl, lobwire_binance, the references). Without this the
+  # fuzzer sees only the harness's own few edges and mutates blind.
+  add_compile_options(-fsanitize=fuzzer-no-link)
+endif()
+
 if(LOBWIRE_NATIVE)
   add_compile_options(-march=native)
 endif()

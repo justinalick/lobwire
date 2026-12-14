@@ -88,8 +88,13 @@ times.
 - Fuzzing (`fuzz/hl_parse_fuzz.cpp`, libFuzzer, ASan+UBSan): no crash or overread, an accepted
   input is fully consumed, and any input lobwire accepts is also accepted by the reference with
   identical output. lobwire is the stricter parser (it rejects escapes), so the converse is not
-  checked. CI runs it for 60 s on every push. Local run on 2026-12-13: 9.4 million executions in
-  90 s, no findings.
+  checked. CI runs it for 60 s on every push.
+- Correction, 2026-12-14: until then the fuzz build instrumented only the harness for coverage,
+  not the parser library, so libFuzzer saw about 35 edges and mutated nearly blind. The 2026-12-13
+  local run (9.4 million executions in 90 s, no findings) therefore says little. Fixed by building
+  every target with `-fsanitize=fuzzer-no-link` under `LOBWIRE_FUZZ`. The same 20 s run now reaches
+  799 edges instead of 35. Coverage-guided rerun on 2026-12-14 (Clang 18, ASan+UBSan, shared-vCPU
+  container): 41.3 million executions in 600 s, 828 edges, no findings.
 
 ## Baseline
 

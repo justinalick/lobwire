@@ -15,6 +15,11 @@ target_link_libraries(lobwire_binance_tests PRIVATE lobwire::binance lobwire_opt
 target_compile_definitions(lobwire_binance_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
 gtest_discover_tests(lobwire_binance_tests)
 
+add_executable(lobwire_binance_differential_tests binance_differential_test.cpp)
+target_link_libraries(lobwire_binance_differential_tests PRIVATE lobwire_binance_sbetool lobwire_options GTest::gtest_main)
+target_compile_definitions(lobwire_binance_differential_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+gtest_discover_tests(lobwire_binance_differential_tests)
+
 # Separate executable: it replaces global operator new, which is program-wide.
 # Not built under sanitizers: ASan and TSan ship their own operator new and
 # delete, which collide with ours (duplicate symbols under Clang TSan,
