@@ -34,10 +34,10 @@ is TSan-clean and stress-tested on x86 and ARM, with a latency harness and a wri
 it against two established implementations.
 
 **Status.** v0.1.0 released 2026-12-13, v0.1.1 (private own index, 128-byte spacing on x86-64)
-2026-12-14. Boxes below are checked where the work exists in the repository. Open: the stress
-plan has not been rerun on v0.1.1 code on either architecture (published stress logs are from
-v0.1.0 at `8cefeb7`); CI now runs a short stress pass on x86-64 and AArch64 on every push, and the
-full plan waits for the next hardware session. Apple Silicon runs are deferred.
+2026-12-14. Boxes below are checked where the work exists in the repository. The full stress
+plan passed on the v0.1.1 ring on bare-metal x86 and Graviton on 2026-12-14 (commit `13f6604`,
+[audit rerun](docs/audit-rerun-results.md)); CI also runs a short stress pass on x86-64 and
+AArch64 on every push. Apple Silicon runs are deferred.
 
 #### Deliverables
 
@@ -46,7 +46,7 @@ full plan waits for the next hardware session. Apple Silicon runs are deferred.
       rejected.
 - [x] Unit tests (GoogleTest) covering the behavior in the test plan.
 - [x] Stress test binary, run in CI under TSan on x86-64 and AArch64, and on bare-metal x86 and
-      Graviton for v0.1.0. v0.1.1 bare-metal rerun pending.
+      Graviton for v0.1.0 and v0.1.1.
 - [x] Throughput benchmarks (Google Benchmark).
 - [x] Ping-pong latency harness (custom) with HdrHistogram output.
 - [x] Baseline adapters for rigtorp SPSCQueue and Boost.Lockfree `spsc_queue`.
@@ -114,11 +114,11 @@ what it costs.
 - [x] Capacities swept over at least {1, 2, 64, 1024, 65536} (capacity 1 and 2 stress the
       full/empty edge on nearly every operation).
 - [x] Randomized delays (spin or yield) injected on either side to vary interleavings.
-- [ ] **Release builds:** 10^9 items per run, at least 10 runs per capacity, on x86 Linux and on
-      ARM (ARM's weaker memory model is the point of the ARM run). Done for v0.1.0 on bare-metal
-      x86 and Graviton; not yet for v0.1.1. Apple Silicon deferred.
-- [ ] **TSan builds:** at least 10^7 items per run, at least 100 runs per capacity, on x86 Linux
-      and on ARM. Zero TSan reports. Done for v0.1.0; not yet for v0.1.1.
+- [x] **Release builds:** 10^9 items per run, at least 10 runs per capacity, on x86 Linux and on
+      ARM (ARM's weaker memory model is the point of the ARM run). Done for v0.1.0 and v0.1.1 on
+      bare-metal x86 and Graviton. Apple Silicon deferred.
+- [x] **TSan builds:** at least 10^7 items per run, at least 100 runs per capacity, on x86 Linux
+      and on ARM. Zero TSan reports. Done for v0.1.0 and v0.1.1.
 - [x] Record per-platform pass counts in the write-up.
 
 #### Latency harness design
