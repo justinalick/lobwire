@@ -33,108 +33,118 @@ and results (including the ones where lobwire loses) are published in the reposi
 is TSan-clean and stress-tested on x86 and ARM, with a latency harness and a write-up comparing
 it against two established implementations.
 
+**Status.** v0.1.0 released 2026-12-13, v0.1.1 (private own index, 128-byte spacing on x86-64)
+2026-12-14. Boxes below are checked where the work exists in the repository. Open: the stress
+plan has not been rerun on v0.1.1 code on either architecture (published stress logs are from
+v0.1.0 at `8cefeb7`); CI now runs a short stress pass on x86-64 and AArch64 on every push, and the
+full plan waits for the next hardware session. Apple Silicon runs are deferred.
+
 #### Deliverables
 
-- [ ] `include/lobwire/spsc_ring.hpp`: header-only `lobwire::SpscRing<T, Capacity>`.
-- [ ] `docs/SPSC_DESIGN.md`: every design decision below, with the reason and the alternative
+- [x] `include/lobwire/spsc_ring.hpp`: header-only `lobwire::SpscRing<T, Capacity>`.
+- [x] `docs/SPSC_DESIGN.md`: every design decision below, with the reason and the alternative
       rejected.
-- [ ] Unit tests (GoogleTest) covering the behavior in the test plan.
-- [ ] Stress test binary, run in CI under TSan and locally on x86 and ARM.
-- [ ] Throughput benchmarks (Google Benchmark).
-- [ ] Ping-pong latency harness (custom) with HdrHistogram output.
-- [ ] Baseline adapters for rigtorp SPSCQueue and Boost.Lockfree `spsc_queue`.
-- [ ] `docs/METHODOLOGY.md`, first version (see cross-cutting tracks).
-- [ ] `results/v0.1/`: raw histograms, machine descriptions, and run scripts.
-- [ ] `docs/v0.1-results.md`: the write-up.
-- [ ] Git tag `v0.1.0`.
+- [x] Unit tests (GoogleTest) covering the behavior in the test plan.
+- [x] Stress test binary, run in CI under TSan on x86-64 and AArch64, and on bare-metal x86 and
+      Graviton for v0.1.0. v0.1.1 bare-metal rerun pending.
+- [x] Throughput benchmarks (Google Benchmark).
+- [x] Ping-pong latency harness (custom) with HdrHistogram output.
+- [x] Baseline adapters for rigtorp SPSCQueue and Boost.Lockfree `spsc_queue`.
+- [x] `docs/METHODOLOGY.md`, first version (see cross-cutting tracks).
+- [x] `results/2026-12-13*/`: raw histograms, machine descriptions, and logs (one directory per
+      run; run scripts in `scripts/`).
+- [x] `docs/v0.1-results.md`: the write-up.
+- [x] Git tag `v0.1.0`.
 
 #### Queue design decisions to document
 
 Each item gets a section in `docs/SPSC_DESIGN.md` stating the choice, why it is correct, and
 what it costs.
 
-- [ ] **Index representation.** Monotonic 64-bit counters masked on access versus wrapped
+- [x] **Index representation.** Monotonic 64-bit counters masked on access versus wrapped
       indices. Document the overflow argument (2^64 increments is not reachable in practice) and
       how full versus empty is distinguished without wasting a slot.
-- [ ] **Capacity.** Compile-time power of two, enforced with `static_assert`, so index wrap is a
+- [x] **Capacity.** Compile-time power of two, enforced with `static_assert`, so index wrap is a
       mask rather than a modulo. Document whether runtime capacity is worth supporting (default:
       no).
-- [ ] **Memory ordering, per atomic.** For each load and store: the order used, the
+- [x] **Memory ordering, per atomic.** For each load and store: the order used, the
       happens-before edge it creates, and why a weaker order would be wrong. Expected shape:
       producer publishes the slot with a `release` store of the write index; consumer observes it
       with an `acquire` load; symmetric for the read index; each side reads its own index with
       `relaxed`. Every line is justified against the C++20 memory model, not against x86 TSO.
-- [ ] **Cached remote indices.** Producer keeps a local copy of the read index and only reloads
+- [x] **Cached remote indices.** Producer keeps a local copy of the read index and only reloads
       it (acquire) when the ring looks full; consumer does the same for the write index. Document
       the reduction in cross-core cache line traffic and the correctness argument (a stale cache
       is always conservative).
-- [ ] **False-sharing padding.** Project rule: hardcode 64 bytes and comment why. Open question
-      to settle with a measurement before v0.1 ships, see Risks.
-- [ ] **Slot storage.** Uninitialized storage with placement new and explicit destruction versus
+- [x] **False-sharing padding.** Hardcoded per architecture and commented: 64 bytes on
+      AArch64, 128 bytes on x86-64 since v0.1.1, chosen by measurement (see
+      [docs/v0.1-results.md](docs/v0.1-results.md)).
+- [x] **Slot storage.** Uninitialized storage with placement new and explicit destruction versus
       requiring default-constructible `T`. Document object lifetime rules, `std::launder` needs,
       and the requirement on `T` (at minimum nothrow move construction).
-- [ ] **API shape.** `try_push` / `try_pop` (non-blocking, bool result), and whether to offer
+- [x] **API shape.** `try_push` / `try_pop` (non-blocking, bool result), and whether to offer
       in-place `front()` / `pop()` to avoid a copy. No blocking API in v0.1.
-- [ ] **Destruction.** Destructor drains and destroys remaining elements; document that it must
+- [x] **Destruction.** Destructor drains and destroys remaining elements; document that it must
       not run concurrently with either side.
-- [ ] **What is not provided.** No MPSC, no dynamic resize, no blocking wait, no batching in
+- [x] **What is not provided.** No MPSC, no dynamic resize, no blocking wait, no batching in
       v0.1. Batching may be measured as a later experiment.
 
 #### Test plan
 
-- [ ] Empty ring: `try_pop` fails; `size` (if provided) is 0.
-- [ ] Full ring: exactly `Capacity` pushes succeed, the next fails.
-- [ ] FIFO order preserved across many wraparounds (push/pop counts well beyond `Capacity`).
-- [ ] Index wraparound near `UINT64_MAX`, tested by a test-only constructor or hook that starts
+- [x] Empty ring: `try_pop` fails; `size` (if provided) is 0.
+- [x] Full ring: exactly `Capacity` pushes succeed, the next fails.
+- [x] FIFO order preserved across many wraparounds (push/pop counts well beyond `Capacity`).
+- [x] Index wraparound near `UINT64_MAX`, tested by a test-only constructor or hook that starts
       the counters near the limit.
-- [ ] Non-trivial `T`: a type that counts constructions and destructions; every constructed
+- [x] Non-trivial `T`: a type that counts constructions and destructions; every constructed
       object is destroyed exactly once, including objects left in the ring at destruction.
-- [ ] Move-only `T` (for example `std::unique_ptr<int>`) compiles and works.
-- [ ] `static_assert` coverage: non-power-of-two capacity fails to compile (checked with a
+- [x] Move-only `T` (for example `std::unique_ptr<int>`) compiles and works.
+- [x] `static_assert` coverage: non-power-of-two capacity fails to compile (checked with a
       compile-failure test or a `requires` clause test).
-- [ ] Hot-path allocation check: a test that replaces global `operator new` and fails if it is
+- [x] Hot-path allocation check: a test that replaces global `operator new` and fails if it is
       called during push/pop.
 
 #### Stress plan
 
-- [ ] Two threads, one producer and one consumer, transferring a strictly increasing sequence;
+- [x] Two threads, one producer and one consumer, transferring a strictly increasing sequence;
       the consumer asserts every value is exactly previous + 1. Any gap, duplicate, or reorder
       fails.
-- [ ] Payload that spans more than one cache line (for example 128 bytes with a checksum) to
+- [x] Payload that spans more than one cache line (for example 128 bytes with a checksum) to
       detect torn reads.
-- [ ] Capacities swept over at least {1, 2, 64, 1024, 65536} (capacity 1 and 2 stress the
+- [x] Capacities swept over at least {1, 2, 64, 1024, 65536} (capacity 1 and 2 stress the
       full/empty edge on nearly every operation).
-- [ ] Randomized delays (spin or yield) injected on either side to vary interleavings.
+- [x] Randomized delays (spin or yield) injected on either side to vary interleavings.
 - [ ] **Release builds:** 10^9 items per run, at least 10 runs per capacity, on x86 Linux and on
-      Apple Silicon (ARM's weaker memory model is the point of the ARM run).
+      ARM (ARM's weaker memory model is the point of the ARM run). Done for v0.1.0 on bare-metal
+      x86 and Graviton; not yet for v0.1.1. Apple Silicon deferred.
 - [ ] **TSan builds:** at least 10^7 items per run, at least 100 runs per capacity, on x86 Linux
-      in CI and locally on ARM. Zero TSan reports.
-- [ ] Record per-platform pass counts in the write-up.
+      and on ARM. Zero TSan reports. Done for v0.1.0; not yet for v0.1.1.
+- [x] Record per-platform pass counts in the write-up.
 
 #### Latency harness design
 
-- [ ] **Topology.** Ping-pong between two threads over two rings (A to B, B to A). One sample is
+- [x] **Topology.** Ping-pong between two threads over two rings (A to B, B to A). One sample is
       one round trip measured on thread A. Report round-trip time; do not report RTT/2 as
       one-way latency without saying it is an approximation.
-- [ ] **Core pinning.** Linux: `pthread_setaffinity_np` to two physical cores, on distinct cores
+- [x] **Core pinning.** Linux: `pthread_setaffinity_np` to two physical cores, on distinct cores
       not SMT siblings, and record whether they share an L2 or L3. Run a same-CCX/same-cluster
       and a cross-CCX/cross-cluster configuration where the hardware has them. Recommended host
       setup (recorded, not assumed): `isolcpus`/`nohz_full` on the measured cores, `performance`
       governor, turbo state recorded.
-- [ ] **macOS limitation (to verify).** macOS does not expose hard thread-to-core affinity on
+- [ ] **macOS limitation (to verify; deferred with Apple Silicon runs).** macOS does not expose hard thread-to-core affinity on
       Apple Silicon. ARM latency numbers from macOS are therefore reported as indicative only;
       a valid ARM latency claim needs Linux on ARM hardware with pinning.
-- [ ] **Clock.** x86: invariant TSC via `rdtsc`/`rdtscp` with fences as needed, calibrated
+- [x] **Clock.** x86: invariant TSC via `rdtsc`/`rdtscp` with fences as needed, calibrated
       against `CLOCK_MONOTONIC_RAW` at startup; the harness refuses to run if invariant TSC is not
       reported. ARM: `CNTVCT_EL0`. Document timer resolution per platform; Apple Silicon's
       counter is reported to run at 24 MHz, about 42 ns per tick (to verify on the target
       machine), which limits per-sample resolution there.
-- [ ] **Histogram.** HdrHistogram (HdrHistogram_c, exact release tag pinned when added) with 3
+- [x] **Histogram.** HdrHistogram (HdrHistogram_c, exact release tag pinned when added) with 3
       significant digits, range 1 ns to 10 s. Raw histogram logs are committed with results.
-- [ ] **Warmup.** Discard a fixed warmup period (default 1 s or 10^6 round trips, whichever is
+- [x] **Warmup.** Discard a fixed warmup period (default 1 s or 10^6 round trips, whichever is
       longer) before recording, and state it. Page-fault all memory and touch the rings before
       warmup.
-- [ ] **Coordinated omission.** Ping-pong is closed-loop: the next request is not sent until the
+- [x] **Coordinated omission.** Ping-pong is closed-loop: the next request is not sent until the
       previous reply arrives, so a stall delays every later request and a naive harness hides
       it. Two mitigations, both documented: (1) a closed-loop mode that reports the full
       distribution including max and never drops slow samples; (2) an open-loop mode where the
@@ -142,10 +152,10 @@ what it costs.
       not the actual send time. Results from mode 2 are the ones quoted for tail latency. Using
       HdrHistogram's expected-interval correction is documented as an alternative and not used
       unless mode 2 is impossible.
-- [ ] **Runs.** At least 10 independent process runs per configuration; report each run's
+- [x] **Runs.** At least 10 independent process runs per configuration; report each run's
       percentiles and the across-run spread (min and max of each percentile), not only a pooled
       histogram.
-- [ ] **Throughput.** Separate Google Benchmark suite for items per second at several payload
+- [x] **Throughput.** Separate Google Benchmark suite for items per second at several payload
       sizes. Throughput and latency are never mixed in one table.
 
 #### Results table format

@@ -137,7 +137,9 @@ atomic with relaxed, which is correct (coherence guarantees a thread sees its ow
 but touches the line the other core is polling. rigtorp SPSCQueue v2.0.1 uses the private copy.
 On a Xeon 8488C it is worth about 50 to 70 ns of round-trip p50 at 64-byte payloads, which is most
 of the v0.1.0 gap to rigtorp (docs/v0.1-results.md, v0.1.1). On its own, at 64-byte spacing, it
-made p99 worse; with 128-byte spacing (section 5) it ties rigtorp at p50 and beats it at p99.
+made p99 worse; with 128-byte spacing (section 5) no p50 difference from rigtorp is shown, p99 is
+lower only at 256-byte payloads, and p99.9 is lower at 64 and 256 bytes (bootstrap intervals in
+the write-up).
 
 ## 5. False-sharing padding (issue #6; revised in v0.1.1)
 
