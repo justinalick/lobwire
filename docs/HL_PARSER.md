@@ -159,5 +159,4 @@ no arrival schedule and no queue, so the loop hides no waiting time, and every s
 stalls, is kept. Queueing under real arrival rates is a pipeline property, measured in v0.5, where
 the per-frame receive times from `hl-record.py` (`recv_ns.txt`) can drive an open-loop replay.
 
-No results are published yet. Valid numbers need a dedicated-CPU machine (docs/HARDWARE.md) and,
-for the headline figures, a real recording rather than the synthetic corpus.
+Results on bare metal (x86 and ARM, recording and synthetic corpora): [v0.2-results.md](v0.2-results.md).
