@@ -16,8 +16,14 @@ set(LOBWIRE_BINANCE_SCHEMA_URL
   "https://raw.githubusercontent.com/binance/binance-spot-api-docs/bed5d358dbe98bfa4722b6c00c27be1e8f0ba40b/sbe/schemas/stream_1_0.xml")
 set(LOBWIRE_BINANCE_SCHEMA_SHA256 6ea328467e144311b1f1efff38e9fe613829997f041dd02a3b7077885d10a1f7)
 set(LOBWIRE_SBE_TOOL_VERSION 1.42.1)
-set(LOBWIRE_SBE_TOOL_URL
-  "https://repo1.maven.org/maven2/uk/co/real-logic/sbe-all/${LOBWIRE_SBE_TOOL_VERSION}/sbe-all-${LOBWIRE_SBE_TOOL_VERSION}.jar")
+# Maven Central and two mirrors of it, tried in order. Any mirror is safe:
+# the SHA-256 below is checked whatever the source. Some CI runners get
+# refused by repo1.maven.org on every attempt (observed 2026-12-14).
+set(_lw_sbe_path "uk/co/real-logic/sbe-all/${LOBWIRE_SBE_TOOL_VERSION}/sbe-all-${LOBWIRE_SBE_TOOL_VERSION}.jar")
+set(LOBWIRE_SBE_TOOL_URLS
+  "https://repo1.maven.org/maven2/${_lw_sbe_path}"
+  "https://repo.maven.apache.org/maven2/${_lw_sbe_path}"
+  "https://maven-central.storage-download.googleapis.com/maven2/${_lw_sbe_path}")
 set(LOBWIRE_SBE_TOOL_SHA256 97de6dd7999f20e9ca2383efd3189a0aa117b0a4d3432f13a393ecff67b2479e)
 
 find_package(Java 17 COMPONENTS Runtime REQUIRED)
@@ -26,11 +32,11 @@ set(_lw_sbe_dir ${CMAKE_BINARY_DIR}/binance-sbe)
 set(LOBWIRE_BINANCE_SCHEMA ${_lw_sbe_dir}/stream_1_0.xml)
 set(_lw_sbe_jar ${_lw_sbe_dir}/sbe-all-${LOBWIRE_SBE_TOOL_VERSION}.jar)
 
-# Downloads once, verifies the hash, and retries transient HTTP failures with
-# exponential backoff (Maven Central intermittently refuses CI runners). If
-# the environment variable LOBWIRE_DOWNLOAD_CACHE names a directory, files
-# are kept there by hash and reused across build trees (CI caches it).
-function(lobwire_fetch url dest sha256)
+# Downloads once from the first of `urls` that answers, verifies the hash,
+# and retries all of them with exponential backoff. If the environment
+# variable LOBWIRE_DOWNLOAD_CACHE names a directory, files are kept there by
+# hash and reused across build trees (CI caches it).
+function(lobwire_fetch urls dest sha256)
   if(EXISTS ${dest})
     file(SHA256 ${dest} _have)
     if(_have STREQUAL sha256)
@@ -51,31 +57,33 @@ function(lobwire_fetch url dest sha256)
     endif()
   endif()
   set(_wait 1)
-  foreach(_try 1 2 3 4 5 6 7)
-    file(DOWNLOAD ${url} ${dest} TLS_VERIFY ON STATUS _st)
-    list(GET _st 0 _code)
-    if(_code EQUAL 0)
-      file(SHA256 ${dest} _have)
-      if(NOT _have STREQUAL sha256)
-        file(REMOVE ${dest})
-        message(FATAL_ERROR "SHA-256 mismatch for ${url}: got ${_have}, expected ${sha256}")
+  foreach(_try 1 2 3 4 5)
+    foreach(url IN LISTS urls)
+      file(DOWNLOAD ${url} ${dest} TLS_VERIFY ON STATUS _st)
+      list(GET _st 0 _code)
+      if(_code EQUAL 0)
+        file(SHA256 ${dest} _have)
+        if(NOT _have STREQUAL sha256)
+          file(REMOVE ${dest})
+          message(FATAL_ERROR "SHA-256 mismatch for ${url}: got ${_have}, expected ${sha256}")
+        endif()
+        if(_cached)
+          get_filename_component(_cdir ${_cached} DIRECTORY)
+          file(MAKE_DIRECTORY ${_cdir})
+          file(COPY_FILE ${dest} ${_cached})
+        endif()
+        return()
       endif()
-      if(_cached)
-        get_filename_component(_cdir ${_cached} DIRECTORY)
-        file(MAKE_DIRECTORY ${_cdir})
-        file(COPY_FILE ${dest} ${_cached})
-      endif()
-      return()
-    endif()
-    message(STATUS "Download of ${url} failed (${_st}), attempt ${_try}; retrying in ${_wait} s")
+      message(STATUS "Download of ${url} failed (${_st}), attempt ${_try}")
+    endforeach()
     execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${_wait})
     math(EXPR _wait "${_wait} * 2")
   endforeach()
-  message(FATAL_ERROR "Could not download ${url}")
+  message(FATAL_ERROR "Could not download ${dest} from: ${urls}")
 endfunction()
 
-lobwire_fetch(${LOBWIRE_BINANCE_SCHEMA_URL} ${LOBWIRE_BINANCE_SCHEMA} ${LOBWIRE_BINANCE_SCHEMA_SHA256})
-lobwire_fetch(${LOBWIRE_SBE_TOOL_URL} ${_lw_sbe_jar} ${LOBWIRE_SBE_TOOL_SHA256})
+lobwire_fetch("${LOBWIRE_BINANCE_SCHEMA_URL}" ${LOBWIRE_BINANCE_SCHEMA} ${LOBWIRE_BINANCE_SCHEMA_SHA256})
+lobwire_fetch("${LOBWIRE_SBE_TOOL_URLS}" ${_lw_sbe_jar} ${LOBWIRE_SBE_TOOL_SHA256})
 
 set(LOBWIRE_SBE_GEN_DIR ${_lw_sbe_dir}/generated)
 set(_lw_sbe_ns lobwire_sbe_ref)
