@@ -1,0 +1,28 @@
+recording: frames by channel from its session.json, content not included
+{
+  "coins": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "XRP",
+    "DOGE",
+    "AVAX",
+    "LINK",
+    "ARB",
+    "SUI"
+  ],
+  "started_utc": "2026-12-13T17:19:32.969723+00:00",
+  "ended_utc": "2026-12-13T18:19:33.104354+00:00",
+  "frames": 90755,
+  "bytes": 24406369,
+  "frames_by_channel": {
+    "subscriptionResponse": 30,
+    "l2Book": 1980,
+    "trades": 12520,
+    "bbo": 76106,
+    "pong": 119
+  }
+}
+messages.jsonl sha256: d7de86b0f7768b1bb3873b622dc023e16d01868a0817c9edc5b5e8539d1acc75
+synthetic fixtures sha256: 5fac3a726149d6cb6fb8e3971cc523b1a1f3a3456b1acff3b2bb24804ed1f3fb

@@ -1,0 +1,22 @@
+lobwire hl_latency
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+simdjson: 5.4.1, kernel icelake
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: 2
+corpus: fixtures/hyperliquid (550 frames timed)
+passes: 20 measured, 1 warmup discarded
+counter_overhead_ns: p50 20, p99 21, max 2471 (included in every sample)
+
+channel  parser       samples      p50      p99    p99.9   p99.99        max
+all      lobwire        11000      508    12927    13679    14879      16015
+all      simdjson       11000      522    15359    16047    16479      16735
+l2Book   lobwire         1000     4483     5919     6319     7359       7359
+l2Book   simdjson        1000     3973     6327     6583     6635       6635
+trades   lobwire         5000      898    13351    14111    14879      16015
+trades   simdjson        5000      908    15759    16327    16479      16735
+bbo      lobwire         5000      446      585      632     2201       2743
+bbo      simdjson        5000      404      845      925     2133       2291
+(ns per parse call)
