@@ -28,4 +28,13 @@ namespace lobwire::binance::reference {
 
 DecodeError decode_sbetool(std::span<const std::byte> frame, Message& out) noexcept;
 
+// The same wrapper over generated code compiled with SBE_NO_BOUNDS_CHECK
+// (library lobwire_binance_sbetool_unchecked). The wrapper's own block-length,
+// count, and symbol checks stay; sbe-tool's position checks are gone, so a
+// truncated or malformed frame reads out of bounds. Unsafe on untrusted input.
+// It exists only as a benchmark ceiling: what generated SBE costs when a shop
+// validates frame length upstream and compiles the checks out. Call it only on
+// frames that decode_sbetool has already accepted.
+DecodeError decode_sbetool_unchecked(std::span<const std::byte> frame, Message& out) noexcept;
+
 }  // namespace lobwire::binance::reference

@@ -19,6 +19,13 @@
 # The committed synthetic fixtures are measured too, so anyone can rerun that
 # part.
 #
+# Large corpus: a synthetic corpus of about 200,000 frames (LARGE_SCALE=40
+# times the default fixture mix; about 200 MB of JSON, larger than any
+# last-level cache on the measured machines) is generated with the committed
+# generator into a git-ignored directory and run through the throughput
+# benchmark only. Its shuffled rows are the cold, unmemorizable case.
+# LARGE_SCALE=0 skips it.
+#
 # HL_LATENCY_EXTRA passes extra flags to lobwire_hl_latency (for example --dev
 # when testing this script on a VM; such output is never published).
 #
@@ -82,6 +89,21 @@ run)
 
   for kind in portable native; do
     b="build-hl-${kind}/bench"
+    scale="${LARGE_SCALE:-40}"
+    if [[ "${scale}" != 0 && ! -f "${res}/${kind}-large/throughput.json" ]]; then
+      large="build-hl-corpus-x${scale}"
+      [[ -f "${large}/messages.jsonl" ]] || python3 -I scripts/gen-hl-fixtures.py \
+        --books $((500 * scale)) --trades $((2250 * scale)) --bbos $((2250 * scale)) \
+        --out "${large}" > /dev/null
+      mkdir -p "${res}/${kind}-large"
+      echo "large corpus: x${scale}, $(wc -l < "${large}/messages.jsonl") frames, sha256 $(sha256sum "${large}/messages.jsonl" | cut -d' ' -f1)" \
+        > "${res}/${kind}-large/CORPUS.txt"
+      LOBWIRE_HL_CORPUS="$(pwd)/${large}" taskset -c "${cpu}" "${b}/lobwire_hl_bench" \
+        --benchmark_repetitions=10 --benchmark_enable_random_interleaving=true \
+        --benchmark_min_time=2s \
+        --benchmark_out="${res}/${kind}-large/throughput.json.tmp" --benchmark_out_format=json
+      mv "${res}/${kind}-large/throughput.json.tmp" "${res}/${kind}-large/throughput.json"
+    fi
     for src in recording synthetic; do
       dir="${corpus}"
       [[ "${src}" == synthetic ]] && dir="$(pwd)/fixtures/hyperliquid"

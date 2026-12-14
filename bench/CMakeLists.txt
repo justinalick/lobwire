@@ -63,7 +63,8 @@ endif()
 # v0.3: Binance SBE decoder versus sbe-tool generated C++.
 add_executable(lobwire_binance_bench binance/sbe_decode_bench.cpp)
 target_include_directories(lobwire_binance_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
-target_link_libraries(lobwire_binance_bench PRIVATE lobwire_binance_sbetool lobwire_options benchmark::benchmark)
+target_link_libraries(lobwire_binance_bench PRIVATE lobwire_binance_sbetool lobwire_binance_sbetool_unchecked
+                      lobwire_options benchmark::benchmark)
 target_compile_definitions(lobwire_binance_bench PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
 if(LOBWIRE_BUILD_TESTS)
   add_test(NAME binance_bench_smoke COMMAND lobwire_binance_bench --benchmark_min_time=0.01s)

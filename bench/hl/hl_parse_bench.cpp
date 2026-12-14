@@ -12,6 +12,14 @@
 // One iteration parses every frame of the selected channel once.
 // bytes_per_second counts frame bytes (not padding); items_per_second is
 // messages.
+//
+// Order: BM_<Parser> walks the frames in file order, so with a small corpus the
+// branch predictor can learn the whole repeating sequence and every frame sits
+// in L1/L2. BM_<Parser>Shuffled walks the same frames in one fixed random
+// permutation (seed 1, identical for both parsers). Neither is a cold-cache
+// number on its own; for that, point the corpus variable at a generated corpus
+// much larger than the last-level cache (see the bench-box scripts) and read
+// the shuffled rows. Report these alongside the file-order rows, not instead.
 
 #include "corpus.hpp"
 #include "hl_simdjson.hpp"
@@ -20,8 +28,10 @@
 
 #include <benchmark/benchmark.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -32,6 +42,7 @@ using namespace lobwire::hl;
 struct Selected {
   const bench::Corpus* corpus = nullptr;
   std::vector<std::size_t> idx;
+  std::vector<std::size_t> shuffled;  // idx in one fixed random order
   std::size_t bytes = 0;
 };
 
@@ -70,6 +81,11 @@ const std::vector<Selected>& BySelection() {
         out[s].bytes += c.frame(i).size();
       }
     }
+    for (auto& s : out) {
+      s.shuffled = s.idx;
+      std::mt19937_64 rng(1);
+      std::shuffle(s.shuffled.begin(), s.shuffled.end(), rng);
+    }
     std::fprintf(stderr, "corpus %s: %zu frames checked equal, %zu unsupported-channel frames skipped\n",
                  c.dir.c_str(), out[0].idx.size(), skipped);
     return out;
@@ -77,8 +93,10 @@ const std::vector<Selected>& BySelection() {
   return sel;
 }
 
+template <bool Shuffled>
 void BM_Lobwire(benchmark::State& state) {
   const Selected& s = BySelection()[static_cast<std::size_t>(state.range(0))];
+  const std::vector<std::size_t>& order = Shuffled ? s.shuffled : s.idx;
   if (s.idx.empty()) {
     state.SkipWithError("no frames for this channel in the corpus");
     return;
@@ -87,7 +105,7 @@ void BM_Lobwire(benchmark::State& state) {
   Message m;
   m.trade_buf = buf;
   for (auto _ : state) {
-    for (std::size_t i : s.idx) {
+    for (std::size_t i : order) {
       ParseResult r = parse_message(s.corpus->frame(i), s.corpus->coins, m);
       benchmark::DoNotOptimize(r);
       benchmark::DoNotOptimize(m);
@@ -97,8 +115,10 @@ void BM_Lobwire(benchmark::State& state) {
   state.SetBytesProcessed(static_cast<std::int64_t>(state.iterations() * s.bytes));
 }
 
+template <bool Shuffled>
 void BM_Simdjson(benchmark::State& state) {
   const Selected& s = BySelection()[static_cast<std::size_t>(state.range(0))];
+  const std::vector<std::size_t>& order = Shuffled ? s.shuffled : s.idx;
   if (s.idx.empty()) {
     state.SkipWithError("no frames for this channel in the corpus");
     return;
@@ -108,7 +128,7 @@ void BM_Simdjson(benchmark::State& state) {
   m.trade_buf = buf;
   reference::SimdjsonParser ref;
   for (auto _ : state) {
-    for (std::size_t i : s.idx) {
+    for (std::size_t i : order) {
       ParseError e = ref.parse(s.corpus->padded(i), s.corpus->coins, m);
       benchmark::DoNotOptimize(e);
       benchmark::DoNotOptimize(m);
@@ -123,8 +143,11 @@ void Channels(benchmark::Benchmark* b) {
   for (int i = 0; i < 4; ++i) b->Arg(i);
 }
 
-BENCHMARK(BM_Lobwire)->Apply(Channels);
-BENCHMARK(BM_Simdjson)->Apply(Channels);
+// Names kept stable for the file-order rows (scripts filter on them).
+BENCHMARK(BM_Lobwire<false>)->Name("BM_Lobwire")->Apply(Channels);
+BENCHMARK(BM_Simdjson<false>)->Name("BM_Simdjson")->Apply(Channels);
+BENCHMARK(BM_Lobwire<true>)->Name("BM_LobwireShuffled")->Apply(Channels);
+BENCHMARK(BM_Simdjson<true>)->Name("BM_SimdjsonShuffled")->Apply(Channels);
 
 }  // namespace
 
