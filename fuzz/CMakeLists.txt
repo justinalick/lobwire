@@ -9,3 +9,8 @@ add_executable(hl_parse_fuzz hl_parse_fuzz.cpp)
 target_link_libraries(hl_parse_fuzz PRIVATE lobwire_hl_simdjson lobwire_options)
 target_compile_options(hl_parse_fuzz PRIVATE -fsanitize=fuzzer)
 target_link_options(hl_parse_fuzz PRIVATE -fsanitize=fuzzer)
+
+add_executable(binance_sbe_fuzz binance_sbe_fuzz.cpp)
+target_link_libraries(binance_sbe_fuzz PRIVATE lobwire_binance_sbetool lobwire_options)
+target_compile_options(binance_sbe_fuzz PRIVATE -fsanitize=fuzzer)
+target_link_options(binance_sbe_fuzz PRIVATE -fsanitize=fuzzer)

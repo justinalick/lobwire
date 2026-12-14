@@ -275,16 +275,16 @@ result states that it was measured on synthetic frames whose size mix is assumed
 
 #### Deliverables
 
-- [ ] Schema fetched at build time from the pinned commit with a SHA-256 check; not committed
-      (the source repository has no license file).
+- [x] Schema fetched at build time from the pinned commit with a SHA-256 check; not committed
+      (the source repository has no license file). `cmake/BinanceSbeTool.cmake`.
 - [x] Synthetic binary fixtures for each message type, encoded by a generator in the repository
       written from the schema (`scripts/gen-binance-fixtures.py`, `fixtures/binance/`).
 - [x] Hand-written decoder for all four events: `TradesStreamEvent`, `BestBidAskStreamEvent`,
       `DepthSnapshotStreamEvent`, `DepthDiffStreamEvent`.
-- [ ] sbe-tool generated C++ for the same schema (pinned sbe-tool release, verified 2026-12-14:
-      `uk.co.real-logic:sbe-all` 1.42.1), wired into tests and benchmarks.
-- [ ] Differential test: both decoders agree on every fixture.
-- [ ] Fuzz target.
+- [x] sbe-tool generated C++ for the same schema (pinned sbe-tool release, verified 2026-12-14:
+      `uk.co.real-logic:sbe-all` 1.42.1), generated at build time.
+- [x] Differential test: both decoders agree on every fixture and on 120,000 mutants.
+- [x] Fuzz target, both directions of acceptance checked.
 - [ ] Benchmarks and write-up.
 
 #### Acceptance criteria
