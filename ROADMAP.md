@@ -287,7 +287,7 @@ result states that it was measured on synthetic frames whose size mix is assumed
 - [x] Fuzz target, both directions of acceptance checked.
 - [x] Throughput benchmark, latency harness, and bare-metal script (`bench/binance/`,
       `scripts/binance-bench-box.sh`); callgrind profile on the container.
-- [ ] Bare-metal results and write-up.
+- [x] Bare-metal results and write-up: [docs/v0.3-results.md](docs/v0.3-results.md).
 
 #### Acceptance criteria
 
