@@ -86,24 +86,32 @@ lobwire_fetch("${LOBWIRE_BINANCE_SCHEMA_URL}" ${LOBWIRE_BINANCE_SCHEMA} ${LOBWIR
 lobwire_fetch("${LOBWIRE_SBE_TOOL_URLS}" ${_lw_sbe_jar} ${LOBWIRE_SBE_TOOL_SHA256})
 
 set(LOBWIRE_SBE_GEN_DIR ${_lw_sbe_dir}/generated)
-set(_lw_sbe_ns lobwire_sbe_ref)
-set(_lw_sbe_headers)
-foreach(h MessageHeader GroupSizeEncoding GroupSize16Encoding VarString8 BoolEnum
-          TradesStreamEvent BestBidAskStreamEvent DepthSnapshotStreamEvent DepthDiffStreamEvent)
-  list(APPEND _lw_sbe_headers ${LOBWIRE_SBE_GEN_DIR}/${_lw_sbe_ns}/${h}.h)
-endforeach()
 
-add_custom_command(
-  OUTPUT ${_lw_sbe_headers}
-  COMMAND ${Java_JAVA_EXECUTABLE}
-          -Dsbe.target.language=Cpp
-          -Dsbe.target.namespace=${_lw_sbe_ns}
-          -Dsbe.output.dir=${LOBWIRE_SBE_GEN_DIR}
-          -Dsbe.validation.stop.on.error=true
-          -jar ${_lw_sbe_jar} ${LOBWIRE_BINANCE_SCHEMA}
-  DEPENDS ${LOBWIRE_BINANCE_SCHEMA} ${_lw_sbe_jar}
-  COMMENT "Generating sbe-tool ${LOBWIRE_SBE_TOOL_VERSION} C++ from stream_1_0.xml"
-  VERBATIM)
+# The same schema is generated twice, into two C++ namespaces:
+#   lobwire_sbe_ref     the baseline as shipped, bounds checks on
+#   lobwire_sbe_ref_nc  compiled with SBE_NO_BOUNDS_CHECK (unsafe ceiling row)
+# Two namespaces keep the two builds of the same inline flyweights from
+# violating the one-definition rule when both link into one benchmark.
+set(_lw_sbe_headers)
+foreach(ns lobwire_sbe_ref lobwire_sbe_ref_nc)
+  set(_lw_ns_headers)
+  foreach(h MessageHeader GroupSizeEncoding GroupSize16Encoding VarString8 BoolEnum
+            TradesStreamEvent BestBidAskStreamEvent DepthSnapshotStreamEvent DepthDiffStreamEvent)
+    list(APPEND _lw_ns_headers ${LOBWIRE_SBE_GEN_DIR}/${ns}/${h}.h)
+  endforeach()
+  add_custom_command(
+    OUTPUT ${_lw_ns_headers}
+    COMMAND ${Java_JAVA_EXECUTABLE}
+            -Dsbe.target.language=Cpp
+            -Dsbe.target.namespace=${ns}
+            -Dsbe.output.dir=${LOBWIRE_SBE_GEN_DIR}
+            -Dsbe.validation.stop.on.error=true
+            -jar ${_lw_sbe_jar} ${LOBWIRE_BINANCE_SCHEMA}
+    DEPENDS ${LOBWIRE_BINANCE_SCHEMA} ${_lw_sbe_jar}
+    COMMENT "Generating sbe-tool ${LOBWIRE_SBE_TOOL_VERSION} C++ (${ns}) from stream_1_0.xml"
+    VERBATIM)
+  list(APPEND _lw_sbe_headers ${_lw_ns_headers})
+endforeach()
 add_custom_target(lobwire_sbe_generate DEPENDS ${_lw_sbe_headers})
 
 # Header-only. SYSTEM so lobwire's -Werror does not apply to generated code.
@@ -111,3 +119,10 @@ add_library(lobwire_sbe_generated INTERFACE)
 add_dependencies(lobwire_sbe_generated lobwire_sbe_generate)
 target_include_directories(lobwire_sbe_generated SYSTEM INTERFACE ${LOBWIRE_SBE_GEN_DIR})
 target_compile_definitions(lobwire_sbe_generated INTERFACE SBE_USE_STRING_VIEW=1)
+
+# Unchecked variant: SBE_NO_BOUNDS_CHECK turns every generated position check
+# (and the throw behind it) into dead code. Only for frames already validated.
+add_library(lobwire_sbe_generated_unchecked INTERFACE)
+add_dependencies(lobwire_sbe_generated_unchecked lobwire_sbe_generate)
+target_include_directories(lobwire_sbe_generated_unchecked SYSTEM INTERFACE ${LOBWIRE_SBE_GEN_DIR})
+target_compile_definitions(lobwire_sbe_generated_unchecked INTERFACE SBE_USE_STRING_VIEW=1 SBE_NO_BOUNDS_CHECK=1)

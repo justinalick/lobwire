@@ -14,6 +14,13 @@
 // One iteration decodes every frame of the selected template once.
 // bytes_per_second counts frame bytes; items_per_second counts messages.
 //
+// Three decoders: lobwire, sbe-tool as shipped (bounds checks on), and the
+// same sbe-tool wrapper compiled with SBE_NO_BOUNDS_CHECK (BM_SbeToolUnchecked).
+// The headline comparison is lobwire versus checked sbe-tool, both safe on
+// untrusted input. The unchecked row is an unsafe speed ceiling, not a
+// competitor: it reads out of bounds on a malformed frame. Every frame is
+// first accepted by both checked decoders, and the unchecked one must agree.
+//
 // For an A/B that is valid under the repository's rules, run with
 // --benchmark_repetitions=N --benchmark_enable_random_interleaving=true so
 // the baseline is rerun interleaved in the same session.
@@ -85,6 +92,12 @@ const std::vector<Selected>& BySelection() {
         std::fprintf(stderr, "corpus frame %zu: lobwire %s, sbe-tool %s\n", i, to_string(r.error), to_string(e));
         std::exit(2);
       }
+      // Only after both checked decoders accepted the frame.
+      const DecodeError u = reference::decode_sbetool_unchecked(c.frames[i], b.msg);
+      if (u != DecodeError::kOk || !same_message(a.msg, b.msg)) {
+        std::fprintf(stderr, "corpus frame %zu: unchecked sbe-tool %s or differs\n", i, to_string(u));
+        std::exit(2);
+      }
       for (std::size_t s : {std::size_t{0}, Slot(a.msg.type)}) {
         out[s].idx.push_back(i);
         out[s].bytes += c.frames[i].size();
@@ -120,6 +133,13 @@ void BM_SbeTool(benchmark::State& state) {
   Run(state, [](std::span<const std::byte> f, Message& m) { return reference::decode_sbetool(f, m); });
 }
 
+// Unsafe ceiling; see the file comment.
+void BM_SbeToolUnchecked(benchmark::State& state) {
+  Run(state, [](std::span<const std::byte> f, Message& m) {
+    return reference::decode_sbetool_unchecked(f, m);
+  });
+}
+
 void Templates(benchmark::Benchmark* b) {
   b->ArgName("template");  // 0 all, 1 trade, 2 bestBidAsk, 3 depth20, 4 depth
   for (int i = 0; i < 5; ++i) b->Arg(i);
@@ -127,12 +147,14 @@ void Templates(benchmark::Benchmark* b) {
 
 BENCHMARK(BM_Lobwire)->Apply(Templates);
 BENCHMARK(BM_SbeTool)->Apply(Templates);
+BENCHMARK(BM_SbeToolUnchecked)->Apply(Templates);
 
 }  // namespace
 
 int main(int argc, char** argv) {
   benchmark::AddCustomContext("corpus", "fixtures/binance (synthetic)");
   benchmark::AddCustomContext("sbe_tool_version", "1.42.1");
+  benchmark::AddCustomContext("sbe_tool_unchecked", "BM_SbeToolUnchecked: SBE_NO_BOUNDS_CHECK, unsafe ceiling");
   benchmark::AddCustomContext("template_arg", "0 all, 1 trade, 2 bestBidAsk, 3 depth20, 4 depth");
   benchmark::Initialize(&argc, argv);
   if (benchmark::ReportUnrecognizedArguments(argc, argv)) return 1;

@@ -2,11 +2,27 @@
 
 #include "binance_sbetool.hpp"
 
+// Built twice (reference/CMakeLists.txt): normally, over the bounds-checked
+// generated code, defining decode_sbetool; and with LOBWIRE_SBETOOL_UNCHECKED,
+// over the SBE_NO_BOUNDS_CHECK build in its own namespace, defining
+// decode_sbetool_unchecked.
+#if defined(LOBWIRE_SBETOOL_UNCHECKED)
+#include <lobwire_sbe_ref_nc/BestBidAskStreamEvent.h>
+#include <lobwire_sbe_ref_nc/DepthDiffStreamEvent.h>
+#include <lobwire_sbe_ref_nc/DepthSnapshotStreamEvent.h>
+#include <lobwire_sbe_ref_nc/MessageHeader.h>
+#include <lobwire_sbe_ref_nc/TradesStreamEvent.h>
+#define LOBWIRE_SBE_GEN_NS lobwire_sbe_ref_nc
+#define LOBWIRE_SBE_DECODE decode_sbetool_unchecked
+#else
 #include <lobwire_sbe_ref/BestBidAskStreamEvent.h>
 #include <lobwire_sbe_ref/DepthDiffStreamEvent.h>
 #include <lobwire_sbe_ref/DepthSnapshotStreamEvent.h>
 #include <lobwire_sbe_ref/MessageHeader.h>
 #include <lobwire_sbe_ref/TradesStreamEvent.h>
+#define LOBWIRE_SBE_GEN_NS lobwire_sbe_ref
+#define LOBWIRE_SBE_DECODE decode_sbetool
+#endif
 
 #include <exception>
 #include <type_traits>
@@ -15,7 +31,7 @@ namespace lobwire::binance::reference {
 
 namespace {
 
-namespace gen = ::lobwire_sbe_ref;
+namespace gen = ::LOBWIRE_SBE_GEN_NS;
 
 // Shared tail: the symbol, then the end of the frame.
 template <typename Msg>
@@ -109,7 +125,7 @@ DecodeError depth(char* buf, std::size_t len, std::uint64_t block, Message& out)
 
 }  // namespace
 
-DecodeError decode_sbetool(std::span<const std::byte> frame, Message& out) noexcept {
+DecodeError LOBWIRE_SBE_DECODE(std::span<const std::byte> frame, Message& out) noexcept {
   // The generated API takes char*; decoding never writes through it.
   char* buf = const_cast<char*>(reinterpret_cast<const char*>(frame.data()));
   const std::size_t len = frame.size();
