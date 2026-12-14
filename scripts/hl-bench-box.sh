@@ -87,10 +87,12 @@ run)
       [[ "${src}" == synthetic ]] && dir="$(pwd)/fixtures/hyperliquid"
       out="${res}/${kind}-${src}"
       mkdir -p "${out}"
-      # Throughput: 10 repetitions, every repetition kept.
+      # Throughput: 10 repetitions, every repetition kept, randomly
+      # interleaved across parsers so drift hits lobwire and simdjson alike.
       if [[ ! -f "${out}/throughput.json" ]]; then
         LOBWIRE_HL_CORPUS="${dir}" taskset -c "${cpu}" "${b}/lobwire_hl_bench" \
-          --benchmark_repetitions=10 --benchmark_min_time=1s \
+          --benchmark_repetitions=10 --benchmark_enable_random_interleaving=true \
+          --benchmark_min_time=1s \
           --benchmark_out="${out}/throughput.json.tmp" --benchmark_out_format=json
         mv "${out}/throughput.json.tmp" "${out}/throughput.json"
       fi

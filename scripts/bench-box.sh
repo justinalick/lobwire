@@ -100,9 +100,12 @@ run)
   # 2. Throughput, measured pair, 10 repetitions (includes pad 64 vs 128).
   #    Per-repetition rows are kept, not only aggregates, so a timing
   #    artifact (like the whole-millisecond one in the first run) is visible.
+  #    Repetitions are randomly interleaved across queues so that frequency or
+  #    thermal drift lands on every queue alike instead of on whichever queue
+  #    ran last (project rule: baselines interleaved in the same session).
   if [[ "${steps}" == *" throughput "* && ! -f "${res}/throughput.json" ]]; then
     LOBWIRE_BENCH_CPUS="${measure}" build-release/bench/lobwire_throughput_bench \
-      --benchmark_repetitions=10 \
+      --benchmark_repetitions=10 --benchmark_enable_random_interleaving=true \
       --benchmark_out="${res}/throughput.json.tmp" --benchmark_out_format=json
     mv "${res}/throughput.json.tmp" "${res}/throughput.json"
   fi
