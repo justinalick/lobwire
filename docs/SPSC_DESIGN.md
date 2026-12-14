@@ -1,6 +1,6 @@
 # SpscRing design
 
-`lobwire::SpscRing<T, Capacity, PadBytes = 64>` in
+`lobwire::SpscRing<T, Capacity, PadBytes = kDefaultPadBytes>` (128 on x86-64, 64 elsewhere) in
 [`include/lobwire/spsc_ring.hpp`](../include/lobwire/spsc_ring.hpp) is a bounded, lock-free,
 single-producer single-consumer ring. This document records each design decision, why it is
 correct, what it costs, and the alternative that was rejected. Memory-ordering arguments are made
@@ -61,14 +61,17 @@ configuration, and measure the cost then.
 ## 3. Memory ordering, per atomic (issue #4)
 
 There are two atomics. `write_` is stored only by the producer; `read_` is stored only by the
-consumer. Each side therefore needs at most one synchronizes-with edge in each direction.
+consumer. Each side therefore needs at most one synchronizes-with edge in each direction. Neither
+side loads its own atomic on the fast path: it reads a private plain copy (`write_own_`,
+`read_own_`; see section 4, "Private own index"). The ring's destructor and `size_approx` still
+load both atomics.
 
 | Operation | Where | Order | Why it is sufficient | Why weaker is wrong |
 | --- | --- | --- | --- | --- |
-| `write_.load` | producer, `try_emplace` | relaxed | Only the producer stores `write_`. Read-read and write-read coherence ([intro.races]) guarantee a thread observes its own latest store to an atomic, no matter the order. | Already the weakest order. |
+| `write_own_` (plain) | producer, `try_emplace` | none | Only the producer reads or writes it, so there is no race; it always equals the producer's last store to `write_`. | Not applicable. |
 | `read_.load` | producer, `try_emplace`, only when the cache says full | acquire | Synchronizes with the consumer's release store in `pop`. Everything the consumer did before that store (reading the element through `front`, moving out of it, running its destructor) happens-before the producer's placement new into the same slot. | With relaxed, the new construction is not ordered after the consumer's reads and destructor of the old element: a data race on the slot bytes, so undefined behavior. On AArch64 this is a real reordering, not a theoretical one. |
 | `write_.store(w + 1)` | producer, `try_emplace` | release | Synchronizes with the consumer's acquire load of `write_`. Every write made while constructing the element happens-before the consumer's read of it. | With relaxed, the consumer can observe the new count and read a partially constructed element. |
-| `read_.load` | consumer, `front` and `pop` | relaxed | Only the consumer stores `read_`; same coherence argument as the producer's own index. | Already the weakest order. |
+| `read_own_` (plain) | consumer, `front` and `pop` | none | Only the consumer reads or writes it; same argument as `write_own_`. | Not applicable. |
 | `write_.load` | consumer, `front`, only when the cache says empty | acquire | Pairs with the producer's release store; the element's construction happens-before the consumer's access through the returned pointer. | With relaxed, reading the element is a data race with its construction. |
 | `read_.store(r + 1)` | consumer, `pop` | release | Pairs with the producer's acquire load of `read_`. The consumer's reads and destruction of the element happen-before the producer's reuse of the slot. | With relaxed, the producer may overwrite the slot while the consumer (or its destructor call) is still reading it. |
 | `read_.load` | either, `size_approx` | acquire | The consumer stored `r` only after acquire-loading some `w' >= r`. Synchronizing with that store orders the consumer's load of `w'` before our load of `write_`, so read-read coherence gives `w >= w' >= r`. | With relaxed, a third thread can see a new `read_` and an old `write_`, and `w - r` wraps to a huge number. |
@@ -127,37 +130,45 @@ Measured effect: not isolated. Boost.Lockfree 1.83 `spsc_queue` does not cache r
 write-up must say so rather than credit it to anything else. A no-cache lobwire variant is not
 planned for v0.1.
 
-**Known difference from rigtorp v2.0.1.** rigtorp also keeps a private copy of its *own* index
-on the producer-private and consumer-private lines, so neither side loads its own shared index
-on the fast path (its comments cite about 2 ns of round trip saved and about 4% lower peak
-throughput from the extra store). lobwire reloads its own index from the shared atomic with
-relaxed. Whether that matters is a latency-harness question; it is not changed without a
+**Private own index (v0.1.1).** Each side also keeps a plain private copy of its *own* index
+(`write_own_` next to `read_cache_`, `read_own_` next to `write_cache_`), so on the fast path the
+shared atomics are store-only for their owner. v0.1.0 reloaded the own index from the shared
+atomic with relaxed, which is correct (coherence guarantees a thread sees its own latest store)
+but touches the line the other core is polling. rigtorp SPSCQueue v2.0.1 uses the private copy.
+On a Xeon 8488C it is worth about 50 to 70 ns of round-trip p50 at 64-byte payloads, which is most
+of the v0.1.0 gap to rigtorp (docs/v0.1-results.md, v0.1.1). On its own, at 64-byte spacing, it
+made p99 worse; with 128-byte spacing (section 5) it ties rigtorp at p50 and beats it at p99.
+
+## 5. False-sharing padding (issue #6; revised in v0.1.1)
+
+**Choice.** Each of the four blocks (`write_`; `write_own_` and `read_cache_`; `read_`;
+`read_own_` and `write_cache_`) and the start of the slot array is aligned to `PadBytes`, a
+template parameter. Its default, `kDefaultPadBytes`, is 128 on x86-64 and 64 elsewhere. The class
+is `alignas(PadBytes)` and its size is a multiple of `PadBytes`, so the last slot cannot share a
+block with whatever follows the ring in memory.
+
+**Why the private blocks are separate from the index blocks.** `write_` is true sharing: the
+consumer must read it. If the producer's private state sat on the same line as `write_`, every
+consumer reload of `write_` would pull that line into Shared state, and the producer's next write
+to its private state would need an ownership upgrade. Keeping producer-private state off lines
+the consumer reads removes that.
+
+**Why 128 on x86-64.** The project started from "hardcode 64 bytes and comment why". The L1 line
+is 64 bytes, but Intel's L2 spatial prefetcher fetches lines in 128-byte aligned pairs (Intel 64
+and IA-32 Architectures Optimization Reference Manual, section on the L2 streamer and spatial
+prefetcher; revision not re-verified). At 64-byte spacing the producer's private block shares a
+pair with `write_`, which the consumer polls. Measured on a Xeon 8488C with the private own
+index: 128-byte spacing cut ping-pong p99 at 64-byte payloads from 872 to 712 ns and
+memory-ordering machine clears from 2.69 to 1.73 per round trip (docs/v0.1-results.md, v0.1.1).
+
+The v0.1.0 null result for 64 vs 128 was measured on the old layout, where each side reloaded its
+own index from the shared line. That cost hid the spacing effect. It is not evidence about the
+current layout.
+
+**Why 64 elsewhere.** The AArch64 machine measured for v0.1 (Graviton4) was even with rigtorp at
+64, and 128 has not been measured there. Apple Silicon reports `hw.cachelinesize: 128` (not
+verified on a project machine), so 64 may be wrong there too. The default changes only on a
 measurement.
-
-## 5. False-sharing padding (issue #6, open)
-
-**Choice for now.** Each of the four fields (`write_`, `read_cache_`, `read_`, `write_cache_`)
-and the start of the slot array is aligned to `PadBytes`, a template parameter that defaults to
-64. The class is therefore `alignas(PadBytes)` and its size is a multiple of `PadBytes`, so the
-last slot cannot share a block with whatever follows the ring in memory.
-
-**Why the caches get their own blocks.** `write_` is true sharing: the consumer must read it.
-If `read_cache_` sat on the same line as `write_`, every consumer reload of `write_` would pull
-that line into Shared state, and the producer's next write to `read_cache_` would need an
-ownership upgrade. Keeping producer-private state off lines the consumer reads removes that.
-
-**Why 64 is not settled.** The project rule is "hardcode 64 bytes and comment why", and the
-comment in the header does that. But two facts suggest 64 may be wrong on both target platforms:
-
-- Intel's L2 spatial prefetcher fetches lines in 128-byte aligned pairs, so data 64 bytes away
-  can still be pulled across cores (Intel 64 and IA-32 Architectures Optimization Reference
-  Manual, section on the L2 streamer and spatial prefetcher; to verify the current revision).
-- Apple Silicon reports `hw.cachelinesize: 128` (to verify on Justin's machine).
-
-rigtorp SPSCQueue v2.0.1 pads to 128 on x86-64 and AArch64. If lobwire uses 64 and loses, the
-comparison would partly measure the padding rather than the design. Making `PadBytes` a template
-parameter lets the benchmarks run both side by side. The default changes only on a measurement
-from a qualified machine, and the write-up states the result either way.
 
 `std::hardware_destructive_interference_size` was rejected: GCC warns (`-Winterference-size`)
 that its value depends on `-mtune` and is an ABI hazard in headers, and libc++ shipped it much

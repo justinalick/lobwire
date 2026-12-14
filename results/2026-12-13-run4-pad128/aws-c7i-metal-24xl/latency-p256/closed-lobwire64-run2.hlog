@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 2
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 256
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1843714
+#recorded_samples: 10000000
+#measured_seconds: 6.866107
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,6.000,997.0,HISTFAAAA314nC2I309bdRjGed/3e06/p2NjRbdwofHWGeOFXnhldqEXxrslS7zSv0Dj4o/EeOEqdICsFFYKNh2rXcNqqV0htZwUbErtjrWWY1dq1x4Lw1JKU6AUBoOUikSS+Xzy5PPkecE08lxbG7nbnoX+N5wWr56ptF3efXY81uFbKDGx65WrJtLIIYZ5uiPwxtgl+U3/2/YroQRYr4eGwWKDWgAq35FnH7w9GLiFqQeobguVaWptU+YRLZuZXOK7a8w1IMSOmMsiVCf1xlmh8YsQKQqJA6GmtWsbonwgRny64IwuluqoDvOcjZfTXLvLnRFDdZ0rDR4bkMa3eMTRufy9lOuRKrelzKBkCnZWT3joiJePedkkFVVDr8ItWzw3yW3zfHPEUMry1s88HuKeNE/+YZD3+dNdHhmRZKek+jvdQ5K9V2q6pKdNHtowKE94RuWO3/nJvzrN1+Gf1FWMusa2aE+I1fX22r5QLAors4JVEaL39fEdpq6x6TTzLrKYxv0TLBVixiNy25hW10XrFE/RQJw88zQdFc3fUHgdbZtYLmDrCVsZQ88AxkfR1YKMQq0C1LNw/AiaD8HiJVsWygXoXQZLATxBmlsCWwlKj6G1Cvk0pWoQ3wR1Bw43QF4gRQN5C5J/w2Eeij/ShArGBXAkwBuF2LdkS4EpDi0Ncktgn6dWA5Ir4GtAZA3UaepfgtgCNPKQVSHhJLUMe+vgPIBMP0azrF7A6hJ6jVS3k+mhqM2R/z4VF2k5SfVFUe2jcTOlW+jfwOEpQfsTs7OoBNEYx4kbglLC/Cq6B8l6h4Y3xOhflFymSh87HGXyrzwfYeNTbHqG2X5imRqvTrHwPeYaYScWFhjj3YNMblJyj5J9LPabrqFRtEiOPFkLlOzWTcyQ5QFlb9Ouh/IjorKDlhza0hicRV+Uzf0DgRoEy+BNgauEY3fg+BZEh0D72rQFlY+dH8lfJD4prUHvtdRnvi/j1x3dGLgJkX6I3ITmKPgn0e4CsxOs9yA3CSEFwx44nIHqD1C/C6Eo+oagboaJHnB/Xl6F7AfK+ytX5HdrXzVfT71mfDX8cuidvRcrXe6LoQuelxztrjMVqV+ynlWELAvQMe5RGD699t6HXZ2MnxOZXq/n5zk/dxFRPC9yvb5L1D8P7QyJocjgVICIhBIa8BLqUDjdlxHYBTyLcMp/Isiyzw==

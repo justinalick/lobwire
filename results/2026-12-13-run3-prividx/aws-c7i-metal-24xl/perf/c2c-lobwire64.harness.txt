@@ -1,0 +1,29 @@
+# lobwire latency harness
+# cpu: Intel(R) Xeon(R) Platinum 8488C
+# os: Linux 7.0.0-1021-aws x86_64
+# compiler: gcc 13.3.0
+# flags:  -O3 -DNDEBUG (Release)
+# boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+# counter: rdtsc (lfence-fenced)
+# invariant_counter: yes
+# hypervisor_flag: clear
+# ticks_per_ns: 2.399999 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+# resolution_ns: 0.416667
+# mlockall: yes
+# queue: lobwire64, capacity: 1024, payload_bytes: 64
+# mode: closed (round trip, ns)
+# pinning: A=cpu2 B=cpu4
+# warmup_samples: 1559378
+# recorded_samples: 10000000
+# measured_seconds: 7.833274
+# publishable: yes
+pct            rtt_ns
+p50               710
+p90               843
+p99               863
+p99.9            2757
+p99.99           5839
+max              8943
+min               577
+[ perf record: Woken up 27 times to write data ]
+[ perf record: Captured and wrote 8.189 MB results/aws-c7i-metal-24xl/perf/c2c-lobwire64.data (82775 samples) ]

@@ -32,12 +32,18 @@ static_assert(!InstantiableWithPad<int, 8, 96>, "padding must be a power of two"
 static_assert(!InstantiableWithPad<int, 8, 4>, "padding smaller than an index is rejected");
 
 // Layout: each index group sits on its own PadBytes block.
-static_assert(alignof(SpscRing<int, 8>) == 64);
+#if defined(__x86_64__) || defined(_M_X64)
+static_assert(lobwire::kDefaultPadBytes == 128, "x86-64 default is 128 (adjacent-line pairs)");
+#else
+static_assert(lobwire::kDefaultPadBytes == 64);
+#endif
+static_assert(alignof(SpscRing<int, 8>) == lobwire::kDefaultPadBytes);
+static_assert(alignof(SpscRing<int, 8, 64>) == 64);
 static_assert(alignof(SpscRing<int, 8, 128>) == 128);
-static_assert(sizeof(SpscRing<char, 1>) % 64 == 0);
+static_assert(sizeof(SpscRing<char, 1, 64>) % 64 == 0);
 static_assert(sizeof(SpscRing<char, 1, 128>) % 128 == 0);
 // 4 index blocks + at least one block of slots.
-static_assert(sizeof(SpscRing<char, 1>) >= 5 * 64);
+static_assert(sizeof(SpscRing<char, 1, 64>) >= 5 * 64);
 
 // ---------------------------------------------------------------------------
 // Empty and full (issue #10)

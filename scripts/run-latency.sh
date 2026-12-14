@@ -10,7 +10,8 @@
 #
 #   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
 #   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024),
-#   MODES (default "closed open").
+#   MODES (default "closed open"), QUEUES (default
+#   "lobwire64 lobwire128 rigtorp boost").
 #
 # <machine-id> is the ID from docs/HARDWARE.md. The hostname is never
 # recorded. Any run the harness marks NOT PUBLISHABLE makes the whole
@@ -59,7 +60,7 @@ publishable=yes
 # docs/v0.1-results.md, Limitations.
 for ((r = 0; r < runs; r++)); do
   for mode in ${modes}; do
-    for q in lobwire64 lobwire128 rigtorp boost; do
+    for q in ${QUEUES:-lobwire64 lobwire128 rigtorp boost}; do
       base="${out}/${mode}-${q}-run${r}"
       args=(--queue "${q}" --capacity "${capacity}" --payload "${payload}" --mode "${mode}"
             --samples "${samples}" --cpus "${cpus}" --run-index "${r}"

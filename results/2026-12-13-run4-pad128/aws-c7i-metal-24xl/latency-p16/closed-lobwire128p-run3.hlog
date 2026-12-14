@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 3
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire128p, capacity: 1024, payload_bytes: 16
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 2280146
+#recorded_samples: 10000000
+#measured_seconds: 5.991645
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,5.000,4411.0,HISTFAAAA254nC2TXWhbZRjH+z7vR845SU4+mrZplvlRizhxKFh2NfBmftxs4BAvpuy6F16J4M2Q9FikTbM2ahdCnKWJZYaQZYckxNqFWt2M4RjbMGYMM4bQhbOQhpAlNY0x3Txlvn8e3oeHB56X//N7nbNfDg8N4Y+Hnhz8/420gHf01aHXWk8KP1JABIDTBAZgiCAGWBMQRAgRgeOIIGgdBsJE20vOyUkHAYKBBwSvA+Mms6hHc8O+E/m3Bt8ifwf5w/T2DJP+JJUfdJIqyDPjlYCl/blYD1jDaevc3nPKp+a1X/R9lzF8wPn/Mgx8JHIZy0FcSEDgMa2t416fzA1YoMMCfZvvgdCWxLmuKfpA3Pr5md1do3LflAmZ+l+Zkt9MrARNpSuW5i3Rt2+IB+2ebb23KHianPQbX5Yt0UNdal4Xf0gXk2x9lb/rw9G/of0rtL+DrTiupVHgOipLKC6h4jZS3i2cVc6tnk/dQKWLjTeTp1sn1y6svNo/67ukvid/mH9BPpaxPxqJHN/mN1iEqvgOltCF0xPn7Q6zzW5gAAyObKSaN1gzTuDMdufo1PSZqQ8uFcks84r18dbToYu9NyLTmauou4RcCo5odu1AL4FDHYhvcT8dwmICFx9DOwCDDJFiKJxABS9SP3JtQiaI6nso8AfySRDapK013K+RwhJp7pDeglCq0nSUbcZY1qPfuGmJ+XQ1ld3+mmVqzF/U9+ZZ7ZC6D0ihQqQFfmWH5IKke5k0EiTrFlIqHcywbEenzHMrtyxuRVBnjI1/zPdSplDHcTducF/Rh//VJ3/XVw7sheuG1p6wep9Pp7jijjFdpe4ijSxQVxtHbtCciuLrKLqMoksoqSD1VHKq8lTF5jmxZf5CvKbPCYrtjm6W7dISK5tVrsrXxWVx0SmNtEb2xwoTpZfTdr+lYMwbu8eWjWFOFnaF/fGYKFuujgbs8tSaY+PZ5eNFR+GUd6w7Jg+XTfdOZoUUa7B9nCcymj7zvJNwhHAavkhjmDsimzENaRtjWqJtiBgIiMwmMNFqF52Tr7w/6jwnoyyt4TaR8SPc4MokwCRWp22ji8sIRS6jy5uyTKVNWqFuW0j0W1JWxZpz5oxevsc8uiZfJdcghj75DL04KtpEQNoL8NF8ooUGBpgID6DTftTb8BDBTQLfO+E/Je1aoA==

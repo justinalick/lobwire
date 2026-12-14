@@ -1,0 +1,15 @@
+# started on Sun Dec 13 17:57:33 2026
+
+
+ Performance counter stats for 'CPU(s) 2,4':
+
+       34037756487      cycles                                                                
+       67402680521      instructions                                                          
+          57319431      L1-dcache-load-misses                                                 
+               694      LLC-load-misses                                                       
+          33474132      machine_clears.memory_ordering                                        
+          57254516      offcore_requests.demand_data_rd                                       
+          22341864      mem_load_l3_hit_retired.xsnp_fwd                                      
+
+       7.346050268 seconds time elapsed
+

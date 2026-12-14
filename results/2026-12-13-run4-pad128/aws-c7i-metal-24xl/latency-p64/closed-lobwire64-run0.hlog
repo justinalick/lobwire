@@ -1,0 +1,25 @@
+#[lobwire latency harness
+#run_index: 0
+#cpu: Intel(R) Xeon(R) Platinum 8488C
+#os: Linux 7.0.0-1021-aws x86_64
+#compiler: gcc 13.3.0
+#flags:  -O3 -DNDEBUG (Release)
+#boost: 1_83, rigtorp: v2.0.1, hdrhistogram_c: 0.12.1
+#counter: rdtsc (lfence-fenced)
+#invariant_counter: yes
+#hypervisor_flag: clear
+#ticks_per_ns: 2.399998 (calibrated vs CLOCK_MONOTONIC_RAW, 250 ms)
+#resolution_ns: 0.416667
+#mlockall: yes
+#queue: lobwire64, capacity: 1024, payload_bytes: 64
+#mode: closed (round trip, ns)
+#pinning: A=cpu2 B=cpu4
+#warmup_samples: 1651936
+#recorded_samples: 10000000
+#measured_seconds: 7.525354
+#publishable: yes
+#]
+#[Histogram log format version 1.2]
+#[StartTime: 0.000 (seconds since epoch), Thu Jan 00:00:00 GMT 1970]
+"StartTimestamp","EndTimestamp","Interval_Max","Interval_Compressed_Histogram"
+0.000,7.000,1746.0,HISTFAAAA4N4nDVSzW8bRRTPe/NmdtZe/BESJEoKVIqEKqqeeiuIAxwqDpwQUg9IcIAzf0JqLMtKieOkxaVpKSkEWDlWSK2qVKFKQ+J+YCwDaTCO5VqpZdKSWGlU3NSBkDJvDbsa78ybeb8vT1/0xJNdXfR+V+cR/33BDHzT3+h6ZbNT2LaJ9FtlqOCGE/dne+7tHT/YKsDmOZhYh+QkRnZwa1VPfS2LP6jmY9WqWIntcPmYPXPVTozYlaRda4ZLOe2e1fmr1uIdq5APTN+15urWmGudO6WzfwYrD3VtWT94oKeGfdHjvWtR/0ra+SritD9/orCy92I1mNkN1gbCA8lwcqL/0nfdpenupePdpYVw9da+gXbwyo/BTCm4tRA42d6z9K3T/tgZu+EvxPwzp3vy0/blOd36Uu+sW+l2YHTGWmypypZyM9b0SHB1WOeu6dWGLvyjB5fD0Uf655zdiNvZ83brt1B122resFqj1sYjtbPsJBdkYpty83T2Ag3+YS3dEpFrIr8gUllx8bGaa4jFv0Tqocgdo63bujlPVyap8AXNf0iNSSvliuanYnxIuGvo3qXUfUj8AtlJyA9BYhfab+++u3sk89rGeyvPDz5XfrraG++P+WO+RTUh67IKE3Co72DAR0ikEFAhagI0M+ClQAqpUN87M+Imboi6dO3x/cV9mQPNw+k3rkdx6nu4WYDE71CO4Ox5ee+MuP6rmP2EKjVyh3zFC7JZlal1WduRJ4edWF2OnlGRMVkcke2EHY9TtCQunxCVTawtU3odYgVwv4GPPoPy31D84NLR8pH0y4NH6882n5rtyYZavQ25JlK4CrP4+ksH+vdoUuTDbkQycknZ/EtmQMDoR21KxhE5pI0TFVDGG5tErficuXWgAQm0mWnNGAoIfQ4pxSEQ8jGumA2zhZyQgQDFVdPIIXGHF5JGJgfOj+ucnnnNhteDkhmZDDljxU0KHCUooAy7B2NCJyYWHqpm5cykjEZ2FQKluE90sJUSisWRZ96AgGcNWRrpjnhPBpk/0ChnD7yPkg0xJC89RXyGLG4xhOYjmVZzo+dIC+4yBjVr7oBwCgaPQ2fzTP8/HRrBpH3sxNBqvlRszDG0oHxGt5ed9gmNHf3sWnvShUfA1khZHlrHqxec4plNEi1e2xwEYK93yDLy/HxRBQbN+gV8Bl80RTDjVTyMPwHux38Bt6cXHg==
