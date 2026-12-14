@@ -11,7 +11,9 @@
 #   RUNS (default 10), SAMPLES (default 10000000), RATE (open-loop msgs/s,
 #   default 1000000), PAYLOAD (default 64), CAPACITY (default 1024),
 #   MODES (default "closed open"), QUEUES (default
-#   "lobwire64 lobwire128 rigtorp boost").
+#   "lobwire64 lobwire128 rigtorp boost"), OPEN_T1 (default "callback"; set
+#   "callback after-pop" to interleave both open-loop timing points, see
+#   --open-t1 in the harness; after-pop runs are named open-<queue>-t1after).
 #
 # <machine-id> is the ID from docs/HARDWARE.md. The hostname is never
 # recorded. Any run the harness marks NOT PUBLISHABLE makes the whole
@@ -41,7 +43,7 @@ mkdir -p "${out}"
   echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "git: $(git rev-parse HEAD)$(git diff --quiet || echo ' (dirty)')"
   echo "command: $0 ${build} ${cpus} ${machine} $*"
-  echo "env: RUNS=${runs} SAMPLES=${samples} RATE=${rate} PAYLOAD=${payload} CAPACITY=${capacity} MODES=${modes}"
+  echo "env: RUNS=${runs} SAMPLES=${samples} RATE=${rate} PAYLOAD=${payload} CAPACITY=${capacity} MODES=${modes} OPEN_T1=${OPEN_T1:-callback}"
   echo "kernel_cmdline: $(cat /proc/cmdline 2>/dev/null || echo unknown)"
   for c in ${cpus//,/ }; do
     gov="/sys/devices/system/cpu/cpu${c}/cpufreq/scaling_governor"
@@ -60,12 +62,16 @@ publishable=yes
 # docs/v0.1-results.md, Limitations.
 for ((r = 0; r < runs; r++)); do
   for mode in ${modes}; do
+    t1s=callback
+    [[ "${mode}" == open ]] && t1s="${OPEN_T1:-callback}"
+    for t1 in ${t1s}; do
     for q in ${QUEUES:-lobwire64 lobwire128 rigtorp boost}; do
       base="${out}/${mode}-${q}-run${r}"
+      [[ "${t1}" == after-pop ]] && base="${out}/${mode}-${q}-t1after-run${r}"
       args=(--queue "${q}" --capacity "${capacity}" --payload "${payload}" --mode "${mode}"
             --samples "${samples}" --cpus "${cpus}" --run-index "${r}"
             --hdr-log "${base}.hlog" --percentiles "${base}.hgrm")
-      [[ "${mode}" == open ]] && args+=(--rate "${rate}")
+      [[ "${mode}" == open ]] && args+=(--rate "${rate}" --open-t1 "${t1}")
       # A run is complete only if its summary printed the max line; partial
       # files from an interrupted run are overwritten.
       if [[ -f "${base}.txt" ]] && grep -q '^max ' "${base}.txt"; then
@@ -76,7 +82,8 @@ for ((r = 0; r < runs; r++)); do
       "${bin}" "${args[@]}" "$@" > "${base}.txt.tmp"
       mv "${base}.txt.tmp" "${base}.txt"
       grep -q 'publishable: yes' "${base}.txt" || publishable=no
-      echo "${mode} ${q} run ${r}: $(grep -E '^p99 ' "${base}.txt" | awk '{print "p99=" $2 "ns"}')"
+      echo "${mode} ${q} t1=${t1} run ${r}: $(grep -E '^p99 ' "${base}.txt" | awk '{print "p99=" $2 "ns"}')"
+    done
     done
   done
 done
