@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(lobwire VERSION 0.1.0 LANGUAGES CXX)
+project(lobwire VERSION 0.3.1 LANGUAGES CXX)
 
 # Build type. Release is the default for single-config generators because
 # benchmarks are meaningless in Debug.
