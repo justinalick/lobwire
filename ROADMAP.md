@@ -330,9 +330,29 @@ recorded data (see the data decision above).
 
 ### v0.4 Nasdaq ITCH 5.0 replay parser
 
-**Goal.** Parse and replay Nasdaq TotalView-ITCH 5.0 files and build a correct order book from
-them, with measured per-message cost. No Nasdaq data, including Nasdaq's public sample files, is
-ever committed to or redistributed from this repository.
+**Goal.** Parse and replay Nasdaq TotalView-ITCH 5.0 files with measured per-message cost, checked
+against an independent parser. No Nasdaq data, including Nasdaq's public sample files, is ever
+committed to or redistributed from this repository.
+
+**Scope decision (2026-12-14).** Book building moved to v0.5. The project scope in `CLAUDE.md`
+defines stage 4 as a replay parser, and a book is the stage 5 pipeline's job; the book-state and
+book-update criteria that were listed here are now under v0.5. Design: `docs/ITCH.md`.
+
+Verified 2026-12-14: the spec's latest revision is April 28, 2023 (adds the `O` message); historical
+files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the session).
+
+#### Deliverables
+
+- [x] Parser for all 23 message types and a BinaryFILE replay loop, header-only, no allocation
+      (`include/lobwire/itch/itch.hpp`).
+- [x] Synthetic fixture generator written from the spec (`scripts/gen-itch-fixtures.py`,
+      `fixtures/itch/`).
+- [x] Unit and allocation tests.
+- [ ] Differential test and fuzz target against bbalouki/itchcpp `v1.6.4` (see `docs/ITCH.md` for
+      why this baseline).
+- [ ] Fetch script for a user-chosen Nasdaq sample file into a git-ignored directory.
+- [ ] Throughput benchmark and per-message latency harness; bare-metal results.
+- [ ] Write-up with results.
 
 #### Acceptance criteria
 
@@ -343,21 +363,18 @@ ever committed to or redistributed from this repository.
 - A fetch script downloads a Nasdaq sample file chosen by the user to a git-ignored directory.
   The script is committed; the downloaded data never enters git history. The script prints
   where the data comes from and that its use is governed by Nasdaq's terms.
-- Book state after replaying a user-downloaded sample file matches an independent reference
-  (method to decide). This check runs locally, not in CI.
-- Parse and book-update latency percentiles and messages/s reported on documented hardware.
-  Published results name the sample file and date but contain no message content.
+- lobwire and the reference parser agree on every message of a user-downloaded sample file.
+  This check runs locally, not in CI.
+- Parse latency percentiles and messages/s reported on documented hardware. Published results
+  name the sample file and date but contain no message content.
 - The ITCH 5.0 specification is linked, never copied into the repository.
 
 #### Open questions
 
 - Sample files are published at emi.nasdaq.com/ITCH/Nasdaq ITCH/ (verified 2026-12-13). Terms
   for using them in published benchmarks (not redistribution, which is ruled out) are to verify.
-- Whether published book-level statistics derived from sample files are acceptable to Nasdaq
-  (to verify; default is to publish timing only).
-- Choice of independent reference for book validation.
-- Spec: Nasdaq TotalView-ITCH 5.0 specification PDF on nasdaqtrader.com (verify the revision
-  used).
+- Whether published statistics derived from sample files (message counts by type) are
+  acceptable to Nasdaq (to verify; default is to publish timing only).
 
 ### v0.5 End-to-end wire-to-book pipeline
 
@@ -365,6 +382,11 @@ ever committed to or redistributed from this repository.
 same clock.
 
 #### Acceptance criteria
+
+- ITCH book (moved from v0.4): book state after replaying a user-downloaded sample file matches
+  an independent reference (method to decide; candidates: bbalouki/itchcpp's book engine,
+  charles-cooper/itch-order-book). This check runs locally, not in CI. Book-update latency
+  percentiles reported on documented hardware.
 
 - Per-stage and end-to-end latency percentiles (p50/p99/p99.9/max) reported on documented
   hardware, measured with timestamps from a single clock domain.

@@ -13,6 +13,12 @@ add_library(lobwire_binance STATIC binance/decoder.cpp)
 add_library(lobwire::binance ALIAS lobwire_binance)
 target_link_libraries(lobwire_binance PUBLIC lobwire::lobwire PRIVATE lobwire_options lobwire_strict)
 
+# v0.4 Nasdaq TotalView-ITCH 5.0 parser. Decode and replay are header-only
+# (so the handler inlines); the library holds the non-hot-path pieces.
+add_library(lobwire_itch STATIC itch/itch.cpp)
+add_library(lobwire::itch ALIAS lobwire_itch)
+target_link_libraries(lobwire_itch PUBLIC lobwire::lobwire PRIVATE lobwire_options lobwire_strict)
+
 # Compiles every public header, and instantiates the header-only ring, under
 # the strict warnings. Nothing links it; building it is the check.
 add_library(lobwire_header_check OBJECT header_check.cpp)
