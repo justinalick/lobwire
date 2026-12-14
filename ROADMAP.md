@@ -214,21 +214,21 @@ not.
 
 #### Deliverables
 
-- [ ] Synthetic fixtures for `l2Book`, `trades`, and `bbo` channel messages, written from the
+- [x] Synthetic fixtures for `l2Book`, `trades`, and `bbo` channel messages, written from the
       documented shapes (verified 2026-12-13 in the Hyperliquid docs: endpoint
       `wss://api.hyperliquid.xyz/ws`; `l2Book` returns `WsBook`, `trades` returns `WsTrade[]`,
       `bbo` returns `WsBbo`; prices and sizes are decimal strings). These are the only committed
       fixtures. See the data fixtures policy.
-- [ ] Capture script that records real messages to a git-ignored local directory, for local
+- [x] Capture script that records real messages to a git-ignored local directory, for local
       benchmarking only. Captured data is never committed.
-- [ ] Parser producing typed structs with fixed-point prices and sizes, no allocation on the
+- [x] Parser producing typed structs with fixed-point prices and sizes, no allocation on the
       hot path.
-- [ ] Differential test: every fixture parsed by lobwire and by simdjson yields identical
+- [x] Differential test: every fixture parsed by lobwire and by simdjson yields identical
       structs.
-- [ ] Fuzz target (libFuzzer) on the parser entry point.
-- [ ] Benchmarks against simdjson (On Demand API) on synthetic fixtures (CI-reproducible) and on
+- [x] Fuzz target (libFuzzer) on the parser entry point.
+- [x] Benchmarks against simdjson (On Demand API) on synthetic fixtures (CI-reproducible) and on
       locally captured real messages (published numbers state which input was used).
-- [ ] Write-up with results.
+- [x] Write-up with results.
 
 #### Acceptance criteria
 
@@ -252,8 +252,11 @@ Websocket framing, TLS, connection management, and generic JSON support.
   unknown shapes. How often shapes change is unknown.
 - Decimal string to fixed-point conversion needs a documented precision and rounding rule per
   asset.
-- The docs also list an `l2` diff subscription; decide whether v0.2 covers it (to verify its
-  format before deciding).
+- The docs also list an `l2` diff subscription. Decided 2026-12-14: not in v0.2. Verified that
+  day in the docs: the first message is a `WsBook` snapshot, then `WsL2Diff` messages with
+  removed-level indexes `r` and changed levels `l` (`p`, `s`, no order count), sent either as
+  JSON under `u` or base64 raw-DEFLATE under `c`. The `c` form needs a decompressor, which is
+  not a fixed-shape JSON parser, and applying diffs needs a book, which is v0.5. Revisit there.
 - simdjson is very fast on general JSON; a specialized parser may win only on small messages.
   That outcome is publishable.
 

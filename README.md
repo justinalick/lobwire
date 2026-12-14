@@ -6,7 +6,8 @@ single-consumer ring, and an order book. Each stage is tested under sanitizers a
 against named baselines on documented hardware, and losing results are published alongside
 winning ones. See [ROADMAP.md](ROADMAP.md) for scope, release plan, and acceptance criteria.
 
-**Status:** v0.1 in progress. No benchmark results are published yet.
+**Status:** v0.1 (SPSC ring) and v0.2 (Hyperliquid parser) are done. Results, losses included:
+[docs/v0.1-results.md](docs/v0.1-results.md) and [docs/v0.2-results.md](docs/v0.2-results.md).
 
 ## Build and test
 
