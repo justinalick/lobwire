@@ -1,0 +1,1 @@
+PASS: lobwire and itchcpp agree field by field on every complete message in the first 1073741824 bytes of 01302020.NASDAQ_ITCH50.gz

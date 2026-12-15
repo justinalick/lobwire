@@ -1,0 +1,5 @@
+Partial run, stopped on purpose at 2026-12-15 11:10 UTC to stay near the approved spend.
+Completed: SAMPLE-CHECK (first 1 GiB of 01302020.NASDAQ_ITCH50.gz), portable/throughput-fixtures.json
+(20 repetitions), portable/throughput-large.json (10 repetitions, 5M-order synthetic corpus).
+Not run: portable sample-corpus throughput (interrupted), portable latency, and every native-build step.
+No isolcpus on this run (see MACHINE.txt). Nasdaq data stayed on the box and was deleted with it.

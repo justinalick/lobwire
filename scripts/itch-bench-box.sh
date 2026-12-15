@@ -9,7 +9,23 @@
 #                                             targets
 #   scripts/itch-bench-box.sh build           GCC Release builds, portable and
 #                                             -march=native, plus the tests
-#   scripts/itch-bench-box.sh run <machine-id>
+#   scripts/itch-bench-box.sh estimate        print the expected wall time (and
+#                                             cost, if PRICE_PER_HOUR is set)
+#   scripts/itch-bench-box.sh run <machine-id>   prints the same estimate first
+#
+# PROFILE (default lean) sets how much is measured:
+#   lean  per-type rows (23 types x 2 parsers) on the fixtures only, 10
+#         repetitions; on the large and sample corpora only the five
+#         whole-corpus rows (*/all). Per-type rows moved little between the
+#         fixtures and the large corpus in the 2026-12-15 run (median 0.2% on
+#         c7i, 4.6% on c8g; one row 32%), so they are measured on the fixtures
+#         only. About 13 minutes per build kind.
+#   full  every row on every corpus, 20 repetitions on the fixtures and 10 on
+#         the others. About 70 minutes per build kind: the 2026-12-15 run was
+#         stopped part way because of this.
+# KINDS (default "portable native") picks the builds to measure, for example
+# KINDS=native. A result file that already exists is skipped, so a stopped run
+# resumes where it left off.
 #
 # Corpora:
 #   - fixtures: the committed 1,583 synthetic messages (fits in L1/L2).
@@ -40,11 +56,56 @@
 # addresses, or cloud account details.
 set -euo pipefail
 
-phase="${1:?usage: itch-bench-box.sh deps|build|run <machine-id>}"
+phase="${1:?usage: itch-bench-box.sh deps|build|estimate|run <machine-id>}"
 cpu="${MEASURE_CPU:-2}"
 runs="${RUNS:-10}"
+profile="${PROFILE:-lean}"
+kinds="${KINDS:-portable native}"
+large_n="${LARGE_ORDERS:-5000000}"
+large="build-itch-corpus-${large_n}.bin"
+
+case "${profile}" in
+lean) fix_reps=10 big_filter='/all$' ;;
+full) fix_reps=20 big_filter='.' ;;
+*) echo "PROFILE must be lean or full" >&2; exit 2 ;;
+esac
+
+# Wall-time estimate. Google Benchmark spends about 1.5x --benchmark_min_time
+# per repetition (warm-up and iteration-count search): 1.36x on the fixtures
+# in the 2026-12-15 run, 1.5x on the large corpus in a container. Latency is
+# about 10 s per run (load the large corpus, 5 passes of 10^6 messages per
+# parser). Setup after the build: corpus generation about 70 s; the sample
+# fetch and check, assumed 5 minutes (network bound).
+estimate() {
+  local b="build-itch-portable/bench/lobwire_itch_bench"
+  local n_all=53 n_big=5  # row counts when this was written; recounted if built
+  [[ "${big_filter}" == . ]] && n_big="${n_all}"
+  if [[ -x "${b}" ]]; then
+    n_all="$("${b}" --benchmark_list_tests | wc -l)"
+    n_big="$("${b}" --benchmark_list_tests | grep -c "${big_filter}" || true)"
+  fi
+  local corpora=1 setup=70
+  if [[ -n "${ITCH_SAMPLE:-}" ]]; then corpora=2; setup=370; fi
+  # fixtures: rows x reps x 0.75 s; large and sample: rows x 10 x 3 s; latency
+  local per_kind=$(( n_all * fix_reps * 3 / 4 + corpora * n_big * 30 + runs * 10 ))
+  local nk; nk="$(wc -w <<< "${kinds}")"
+  local secs=$(( setup + nk * per_kind ))
+  echo "estimate: PROFILE=${profile} KINDS='${kinds}' sample=${ITCH_SAMPLE:-none}"
+  echo "  ${n_all} rows x ${fix_reps} reps on fixtures; ${n_big} rows x 10 reps on large${ITCH_SAMPLE:+ and sample}; ${runs} latency runs"
+  echo "  about $(( per_kind / 60 )) min per build kind, $(( secs / 60 )) min in all after the build"
+  if [[ -n "${PRICE_PER_HOUR:-}" ]]; then
+    awk -v s="${secs}" -v p="${PRICE_PER_HOUR}" \
+      'BEGIN { printf "  about $%.2f for this box at $%s/hour, plus boot and build time\n", s / 3600 * p, p }'
+  else
+    echo "  set PRICE_PER_HOUR (this box's spot price) to print a cost"
+  fi
+}
 
 case "${phase}" in
+estimate)
+  estimate
+  ;;
+
 deps)
   command -v java >/dev/null || sudo apt-get install -y openjdk-17-jre-headless
   java -version
@@ -71,6 +132,7 @@ run)
   machine="${2:?usage: itch-bench-box.sh run <machine-id>}"
   res="results/${machine}"
   mkdir -p "${res}"
+  estimate
 
   pstate=/sys/devices/system/cpu/intel_pstate
   if [[ "${FIXED_FREQ:-1}" == 1 && -d "${pstate}" ]]; then
@@ -82,8 +144,6 @@ run)
     done
   fi
 
-  large_n="${LARGE_ORDERS:-5000000}"
-  large="build-itch-corpus-${large_n}.bin"
   [[ -f "${large}" ]] || python3 -I scripts/gen-itch-fixtures.py --orders "${large_n}" \
     --binaryfile "${large}" --no-text > /dev/null
 
@@ -113,16 +173,17 @@ run)
     echo "large corpus: --orders ${large_n}, sha256 $(sha256sum "${large}" | cut -d' ' -f1)"
     echo "sample: ${ITCH_SAMPLE:-none} ${ITCH_SAMPLE:+(first ${SAMPLE_BYTES:-1073741824} decompressed bytes)}"
     echo "runs: ${runs}"
+    echo "profile: ${profile} kinds: ${kinds}"
   } > "${res}/MACHINE.txt"
 
-  for kind in portable native; do
+  for kind in ${kinds}; do
     b="build-itch-${kind}/bench"
     out="${res}/${kind}"
     mkdir -p "${out}"
-    tput() {  # name, corpus path or empty, repetitions, min time
+    tput() {  # name, corpus path or empty, repetitions, min time, filter
       [[ -f "${out}/throughput-$1.json" ]] && return 0
       LOBWIRE_ITCH_FILE="$2" taskset -c "${cpu}" "${b}/lobwire_itch_bench" \
-        --benchmark_repetitions="$3" --benchmark_enable_random_interleaving=true --benchmark_min_time="$4" \
+        --benchmark_filter="${5:-.}" --benchmark_repetitions="$3" --benchmark_enable_random_interleaving=true --benchmark_min_time="$4" \
         --benchmark_out="${out}/throughput-$1.json.tmp" --benchmark_out_format=json
       mv "${out}/throughput-$1.json.tmp" "${out}/throughput-$1.json"
     }
@@ -131,9 +192,9 @@ run)
       tput large "$(pwd)/${large}" 1 0.01s
       if [[ -n "${sample}" ]]; then tput sample "$(pwd)/${sample}" 1 0.01s; fi
     else
-      tput fixtures "" 20 0.5s
-      tput large "$(pwd)/${large}" 10 2s
-      if [[ -n "${sample}" ]]; then tput sample "$(pwd)/${sample}" 10 2s; fi
+      tput fixtures "" "${fix_reps}" 0.5s
+      tput large "$(pwd)/${large}" 10 2s "${big_filter}"
+      if [[ -n "${sample}" ]]; then tput sample "$(pwd)/${sample}" 10 2s "${big_filter}"; fi
     fi
     for r in $(seq 0 $((runs - 1))); do
       [[ -f "${out}/latency-run${r}.txt" ]] && continue
