@@ -1,0 +1,10 @@
+# started on Tue Dec 15 13:32:58 2026
+
+116028602256,,TOPDOWN.SLOTS,8599757772,100.00,2.7,%  tma_bad_speculation
+,,,,,2.5,%  tma_frontend_bound
+52326624546,,topdown-retiring,8599757772,100.00,49.9,%  tma_backend_bound
+,,,,,44.9,%  tma_retiring
+2980750852,,topdown-fe-bound,8599757772,100.00,,
+58241808191,,topdown-be-bound,8599757772,100.00,,
+3073638981,,topdown-bad-spec,8599757772,100.00,,
+21436372,,INT_MISC.UOP_DROPPING,8599757772,100.00,,

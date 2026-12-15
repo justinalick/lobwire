@@ -1,0 +1,10 @@
+       Value   Percentile   TotalCount 1/(1-Percentile)
+
+      60.000     0.000000            1         1.00
+      60.000     0.100000            1         1.11
+      60.000     0.200000            1         1.25
+      61.000     0.300000            5         1.43
+      61.000     1.000000            5          inf
+#[Mean    =       60.800, StdDeviation   =        0.400]
+#[Max     =       61.000, Total count    =            5]
+#[Buckets =           24, SubBuckets     =         2048]

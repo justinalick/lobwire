@@ -1,0 +1,56 @@
+lobwire itch_latency
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+baseline: bbalouki/itchcpp v1.6.4 (23f8828), eager Parser
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: 2
+corpus: build-itch-corpus-5000000.bin (1000000 messages timed)
+passes: 5 measured, 1 warmup discarded
+counter_overhead_ns: p50 20, p99 21, max 2821 (included in every sample)
+
+type parser        samples      p50      p99    p99.9   p99.99        max
+all  lobwire       5000000       48       76       85      124     197247
+all  itchcpp       5000000       53       78       90      123      26927
+A    lobwire       1896385       62       77       83      134     197247
+A    itchcpp       1896385       53       67       71      115      26927
+B    lobwire          8135       45       49       53       74         84
+B    itchcpp          8135       65       75       78      118        120
+C    lobwire        150355       45       50       53      104       1555
+C    itchcpp        150355       54       72       75      121       2131
+D    lobwire        593495       45       49       53       97       4027
+D    itchcpp        593495       52       67       71      112       2709
+E    lobwire        745515       45       50       54      106      27311
+E    itchcpp        745515       53       67       71      118       2923
+F    lobwire        334765       64       85       93      153       3903
+F    itchcpp        334765       65       85       98      161      25439
+H    lobwire            30       43       93       93       93         93
+H    itchcpp            30       53      120      120      120        120
+I    lobwire         26920       65       71       92      109        192
+I    itchcpp         26920       72       93       98      127       1468
+K    lobwire             5      106      108      108      108        108
+K    itchcpp             5      112      113      113      113        113
+L    lobwire            15       58      113      113      113        113
+L    itchcpp            15       68      158      158      158        158
+N    lobwire             5       61       61       61       61         61
+N    itchcpp             5       52      120      120      120        120
+O    lobwire             5      127      139      139      139        139
+O    itchcpp             5      140      198      198      198        198
+P    lobwire        249545       56       61       66      130       1963
+P    itchcpp        249545       66       85       93      143       1977
+Q    lobwire            30       58      108      108      108        108
+Q    itchcpp            30       53      111      111      111        111
+R    lobwire            30       49       93       93       93         93
+R    itchcpp            30       87      148      148      148        148
+S    lobwire            15       48      341      341      341        341
+S    itchcpp            15       64      457      457      457        457
+U    lobwire        495915       45       49       53      102       2713
+U    itchcpp        495915       53       68       72      116       1950
+V    lobwire             5       50       53       53       53         53
+V    itchcpp             5      106      110      110      110        110
+X    lobwire        498800       45       48       52      100       2095
+X    itchcpp        498800       53       67       72      113       4093
+Y    lobwire            30       48      113      113      113        113
+Y    itchcpp            30       52      103      103      103        103
+(ns per one-message replay)

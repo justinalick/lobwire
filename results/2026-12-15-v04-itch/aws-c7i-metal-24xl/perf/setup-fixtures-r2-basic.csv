@@ -1,0 +1,9 @@
+# started on Tue Dec 15 13:34:04 2026
+
+5367969,,cycles,3381806,100.00,,
+15060986,,instructions,3381806,100.00,,
+3373281,,branches,3381806,100.00,,
+44100,,branch-misses,3381806,100.00,,
+25912,,L1-dcache-load-misses,3381806,100.00,,
+574,,LLC-load-misses,3381806,100.00,,
+675,,dTLB-load-misses,3381806,100.00,,

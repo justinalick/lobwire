@@ -1,4 +1,4 @@
-machine_id: aws-c7i-metal-24xl
+machine_id: 2026-12-15-v04-itch/aws-c7i-metal-24xl
 kernel_cmdline: BOOT_IMAGE=/vmlinuz-7.0.0-1021-aws root=PARTUUID=redacted ro console=tty1 console=ttyS0 nvme_core.io_timeout=4294967295 panic=-1
 isolated: 
 Architecture:                            x86_64
@@ -54,3 +54,4 @@ messages.hex sha256: 1df6efb30c900dcb3444c360a24ea3d7e7a259ae1139da1998cefcb4600
 large corpus: --orders 5000000, sha256 cea635d470f5738ea66f6baf3eaddf3e87c40a942f4b17a046bb0a5a8d942bf3
 sample: 01302020.NASDAQ_ITCH50.gz (first 1073741824 decompressed bytes)
 runs: 10
+profile: lean kinds: portable native
