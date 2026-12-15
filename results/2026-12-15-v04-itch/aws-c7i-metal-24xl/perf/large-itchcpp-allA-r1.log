@@ -1,0 +1,20 @@
+2026-12-15T13:32:50+00:00
+Running build-itch-portable/bench/lobwire_itch_bench
+Run on (96 X 800 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x48)
+  L1 Instruction 32 KiB (x48)
+  L2 Unified 2048 KiB (x48)
+  L3 Unified 107520 KiB (x1)
+Load Average: 1.00, 0.97, 0.79
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+2026-12-15T13:32:59+00:00
+Running build-itch-portable/bench/lobwire_itch_bench
+Run on (96 X 800 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x48)
+  L1 Instruction 32 KiB (x48)
+  L2 Unified 2048 KiB (x48)
+  L3 Unified 107520 KiB (x1)
+Load Average: 1.00, 0.97, 0.79
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.

@@ -1,0 +1,7 @@
+Two sessions on fresh spot boxes of the same instance type, both without isolcpus.
+Session 1 (2026-12-15 10:14 UTC, main cf15972, MACHINE-session1.txt): SAMPLE-CHECK,
+portable/throughput-fixtures.json (full profile, 20 reps) and portable/throughput-large.json
+(full profile, 10 reps). Stopped there to stay near the approved spend.
+Session 2 (2026-12-15 13:10 UTC, main 0416dcc, MACHINE.txt): resumed with PROFILE=lean
+(the script default), so existing files were skipped; added SAMPLE-CHECK again (PASS),
+portable sample throughput and latency, and every native step.

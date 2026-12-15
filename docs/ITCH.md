@@ -135,9 +135,9 @@ write-up will say so.
 
 ## Benchmarks
 
-Bare-metal results (partial, 2026-12-15): [v0.4-results.md](v0.4-results.md). On x86 lobwire
-loses at realistic corpus size (All 0.85x, Book 0.78x the itchcpp overlay); on Graviton4 it wins
-(1.22x, 1.34x).
+Bare-metal results (2026-12-15): [v0.4-results.md](v0.4-results.md). On the sample file lobwire
+wins on Graviton4 (All 1.15x to 1.36x) and loses on Sapphire Rapids (0.82x to 0.93x), partly
+because the Add Order side check compiles to a mispredicted branch.
 
 - `bench/itch/itch_bench.cpp` (Google Benchmark): whole-corpus replay, lobwire versus itchcpp's
   eager parser and its zero-copy overlay. Two workloads, because a handler that is inlined lets

@@ -1,0 +1,10 @@
+machine_id: 2026-12-15-v04-itch/aws-c7i-metal-24xl
+perf: perf version 7.0.14
+cpu: Intel(R) Xeon(R) Platinum 8488C
+measured_cpu: 2
+no_turbo: 1
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+build: portable
+rounds: 3
+messages.hex sha256: 1df6efb30c900dcb3444c360a24ea3d7e7a259ae1139da1998cefcb4600c8546
+large corpus: --orders 5000000, sha256 cea635d470f5738ea66f6baf3eaddf3e87c40a942f4b17a046bb0a5a8d942bf3

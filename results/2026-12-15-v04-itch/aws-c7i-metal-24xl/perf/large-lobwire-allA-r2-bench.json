@@ -1,0 +1,59 @@
+{
+  "context": {
+    "date": "2026-12-15T13:34:41+00:00",
+    "host_name": "redacted",
+    "executable": "build-itch-portable/bench/lobwire_itch_bench",
+    "num_cpus": 96,
+    "mhz_per_cpu": 800,
+    "cpu_scaling_enabled": false,
+    "aslr_enabled": true,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 2097152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 110100480,
+        "num_sharing": 96
+      }
+    ],
+    "load_avg": [0.919922,0.967285,0.817383],
+    "library_version": "v1.10.0",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "BM_LobwireAll/A",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_LobwireAll/A",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 170,
+      "real_time": 4.7744138323529281e+07,
+      "cpu_time": 4.7736174529411770e+07,
+      "time_unit": "ns",
+      "bytes_per_second": 1.5217497153074687e+09,
+      "items_per_second": 4.0046045139670230e+07
+    }
+  ]
+}
