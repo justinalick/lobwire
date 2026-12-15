@@ -18,6 +18,7 @@ import sys
 import time
 import unittest
 
+sys.dont_write_bytecode = True  # keep scripts/ free of __pycache__
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 _spec = importlib.util.spec_from_file_location(
     "gen_itch_fixtures", os.path.join(ROOT, "scripts", "gen-itch-fixtures.py"))
