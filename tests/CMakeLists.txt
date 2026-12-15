@@ -56,3 +56,11 @@ if(NOT LOBWIRE_SANITIZERS)
   target_compile_definitions(lobwire_itch_alloc_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
   gtest_discover_tests(lobwire_itch_alloc_tests)
 endif()
+
+# The ITCH fixture generator (scripts/gen-itch-fixtures.py): output unchanged,
+# and generation time linear in --orders (the large benchmark corpus is 5M).
+find_package(Python3 3.8 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME itch_fixture_generator
+           COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/gen_itch_fixtures_test.py)
+endif()

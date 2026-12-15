@@ -167,6 +167,57 @@ MPIDS = ["LWMM", "LWXX", "LWQQ"]
 PRICE_MAX = 2_000_000_000  # spec: max Price(4) is 200,000.0000
 
 
+class LiveRefs:
+    """Live order refs of one stock locate, in insertion order.
+
+    Behaves as a read-only sequence for rng.choice: len() and [k] give the
+    same answer as the list comprehension over Day.orders that this replaces,
+    so the output for a given seed is unchanged. A Fenwick tree over insertion
+    slots makes add, remove and the k-th lookup O(log n) instead of O(n), so
+    generating N orders is O(N log N) rather than O(N^2).
+    """
+
+    def __init__(self):
+        self.refs = []    # slot -> ref, in insertion order (slots never reused)
+        self.tree = [0]   # 1-based Fenwick tree of 0/1 "slot is live" flags
+        self.slot = {}    # live ref -> slot
+        self.top = 1      # largest power of two <= len(self.refs), at least 1
+
+    def __len__(self):
+        return len(self.slot)
+
+    def add(self, ref):
+        self.refs.append(ref)
+        i = len(self.refs)
+        # New node i covers slots (i - lowbit(i), i]; sum the children.
+        total, j, low = 1, 1, i & -i
+        while j < low:
+            total += self.tree[i - j]
+            j <<= 1
+        self.tree.append(total)
+        self.slot[ref] = i - 1
+        while self.top * 2 <= i:
+            self.top *= 2
+
+    def remove(self, ref):
+        i = self.slot.pop(ref) + 1
+        while i < len(self.tree):
+            self.tree[i] -= 1
+            i += i & -i
+
+    def __getitem__(self, k):
+        if not 0 <= k < len(self.slot):
+            raise IndexError(k)
+        pos, rem, step = 0, k + 1, self.top
+        while step:
+            nxt = pos + step
+            if nxt < len(self.tree) and self.tree[nxt] < rem:
+                pos = nxt
+                rem -= self.tree[nxt]
+            step >>= 1
+        return self.refs[pos]
+
+
 class Day:
     def __init__(self, rng):
         self.rng = rng
@@ -176,6 +227,7 @@ class Day:
         self.next_ref = rng.randrange(10**6, 10**8)
         self.next_match = rng.randrange(10**5, 10**7)
         self.orders = {}  # ref -> [locate, side, shares, price, stock]
+        self.live = {}    # locate -> LiveRefs
         self.matches = []
         self.books = {}
 
@@ -252,8 +304,8 @@ def build(seed, n_orders):
         mid = max(100, mid + rng.randint(-3, 3) * max(1, mid // 20_000))
         d.books[loc] = (sym, mid)
         r = rng.random()
-        live = [k for k, o in d.orders.items() if o[0] == loc] if r >= 0.45 else []
-        if r < 0.45 or not live:
+        live = d.live.setdefault(loc, LiveRefs())
+        if r < 0.45 or len(live) == 0:
             side = rng.choice("BS")
             px = mid - rng.randrange(0, 20) * 100 if side == "B" else mid + rng.randrange(0, 20) * 100
             px = max(1, min(PRICE_MAX, px))
@@ -261,6 +313,7 @@ def build(seed, n_orders):
             ref = d.next_ref
             d.next_ref += rng.randrange(1, 8)
             d.orders[ref] = [loc, side, shares, px, sym]
+            live.add(ref)
             if rng.random() < 0.15:
                 d.emit("F", loc, order_ref=ref, side=side, shares=shares, stock=sym, price=px,
                        attribution=rng.choice(MPIDS))
@@ -292,6 +345,7 @@ def build(seed, n_orders):
             px = max(1, o[3] + rng.randint(-5, 5) * 100)
             d.emit("U", loc, original_order_ref=ref, new_order_ref=new, shares=shares, price=px)
             d.orders[new] = [loc, o[1], shares, px, sym]
+            live.add(new)
             o[2] = 0
         else:
             # Trade against a non-displayed order: not on the book, so the
@@ -300,6 +354,7 @@ def build(seed, n_orders):
                    stock=sym, price=mid, match_number=d.match())
         if o[2] == 0:
             del d.orders[ref]
+            live.remove(ref)
         if rng.random() < 0.01:
             noii(loc, rng.choice("OCHA"))
         if rng.random() < 0.003 and d.matches:

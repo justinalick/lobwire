@@ -3,6 +3,10 @@
 # Linux host. Run from a clone of this repository on the host itself:
 #
 #   scripts/bench-box.sh deps                 toolchain (shared with v0.1)
+#   scripts/itch-bench-box.sh deps            adds a Java runtime: configuring
+#                                             the tree runs sbe-tool for the
+#                                             v0.3 baseline, even for ITCH-only
+#                                             targets
 #   scripts/itch-bench-box.sh build           GCC Release builds, portable and
 #                                             -march=native, plus the tests
 #   scripts/itch-bench-box.sh run <machine-id>
@@ -36,12 +40,21 @@
 # addresses, or cloud account details.
 set -euo pipefail
 
-phase="${1:?usage: itch-bench-box.sh build|run <machine-id>}"
+phase="${1:?usage: itch-bench-box.sh deps|build|run <machine-id>}"
 cpu="${MEASURE_CPU:-2}"
 runs="${RUNS:-10}"
 
 case "${phase}" in
+deps)
+  command -v java >/dev/null || sudo apt-get install -y openjdk-17-jre-headless
+  java -version
+  ;;
+
 build)
+  command -v java >/dev/null || {
+    echo "no java: run scripts/itch-bench-box.sh deps first (CMake needs Java 17+)" >&2
+    exit 1
+  }
   for kind in portable native; do
     native=OFF
     [[ "${kind}" == native ]] && native=ON
