@@ -208,7 +208,7 @@ run)
     done
   done
   # Keep every recorded path repository-relative (no home directory).
-  grep -rl "$(pwd)/" "${res}" | xargs -r sed -i "s|$(pwd)/||g"
+  { grep -rl "$(pwd)/" "${res}" || true; } | xargs -r sed -i "s|$(pwd)/||g"
   echo "done: ${res}"
   ;;
 
@@ -296,7 +296,7 @@ perf)
       count "${res}/${name}-r${r}" "${corpus}" "${filter}" "${n}"
     done
   done
-  grep -rl "$(pwd)/" "${res}" | xargs -r sed -i "s|$(pwd)/||g"
+  { grep -rl "$(pwd)/" "${res}" || true; } | xargs -r sed -i "s|$(pwd)/||g"
   echo "done: ${res} (summarize with scripts/itch-perf-summary.py ${res})"
   ;;
 

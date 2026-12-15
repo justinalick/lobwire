@@ -354,10 +354,12 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
       (`scripts/fetch-itch-sample.sh`) and a field-by-field check tool (`lobwire_itch_check`).
 - [x] Throughput benchmark and per-message latency harness (`bench/itch/`), bare-metal script
       (`scripts/itch-bench-box.sh`).
-- [ ] Bare-metal results. Partial run 2026-12-15 (`results/2026-12-15-v04-itch/`): sample
-      check PASS on both machines, portable throughput on synthetic corpora only. Missing:
-      throughput on the sample file, latency, native build.
-- [ ] Write-up with results. Draft from the partial run: `docs/v0.4-results.md`.
+- [x] Bare-metal results, 2026-12-15 (`results/2026-12-15-v04-itch/`): sample check PASS on
+      both machines; throughput and latency for both builds on fixtures, synthetic and sample
+      corpora; x86 perf counters.
+- [x] Write-up with results: `docs/v0.4-results.md`. lobwire wins on Graviton4 and loses on
+      Sapphire Rapids (sample file: 0.82x to 0.93x); the Add Order side check's mispredicted
+      branch is one measured cause. Branchless check is a follow-up, unmeasured.
 
 #### Acceptance criteria
 
