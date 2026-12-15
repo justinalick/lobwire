@@ -354,8 +354,10 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
       (`scripts/fetch-itch-sample.sh`) and a field-by-field check tool (`lobwire_itch_check`).
 - [x] Throughput benchmark and per-message latency harness (`bench/itch/`), bare-metal script
       (`scripts/itch-bench-box.sh`).
-- [ ] Bare-metal results.
-- [ ] Write-up with results.
+- [ ] Bare-metal results. Partial run 2026-12-15 (`results/2026-12-15-v04-itch/`): sample
+      check PASS on both machines, portable throughput on synthetic corpora only. Missing:
+      throughput on the sample file, latency, native build.
+- [ ] Write-up with results. Draft from the partial run: `docs/v0.4-results.md`.
 
 #### Acceptance criteria
 
