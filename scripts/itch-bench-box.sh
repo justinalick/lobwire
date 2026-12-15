@@ -12,6 +12,8 @@
 #   scripts/itch-bench-box.sh estimate        print the expected wall time (and
 #                                             cost, if PRICE_PER_HOUR is set)
 #   scripts/itch-bench-box.sh run <machine-id>   prints the same estimate first
+#   scripts/itch-bench-box.sh perf <machine-id>  hardware counters for the
+#                                             x86 loss (portable build only)
 #
 # PROFILE (default lean) sets how much is measured:
 #   lean  per-type rows (23 types x 2 parsers) on the fixtures only, 10
@@ -56,7 +58,7 @@
 # addresses, or cloud account details.
 set -euo pipefail
 
-phase="${1:?usage: itch-bench-box.sh deps|build|estimate|run <machine-id>}"
+phase="${1:?usage: itch-bench-box.sh deps|build|estimate|run|perf <machine-id>}"
 cpu="${MEASURE_CPU:-2}"
 runs="${RUNS:-10}"
 profile="${PROFILE:-lean}"
@@ -208,6 +210,94 @@ run)
   # Keep every recorded path repository-relative (no home directory).
   grep -rl "$(pwd)/" "${res}" | xargs -r sed -i "s|$(pwd)/||g"
   echo "done: ${res}"
+  ;;
+
+perf)
+  # Hardware counters behind the 2026-12-15 x86 loss (docs/v0.4-results.md,
+  # Findings 1 and 2). Portable build only, the build that lost. One
+  # benchmark row per process under `perf stat --all-user`, with a fixed
+  # iteration count so every counted replay is a reported one (no Google
+  # Benchmark calibration). Corpus load is counted too; a setup-only process
+  # per corpus and round is subtracted by scripts/itch-perf-summary.py.
+  # Parsers alternate which goes first by round (interleaved A/B in one
+  # session). Rows:
+  #   large corpus  All, Book (lobwire, itchcpp eager, overlay), All/A
+  #   fixtures      Book (lobwire, overlay): does the 1,583-message sequence
+  #                 get learned by the branch predictor?
+  # Events: cycles, instructions, branches, branch misses, L1d and LLC load
+  # misses, dTLB load misses, and on Intel ld_blocks.store_forward (loads
+  # blocked by a failed store-to-load forward); plus top-down level 1.
+  machine="${2:?usage: itch-bench-box.sh perf <machine-id>}"
+  rounds="${PERF_ROUNDS:-3}"
+  res="results/${machine}/perf"
+  mkdir -p "${res}"
+  command -v perf >/dev/null || sudo apt-get install -y "linux-tools-$(uname -r)" linux-tools-common
+  perf --version
+  echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid >/dev/null || true
+  echo 0 | sudo tee /proc/sys/kernel/nmi_watchdog >/dev/null || true  # frees a counter
+  pstate=/sys/devices/system/cpu/intel_pstate
+  if [[ "${FIXED_FREQ:-1}" == 1 && -d "${pstate}" ]]; then
+    echo 1 | sudo tee "${pstate}/no_turbo" >/dev/null
+    echo 100 | sudo tee "${pstate}/max_perf_pct" >/dev/null
+    echo 100 | sudo tee "${pstate}/min_perf_pct" >/dev/null
+  fi
+  [[ -f "${large}" ]] || python3 -I scripts/gen-itch-fixtures.py --orders "${large_n}" \
+    --binaryfile "${large}" --no-text > /dev/null
+  b="build-itch-portable/bench/lobwire_itch_bench"
+  # 7 + 2 rows, 2 processes each (counters, top-down), about 8 s per process,
+  # plus setup processes: about 2.6 min per round.
+  echo "estimate: ${rounds} rounds, about $(( rounds * 160 / 60 + 2 )) min after the build"
+  {
+    echo "machine_id: ${machine}"
+    echo "perf: $(perf --version)"
+    echo "cpu: $(lscpu | sed -n 's/^Model name: *//p')"
+    echo "measured_cpu: ${cpu}"
+    echo "no_turbo: $(cat ${pstate}/no_turbo 2>/dev/null || echo unknown)"
+    echo "gcc: $(gcc --version | head -1)"
+    echo "build: portable"
+    echo "rounds: ${rounds}"
+    echo "messages.hex sha256: $(sha256sum fixtures/itch/messages.hex | cut -d' ' -f1)"
+    echo "large corpus: --orders ${large_n}, sha256 $(sha256sum "${large}" | cut -d' ' -f1)"
+  } > "${res}/PERF.txt"
+
+  events="cycles,instructions,branches,branch-misses,L1-dcache-load-misses,LLC-load-misses,dTLB-load-misses"
+  perf list 2>/dev/null | grep -q 'ld_blocks.store_forward' && events="${events},ld_blocks.store_forward"
+  count() {  # <out-prefix> <corpus path or empty> <filter> <iterations>
+    local out="$1" corpus="$2" filter="$3" n="$4"
+    [[ -f "${out}-basic.csv" ]] || LOBWIRE_ITCH_FILE="${corpus}" perf stat -x, --all-user -e "${events}" \
+      -o "${out}-basic.csv" -- taskset -c "${cpu}" "${b}" --benchmark_filter="${filter}" \
+      --benchmark_min_time="${n}x" --benchmark_out="${out}-bench.json" --benchmark_out_format=json \
+      >/dev/null 2>"${out}.log" || true
+    [[ -f "${out}-topdown.csv" ]] || LOBWIRE_ITCH_FILE="${corpus}" perf stat -x, --all-user -M TopdownL1 \
+      -o "${out}-topdown.csv" -- taskset -c "${cpu}" "${b}" --benchmark_filter="${filter}" \
+      --benchmark_min_time="${n}x" >/dev/null 2>>"${out}.log" || true
+  }
+  L="$(pwd)/${large}"
+  for r in $(seq 0 $((rounds - 1))); do
+    count "${res}/setup-large-r${r}" "${L}" '^none$' 1
+    count "${res}/setup-fixtures-r${r}" "" '^none$' 1
+    # name:filter:iterations, about 8 s each on a 2.4 GHz Sapphire Rapids core
+    rows=(
+      "large-lobwire-all:^BM_LobwireAll/all\$:80"
+      "large-itchcpp-all:^BM_ItchcppAll/all\$:90"
+      "large-lobwire-allA:^BM_LobwireAll/A\$:170"
+      "large-itchcpp-allA:^BM_ItchcppAll/A\$:300"
+      "large-lobwire-book:^BM_LobwireBook/all\$:90"
+      "large-overlay-book:^BM_OverlayBook/all\$:110"
+      "large-itchcpp-book:^BM_ItchcppBook/all\$:90"
+      "fixtures-lobwire-book:^BM_LobwireBook/all\$:1000000"
+      "fixtures-overlay-book:^BM_OverlayBook/all\$:550000"
+    )
+    (( r % 2 == 1 )) && rows=($(printf '%s\n' "${rows[@]}" | tac))
+    for row in "${rows[@]}"; do
+      IFS=: read -r name filter n <<< "${row}"
+      corpus=""
+      [[ "${name}" == large-* ]] && corpus="${L}"
+      count "${res}/${name}-r${r}" "${corpus}" "${filter}" "${n}"
+    done
+  done
+  grep -rl "$(pwd)/" "${res}" | xargs -r sed -i "s|$(pwd)/||g"
+  echo "done: ${res} (summarize with scripts/itch-perf-summary.py ${res})"
   ;;
 
 *)
