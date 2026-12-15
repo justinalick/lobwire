@@ -426,7 +426,16 @@ inline Common load_common(const std::byte* p) noexcept {
   return Common{load_be<std::uint16_t>(p + 1), load_be<std::uint16_t>(p + 3), load_be48(p + 5)};
 }
 
-inline bool valid_side(char s) noexcept { return s == 'B' || s == 'S'; }
+// Branchless on purpose. `s == 'B' || s == 'S'` (and the bitwise-or of the two
+// compares) compiles under GCC 13 -O3 to a jump on the side value, which
+// mispredicts on about half of a mixed B/S flow: measured 0.50 extra branch
+// misses per Add Order on Sapphire Rapids (docs/v0.4-results.md, Finding 1).
+// The product is zero only for 'B' or 'S' (|v - c| < 256, no overflow), and
+// compiles to lea/sub/imul plus the never-taken jump to kBadSide.
+inline bool valid_side(char s) noexcept {
+  const int v = static_cast<unsigned char>(s);
+  return (v - 'B') * (v - 'S') == 0;
+}
 
 }  // namespace detail
 
