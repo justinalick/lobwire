@@ -248,7 +248,7 @@ def price4(x):
     return max(1, min(PRICE_MAX, int(round(x * 10_000))))
 
 
-def build(seed, n_orders):
+def build(seed, n_orders, max_live=0):
     rng = random.Random(seed)
     d = Day(rng)
     d.emit("S", 0, event_code="O")
@@ -303,8 +303,19 @@ def build(seed, n_orders):
         sym, mid = d.books[loc]
         mid = max(100, mid + rng.randint(-3, 3) * max(1, mid // 20_000))
         d.books[loc] = (sym, mid)
-        r = rng.random()
         live = d.live.setdefault(loc, LiveRefs())
+        if max_live and len(live) >= max_live:
+            # Steady-state mode: the oldest live order on this locate is
+            # deleted, the way stale orders far from a moving price get
+            # cancelled on a real feed, so book depth levels off instead of
+            # growing for the whole file. Off by default: no rng call is
+            # added, so default output is byte-identical.
+            ref = live[0]
+            d.emit("D", loc, order_ref=ref)
+            del d.orders[ref]
+            live.remove(ref)
+            continue
+        r = rng.random()
         if r < 0.45 or len(live) == 0:
             side = rng.choice("BS")
             px = mid - rng.randrange(0, 20) * 100 if side == "B" else mid + rng.randrange(0, 20) * 100
@@ -405,10 +416,13 @@ def main():
     ap.add_argument("--orders", type=int, default=1500)
     ap.add_argument("--out", default=os.path.join(root, "fixtures", "itch"))
     ap.add_argument("--binaryfile", help="also write a BinaryFILE here")
+    ap.add_argument("--max-live", type=int, default=0,
+                    help="cap live orders per stock locate by deleting the oldest (0: no cap); "
+                         "bounds book depth, for pipeline runs")
     ap.add_argument("--no-text", action="store_true", help="skip messages.hex and expected.txt")
     args = ap.parse_args()
 
-    msgs = build(args.seed, args.orders)
+    msgs = build(args.seed, args.orders, args.max_live)
     types = {t for t, _ in msgs}
     assert types == set(LAYOUT), sorted(set(LAYOUT) - types)
 
