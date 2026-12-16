@@ -4,6 +4,8 @@
 // template code is checked too. Not linked into anything.
 
 #include <lobwire/binance/sbe.hpp>
+#include <lobwire/feed/datagram.hpp>
+#include <lobwire/feed/udp.hpp>
 #include <lobwire/hl/decimal.hpp>
 #include <lobwire/hl/hex.hpp>
 #include <lobwire/hl/messages.hpp>
@@ -54,6 +56,15 @@ struct ItchSink {
 }
 
 // Instantiates Book::apply for every message struct, and every query.
+[[maybe_unused]] std::uint64_t exercise_feed(std::span<const std::byte> d) {
+  feed::Header h;
+  std::uint64_t n = 0;
+  const feed::DatagramError e = feed::parse(d, h, [&](std::span<const std::byte> m) { n += m.size(); });
+  feed::SequenceTracker t;
+  n += static_cast<std::uint64_t>(t.accept(h.seq)) + t.missing() + t.stale() + t.next();
+  return n + static_cast<std::uint64_t>(e);
+}
+
 [[maybe_unused]] std::uint64_t exercise_itch_book(std::span<const std::byte> file) {
   itch::Book book(itch::BookCapacity{16, 16});
   std::uint64_t errors = 0;
