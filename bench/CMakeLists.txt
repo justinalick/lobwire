@@ -118,3 +118,16 @@ target_link_libraries(lobwire_itch_check PRIVATE lobwire_itch_itchcpp lobwire_op
 # v0.5: final-book lobwire vs itchcpp check on a user-downloaded file.
 add_executable(lobwire_itch_book_check itch/itch_book_check.cpp)
 target_link_libraries(lobwire_itch_book_check PRIVATE lobwire_itch_book_itchcpp lobwire_options)
+
+# v0.5: UDP replay sender and receiver check (lobwire datagrams, Linux).
+add_executable(lobwire_itch_udp_send feed/itch_udp_send.cpp)
+target_include_directories(lobwire_itch_udp_send PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(lobwire_itch_udp_send PRIVATE lobwire::feed lobwire::itch lobwire_options)
+target_compile_definitions(lobwire_itch_udp_send PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+add_executable(lobwire_itch_udp_recv feed/itch_udp_recv.cpp)
+target_link_libraries(lobwire_itch_udp_recv PRIVATE lobwire::feed lobwire::itch lobwire_options)
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME itch_udp_loopback_smoke
+           COMMAND ${PROJECT_SOURCE_DIR}/scripts/feed-loopback-smoke.sh
+                   $<TARGET_FILE:lobwire_itch_udp_send> $<TARGET_FILE:lobwire_itch_udp_recv>)
+endif()
