@@ -399,7 +399,7 @@ Plan (2026-12-16): ITCH only; full-market book first, then UDP replay into a fus
 
 - [x] Step 1: book core (`include/lobwire/itch/book.hpp`), reference model, per-message state tests on
       fixtures, random stream with every error path, no-allocation test.
-- [ ] Step 2: book differential on mutated streams and a fuzz target with book invariants.
+- [x] Step 2: book differential on mutated streams and a fuzz target with book invariants.
 - [ ] Step 3: book benchmark versus itchcpp `BookManager`; local sample-file final-book check.
 - [ ] Step 4: UDP replay sender (timetable, intended send time in each datagram) and receiver.
 - [ ] Step 5: pipeline harness, fused and split, per-stage HdrHistogram, rate sweep.

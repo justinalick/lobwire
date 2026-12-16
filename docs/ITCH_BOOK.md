@@ -48,6 +48,18 @@ this document.
   - 360,000 random operations over six seeds with tiny pools, so every error path is hit; error and
     state compared after every operation.
   - The order map against `std::unordered_map` under heavy collisions.
+  - 400 mutated copies of the fixture day (messages dropped, repeated or swapped; references,
+    locates, share counts, sides and replace targets garbled; every fourth stream with tiny pools),
+    with the result of every message and the final state compared to the model.
+- Structural checks (`check_book` in the same header): levels strictly ordered, each level's total and
+  count equal to its orders, order lookup agreeing with the level walk, live counts adding up. Run at
+  the end of every model comparison.
+- `fuzz/itch_book_fuzz.cpp`: libFuzzer under ASan+UBSan, 8 bytes per operation on four locates and 48
+  references with small pools; same error from book and model on every operation, then full state and
+  the structural checks. 60 s in CI on every push, corpus kept across runs. A planted bug (zero-share
+  asks left on the book) was found at the second operation. A deliberately narrow one (replace into a
+  full level pool, only when the old order had exactly 7 shares) was not found in 90 s: the fuzzer
+  finds ordinary bugs fast, not every corner.
 - Mutation check (2026-12-16): nine deliberate bugs (wrong backward-shift condition, inverted level
   order, broken FIFO link, kept zero-share orders, stale level totals, each missing capacity check, a
   missing locate check) each fail the suite. A tenth mutant survived because its check was redundant;

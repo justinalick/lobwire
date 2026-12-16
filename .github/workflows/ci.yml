@@ -138,7 +138,7 @@ jobs:
     # reference) comes from the runner image.
     needs: email-guard
     runs-on: ubuntu-latest
-    name: clang / fuzz (hl_parse, binance_sbe, itch, 60 s each)
+    name: clang / fuzz (hl_parse, binance_sbe, itch, itch_book, 60 s each)
     env:
       LOBWIRE_DOWNLOAD_CACHE: /home/runner/.cache/lobwire-downloads
       CC: clang
@@ -162,7 +162,7 @@ jobs:
           -DLOBWIRE_FUZZ=ON -DLOBWIRE_ASAN=ON -DLOBWIRE_UBSAN=ON
           -DLOBWIRE_BUILD_TESTS=OFF -DLOBWIRE_BUILD_BENCH=OFF
       - name: Build
-        run: cmake --build build --target hl_parse_fuzz binance_sbe_fuzz itch_fuzz
+        run: cmake --build build --target hl_parse_fuzz binance_sbe_fuzz itch_fuzz itch_book_fuzz
       - name: Restore fuzz corpora from earlier runs
         # Each run saves its grown corpus under a new key and restores the
         # newest earlier one, so coverage accumulates across pushes instead
@@ -173,6 +173,7 @@ jobs:
             hl-corpus
             bn-corpus
             itch-corpus
+            itch-book-corpus
           key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: fuzz-corpus-
       - name: Fuzz hl_parse
@@ -193,6 +194,12 @@ jobs:
           python3 scripts/split-hex-frames.py fixtures/itch/messages.hex itch-seed
           ./build/fuzz/itch_fuzz -max_total_time=60 -max_len=8192 \
             -print_final_stats=1 itch-corpus itch-seed
+      - name: Fuzz itch_book
+        # No seeds: any byte string is a valid operation stream.
+        run: |
+          mkdir -p itch-book-corpus
+          ./build/fuzz/itch_book_fuzz -max_total_time=60 -max_len=8192 \
+            -print_final_stats=1 itch-book-corpus
       - name: Upload crash inputs
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

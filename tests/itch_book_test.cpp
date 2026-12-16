@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <random>
@@ -26,6 +27,7 @@ namespace {
 using namespace lobwire::itch;
 namespace fx = lobwire::itch::fixtures;
 using lobwire::itch::testing::BookModel;
+using lobwire::itch::testing::check_book;
 using lobwire::itch::testing::rows;
 
 Common at(std::uint16_t locate) { return Common{locate, 0, 0}; }
@@ -199,6 +201,7 @@ TEST(ItchBook, FixturesMatchModelAfterEveryMessage) {
     ASSERT_EQ(e, Error::kOk);
   }
   expect_same_everywhere(b, m);
+  EXPECT_EQ(check_book(b, m.touched(), true), "");
   EXPECT_EQ(book_msgs, msgs.size());
   EXPECT_GT(b.live_orders(), 0u);  // the fixture day ends with resting orders
 }
@@ -269,6 +272,7 @@ TEST(ItchBook, RandomStreamMatchesModel) {
       ASSERT_EQ(b.live_levels(), m.live_levels()) << "seed " << seed << " op " << i;
     }
     expect_same_everywhere(b, m);
+    EXPECT_EQ(check_book(b, m.touched(), true), "") << seed;
     // Every outcome must have happened, or the stream is not testing it.
     EXPECT_GT(errors[static_cast<std::size_t>(BookError::kOk)], 1000u) << seed;
     EXPECT_GT(errors[static_cast<std::size_t>(BookError::kDuplicateOrder)], 0u) << seed;
@@ -282,6 +286,106 @@ TEST(ItchBook, RandomStreamMatchesModel) {
     if (cap.max_levels == 10) {
       EXPECT_GT(errors[static_cast<std::size_t>(BookError::kLevelPoolFull)], 0u) << seed;
     }
+  }
+}
+
+// Mutated fixture streams: the committed fixture day with a few corruptions
+// per stream, the kind a real feed handler sees after a dropped, repeated or
+// garbled packet. Each stream is decoded and applied to the book and the
+// model; every message must give the same result, and the final state must
+// match and pass the structural checks.
+namespace mut {
+
+using Msg = fx::Bytes;
+
+void put_be(Msg& m, std::size_t off, std::uint64_t v, std::size_t n) {
+  for (std::size_t i = 0; i < n; ++i) m[off + i] = static_cast<std::byte>(v >> (8 * (n - 1 - i)));
+}
+std::uint64_t get_be(const Msg& m, std::size_t off, std::size_t n) {
+  std::uint64_t v = 0;
+  for (std::size_t i = 0; i < n; ++i) v = (v << 8) | std::to_integer<std::uint64_t>(m[off + i]);
+  return v;
+}
+bool is_order_msg(const Msg& m) {
+  const auto t = std::to_integer<char>(m[0]);
+  return t == 'A' || t == 'F' || t == 'E' || t == 'C' || t == 'X' || t == 'D' || t == 'U';
+}
+
+// One corruption at a random position. Field offsets are the spec's.
+void mutate(std::vector<Msg>& s, std::mt19937_64& rng) {
+  auto pick = [&](std::uint64_t n) { return std::uniform_int_distribution<std::uint64_t>(0, n - 1)(rng); };
+  const std::size_t i = static_cast<std::size_t>(pick(s.size()));
+  Msg& m = s[i];
+  const auto t = std::to_integer<char>(m[0]);
+  switch (pick(8)) {
+    case 0:  // drop the message
+      s.erase(s.begin() + static_cast<std::ptrdiff_t>(i));
+      break;
+    case 1:  // deliver it twice
+      s.insert(s.begin() + static_cast<std::ptrdiff_t>(i), m);
+      break;
+    case 2:  // swap with the next one
+      if (i + 1 < s.size()) std::swap(s[i], s[i + 1]);
+      break;
+    case 3:  // order reference off by a little: often another live order
+      if (is_order_msg(m)) put_be(m, 11, get_be(m, 11, 8) + pick(9) - 4, 8);
+      break;
+    case 4:  // wrong locate
+      put_be(m, 1, get_be(m, 1, 2) ^ (1u + pick(3)), 2);
+      break;
+    case 5:  // share count garbled
+      if (t == 'A' || t == 'F') put_be(m, 20, pick(5000), 4);
+      if (t == 'E' || t == 'C' || t == 'X') put_be(m, 19, pick(5000), 4);
+      if (t == 'U') put_be(m, 27, pick(5000), 4);
+      break;
+    case 6:  // replace's new reference collides with a nearby one
+      if (t == 'U') put_be(m, 19, get_be(m, 11, 8) + pick(9) - 4, 8);
+      break;
+    default:  // side garbled; the decoder rejects anything but B and S
+      if (t == 'A' || t == 'F') m[19] = static_cast<std::byte>(pick(3) == 0 ? 'Q' : (pick(2) == 0 ? 'B' : 'S'));
+      break;
+  }
+}
+
+}  // namespace mut
+
+TEST(ItchBook, MutatedFixtureStreamsMatchModel) {
+  const auto fixture = fx::load_messages(LOBWIRE_FIXTURE_DIR "/itch");
+  std::mt19937_64 rng(2026);
+  std::array<std::size_t, 8> outcomes{};
+  constexpr int kStreams = 400;
+  for (int stream = 0; stream < kStreams; ++stream) {
+    std::vector<mut::Msg> s = fixture;
+    const int n_mut = 1 + static_cast<int>(rng() % 12);
+    for (int k = 0; k < n_mut; ++k) mut::mutate(s, rng);
+    // Every fourth stream runs with pools so small they fill up.
+    const BookCapacity cap = stream % 4 == 3 ? BookCapacity{60, 40} : BookCapacity{100000, 100000};
+    Book b(cap);
+    BookModel m(cap);
+    const bool deep = stream < 25;  // compare the touched locate after every message
+    for (std::size_t i = 0; i < s.size(); ++i) {
+      const Error e = decode(s[i], [&](const auto& msg) {
+        const BookError got = b.apply(msg);
+        const BookError want = m.apply(msg);
+        ASSERT_EQ(got, want) << "stream " << stream << " message " << i << ": " << to_string(got) << " vs "
+                             << to_string(want);
+        ++outcomes[static_cast<std::size_t>(got)];
+        if (deep) {
+          expect_same(b, m, msg.c.stock_locate, Side::kBid, "mutated");
+          expect_same(b, m, msg.c.stock_locate, Side::kAsk, "mutated");
+        }
+      });
+      ASSERT_TRUE(e == Error::kOk || e == Error::kBadSide) << "stream " << stream << ": " << to_string(e);
+      if (::testing::Test::HasFatalFailure()) return;
+    }
+    expect_same_everywhere(b, m);
+    const std::string bad = check_book(b, m.touched(), true);
+    ASSERT_TRUE(bad.empty()) << "stream " << stream << ": " << bad;
+  }
+  // The corruptions must actually reach every error the book can return.
+  for (BookError e : {BookError::kDuplicateOrder, BookError::kUnknownOrder, BookError::kLocateMismatch,
+                      BookError::kOverfill, BookError::kOrderPoolFull, BookError::kLevelPoolFull}) {
+    EXPECT_GT(outcomes[static_cast<std::size_t>(e)], 0u) << to_string(e);
   }
 }
 

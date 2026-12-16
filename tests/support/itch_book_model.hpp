@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <deque>
 #include <map>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -155,6 +156,62 @@ inline std::vector<BookModel::Row> rows(const Book& b, std::uint16_t locate, Sid
   std::vector<BookModel::Row> out;
   b.for_each_order(locate, side, [&](const LevelView& l, const OrderView& o) { out.push_back({l, o}); });
   return out;
+}
+
+// Structural checks on the real book through its public API, for the given
+// (locate, side) pairs. Returns an empty string when every check holds:
+//   - levels strictly ordered best first, none empty;
+//   - each level's share total and order count equal the sum and count of its
+//     orders;
+//   - every order sits on its own locate, side and price, and order(ref)
+//     returns exactly what the level walk shows;
+//   - when pairs covers every (locate, side) that ever held an order, the
+//     walked orders and levels add up to live_orders() and live_levels().
+inline std::string check_book(const Book& b, const std::vector<std::pair<std::uint16_t, Side>>& pairs,
+                              bool pairs_cover_all) {
+  std::uint64_t orders = 0;
+  std::uint64_t levels = 0;
+  std::string err;
+  for (const auto& [loc, side] : pairs) {
+    bool first = true;
+    LevelView cur{};
+    std::uint64_t sum = 0;
+    std::uint32_t count = 0;
+    auto close_level = [&] {
+      if (first) return;
+      if (count == 0 || count != cur.orders || sum != cur.shares) {
+        err = "level total or count mismatch at locate " + std::to_string(loc) + " price " +
+              std::to_string(cur.price);
+      }
+      ++levels;
+    };
+    b.for_each_order(loc, side, [&](const LevelView& l, const OrderView& o) {
+      if (!err.empty()) return;
+      if (first || l.price != cur.price) {
+        if (!first) {
+          close_level();
+          const bool ordered = side == Side::kBid ? l.price < cur.price : l.price > cur.price;
+          if (!ordered) err = "levels out of order at locate " + std::to_string(loc);
+        }
+        first = false;
+        cur = l;
+        sum = 0;
+        count = 0;
+      }
+      sum += o.shares;
+      ++count;
+      ++orders;
+      if (o.locate != loc || o.side != side || o.price != l.price) err = "order on the wrong level";
+      const auto found = b.order(o.ref);
+      if (!found || *found != o) err = "order(ref) disagrees with the level walk";
+    });
+    if (err.empty()) close_level();
+    if (!err.empty()) return err;
+  }
+  if (pairs_cover_all && (orders != b.live_orders() || levels != b.live_levels())) {
+    return "live counts do not match the walk";
+  }
+  return {};
 }
 
 }  // namespace lobwire::itch::testing
