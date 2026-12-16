@@ -359,7 +359,8 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
       corpora; x86 perf counters.
 - [x] Write-up with results: `docs/v0.4-results.md`. lobwire wins on Graviton4 and loses on
       Sapphire Rapids (sample file: 0.82x to 0.93x); the Add Order side check's mispredicted
-      branch is one measured cause. Branchless check is a follow-up, unmeasured.
+      branch was the main cause: after the branchless check (PR 72), c7i synthetic is All 1.01x,
+      Book 1.05x the overlay (2026-12-16; sample file and ARM not re-measured).
 
 #### Acceptance criteria
 
