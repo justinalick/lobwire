@@ -7,8 +7,8 @@
 //
 // Memory is allocated once, in the constructor, from a fixed capacity. apply()
 // and every query never allocate, throw, or lock. Running out of capacity is
-// an error the caller sees (kOrderPoolFull, kLevelPoolFull), never a silent
-// drop.
+// an error the caller sees (kOrderPoolFull, kLevelPoolFull, kLevelSlotsFull),
+// never a silent drop.
 //
 // Structure (docs/ITCH_BOOK.md has the reasoning):
 //   - Orders live in a fixed pool, linked by 32-bit indices. An open-addressed
@@ -17,11 +17,15 @@
 //   - Each price level is a record in a second pool. A level holds its orders
 //     as an intrusive FIFO in time priority. A second map finds a level by
 //     (locate, side, price).
-//   - Each (locate, side) keeps its levels in a doubly linked list sorted best
-//     first, with the best level's index in a flat table. A new level is
-//     placed by walking from the best level, so its cost grows with its
-//     distance from the top of the book. Whether a sorted array or a price
-//     ladder does better is decided by measurement in the book benchmark.
+//   - Each (locate, side) keeps its levels in a sorted array with the best
+//     price at the end, so the best level is one load and changes near the
+//     top of the book move few entries. A new level is placed by binary
+//     search and memmove. The arrays are blocks of a preallocated slot arena
+//     in power-of-two size classes; a side that outgrows its block moves to
+//     the next class, and its old block goes on that class's free list. A
+//     side keeps its block when it empties. (A linked list placed by walking
+//     from the best level was 22x slower than itchcpp on deep synthetic
+//     books; docs/ITCH_BOOK.md has the numbers.)
 //
 // Semantics:
 //   - Execution (E, C) and cancel (X) reduce an order's shares; an order whose
@@ -41,9 +45,11 @@
 
 #include <lobwire/itch/itch.hpp>
 
+#include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <optional>
 #include <span>
@@ -59,6 +65,7 @@ enum class BookError : std::uint8_t {
   kBadSide,         // side is not 'B' or 'S'
   kOrderPoolFull,   // no free order record
   kLevelPoolFull,   // no free price level record
+  kLevelSlotsFull,  // the side's level array must grow and the slot arena has no block for it
 };
 
 // Not hot path; defined in src/itch/book.cpp.
@@ -69,6 +76,14 @@ enum class Side : std::uint8_t { kBid = 0, kAsk = 1 };
 struct BookCapacity {
   std::uint32_t max_orders = 0;  // live orders at once
   std::uint32_t max_levels = 0;  // live price levels at once, all locates and sides
+  // Entries in the arena that holds every side's sorted level array. 0 means
+  // 4 * max_levels + 1024. Each side in use holds a power-of-two block of at
+  // least 8 entries, sized for the most levels it has ever had, and blocks
+  // a side outgrew are reused only by sides growing into the same size, so
+  // no fixed multiple of max_levels is a guarantee: size it from a
+  // measured peak (the book benchmark prints one) and treat kLevelSlotsFull
+  // like the other capacity errors.
+  std::uint32_t max_level_slots = 0;
 };
 
 struct LevelView {
@@ -183,14 +198,20 @@ class Book {
       : cap_(cap),
         orders_(new Order[cap.max_orders == 0 ? 1 : cap.max_orders]),
         levels_(new Level[cap.max_levels == 0 ? 1 : cap.max_levels]),
-        best_(new std::uint32_t[kLocates * 2]),
+        sides_(new SideArray[kLocates * 2]),
+        slots_(cap.max_level_slots != 0 ? cap.max_level_slots
+                                        : static_cast<std::uint32_t>(
+                                              std::min<std::uint64_t>(std::uint64_t{4} * cap.max_levels + 1024,
+                                                                      std::uint64_t{0xffffffffu}))),
+        entries_(new Entry[slots_ == 0 ? 1 : slots_]),
         order_index_(cap.max_orders),
         level_index_(cap.max_levels) {
+    cap_.max_level_slots = slots_;
     for (std::uint32_t i = 0; i < cap.max_orders; ++i) orders_[i].next = i + 1 < cap.max_orders ? i + 1 : detail::kNil;
-    for (std::uint32_t i = 0; i < cap.max_levels; ++i) levels_[i].worse = i + 1 < cap.max_levels ? i + 1 : detail::kNil;
+    for (std::uint32_t i = 0; i < cap.max_levels; ++i) levels_[i].next_free = i + 1 < cap.max_levels ? i + 1 : detail::kNil;
     free_order_ = cap.max_orders > 0 ? 0 : detail::kNil;
     free_level_ = cap.max_levels > 0 ? 0 : detail::kNil;
-    for (std::size_t i = 0; i < kLocates * 2; ++i) best_[i] = detail::kNil;
+    for (auto& f : free_blocks_) f = detail::kNil;
   }
 
   Book(const Book&) = delete;
@@ -226,17 +247,16 @@ class Book {
   // --- Queries. Hot path. -------------------------------------------------
 
   std::optional<LevelView> best(std::uint16_t locate, Side side) const noexcept {
-    const std::uint32_t l = best_[slot(locate, side)];
-    if (l == detail::kNil) return std::nullopt;
-    return view(levels_[l]);
+    const SideArray& s = sides_[slot(locate, side)];
+    if (s.size == 0) return std::nullopt;
+    return view(levels_[entries_[s.off + s.size - 1].level]);
   }
 
   // Writes up to out.size() levels, best first; returns how many.
   std::size_t depth(std::uint16_t locate, Side side, std::span<LevelView> out) const noexcept {
-    std::size_t n = 0;
-    for (std::uint32_t l = best_[slot(locate, side)]; l != detail::kNil && n < out.size(); l = levels_[l].worse) {
-      out[n++] = view(levels_[l]);
-    }
+    const SideArray& s = sides_[slot(locate, side)];
+    const std::size_t n = std::min<std::size_t>(s.size, out.size());
+    for (std::size_t i = 0; i < n; ++i) out[i] = view(levels_[entries_[s.off + s.size - 1 - i].level]);
     return n;
   }
 
@@ -250,7 +270,9 @@ class Book {
   // levels best first, orders in time priority within a level.
   template <class F>
   void for_each_order(std::uint16_t locate, Side side, F&& f) const {
-    for (std::uint32_t l = best_[slot(locate, side)]; l != detail::kNil; l = levels_[l].worse) {
+    const SideArray& s = sides_[slot(locate, side)];
+    for (std::uint32_t i = s.size; i-- > 0;) {
+      const std::uint32_t l = entries_[s.off + i].level;
       const LevelView lv = view(levels_[l]);
       for (std::uint32_t o = levels_[l].head; o != detail::kNil; o = orders_[o].next) f(lv, view(orders_[o]));
     }
@@ -258,6 +280,9 @@ class Book {
 
   std::uint32_t live_orders() const noexcept { return live_orders_; }
   std::uint32_t live_levels() const noexcept { return live_levels_; }
+  // Arena entries carved so far (a high-water mark: blocks are reused, never
+  // returned). Size max_level_slots from this on a representative corpus.
+  std::uint32_t used_level_slots() const noexcept { return used_slots_; }
   const BookCapacity& capacity() const noexcept { return cap_; }
 
  private:
@@ -277,19 +302,35 @@ class Book {
     Price4 price = 0;
     std::uint32_t orders = 0;
     std::uint64_t shares = 0;
-    std::uint32_t head = detail::kNil;    // oldest order
-    std::uint32_t tail = detail::kNil;    // newest order
-    std::uint32_t better = detail::kNil;  // next level toward the best price
-    std::uint32_t worse = detail::kNil;   // next level away from it; free-list link when free
+    std::uint32_t head = detail::kNil;       // oldest order
+    std::uint32_t tail = detail::kNil;       // newest order
+    std::uint32_t next_free = detail::kNil;  // free-list link when free
     std::uint16_t locate = 0;
     Side side = Side::kBid;
   };
+  static_assert(sizeof(Level) == 32, "two levels per 64-byte line");
+
+  // One entry of a side's sorted level array. key is the price for bids and
+  // its complement for asks, so every array ascends and its best is last.
+  struct Entry {
+    std::uint32_t key;
+    std::uint32_t level;  // free-list link (next block offset) in a free block's first entry
+  };
+
+  struct SideArray {
+    std::uint32_t off = 0;   // first entry in entries_
+    std::uint32_t size = 0;  // live levels
+    std::uint8_t cls = 0;    // block holds 1 << cls entries; 0 means no block yet
+  };
+
+  static constexpr std::uint8_t kMinCls = 3;  // 8 entries
+  static constexpr std::uint8_t kMaxCls = 32;
 
   static std::size_t slot(std::uint16_t locate, Side side) noexcept {
     return std::size_t{locate} * 2 + static_cast<std::uint8_t>(side);
   }
-  // True if price a is better than price b on this side.
-  static bool better(Side side, Price4 a, Price4 b) noexcept { return side == Side::kBid ? a > b : a < b; }
+  static std::uint32_t entry_key(Side side, Price4 price) noexcept { return side == Side::kBid ? price : ~price; }
+  static std::uint64_t block_size(std::uint8_t cls) noexcept { return cls == 0 ? 0 : std::uint64_t{1} << cls; }
 
   static LevelView view(const Level& l) noexcept { return LevelView{l.price, l.shares, l.orders}; }
   static OrderView view(const Order& o) noexcept { return OrderView{o.ref, o.locate, o.side, o.shares, o.price}; }
@@ -301,8 +342,11 @@ class Book {
     if (free_order_ == detail::kNil) return BookError::kOrderPoolFull;
     const std::uint64_t lk = detail::level_key(locate, side, price);
     std::uint32_t l = level_index_.find(lk);
-    if (l == detail::kNil && free_level_ == detail::kNil) return BookError::kLevelPoolFull;
-    if (l == detail::kNil) l = new_level(lk, locate, side, price);
+    if (l == detail::kNil) {
+      if (free_level_ == detail::kNil) return BookError::kLevelPoolFull;
+      if (!reserve_entry(sides_[slot(locate, side)])) return BookError::kLevelSlotsFull;
+      l = new_level(lk, locate, side, price);
+    }
     insert_order(l, ref, shares);
     return BookError::kOk;
   }
@@ -341,7 +385,12 @@ class Book {
     const std::uint64_t lk = detail::level_key(locate, old.side, price);
     const bool frees_level = levels_[old.level].orders == 1;
     const bool needs_level = level_index_.find(lk) == detail::kNil;
-    if (needs_level && !frees_level && free_level_ == detail::kNil) return BookError::kLevelPoolFull;
+    // Replace keeps the side, so a freed level also frees an entry in the
+    // array the new level goes into.
+    if (needs_level && !frees_level) {
+      if (free_level_ == detail::kNil) return BookError::kLevelPoolFull;
+      if (!reserve_entry(sides_[slot(locate, old.side)])) return BookError::kLevelSlotsFull;
+    }
     levels_[old.level].shares -= old.shares;
     erase_order(o);  // frees an order record, so the add below cannot fail
     std::uint32_t l = level_index_.find(lk);
@@ -350,31 +399,56 @@ class Book {
     return BookError::kOk;
   }
 
-  // Takes a free level and links it into its side's list in price order.
+  // Makes room for one more entry in a side's array, moving the array to a
+  // block of the next size class if it is full. Returns false, changing
+  // nothing, if no block is free and the arena is used up. Not on the common
+  // path: a side grows a class only when it passes a new power of two.
+  bool reserve_entry(SideArray& s) noexcept {
+    if (s.size < block_size(s.cls)) return true;
+    const std::uint8_t cls = s.cls == 0 ? kMinCls : static_cast<std::uint8_t>(s.cls + 1);
+    if (cls >= kMaxCls) return false;
+    std::uint32_t off = free_blocks_[cls];
+    if (off != detail::kNil) {
+      free_blocks_[cls] = entries_[off].level;
+    } else {
+      if (block_size(cls) > slots_ - used_slots_) return false;
+      off = used_slots_;
+      used_slots_ += static_cast<std::uint32_t>(block_size(cls));
+    }
+    if (s.size > 0) std::memcpy(&entries_[off], &entries_[s.off], std::size_t{s.size} * sizeof(Entry));
+    if (s.cls != 0) {
+      entries_[s.off].level = free_blocks_[s.cls];
+      free_blocks_[s.cls] = s.off;
+    }
+    s.off = off;
+    s.cls = cls;
+    return true;
+  }
+
+  // Takes a free level and inserts it in its side's array in price order.
+  // Precondition: reserve_entry succeeded for this side.
   std::uint32_t new_level(std::uint64_t key, std::uint16_t locate, Side side, Price4 price) noexcept {
     const std::uint32_t l = free_level_;
-    free_level_ = levels_[l].worse;
+    free_level_ = levels_[l].next_free;
     Level& lv = levels_[l];
     lv = Level{};
     lv.price = price;
     lv.locate = locate;
     lv.side = side;
-    // Find the first level that the new price beats; insert in front of it.
-    std::uint32_t& head = best_[slot(locate, side)];
-    std::uint32_t prev = detail::kNil;
-    std::uint32_t cur = head;
-    while (cur != detail::kNil && !better(side, price, levels_[cur].price)) {
-      prev = cur;
-      cur = levels_[cur].worse;
+    SideArray& s = sides_[slot(locate, side)];
+    Entry* a = &entries_[s.off];
+    const std::uint32_t k = entry_key(side, price);
+    // A new best level is the common case on a live feed; skip the search.
+    std::uint32_t pos = s.size;
+    if (s.size > 0 && k < a[s.size - 1].key) {
+      pos = static_cast<std::uint32_t>(std::lower_bound(a, a + s.size, k, [](const Entry& e, std::uint32_t v) {
+                                         return e.key < v;
+                                       }) -
+                                       a);
+      std::memmove(a + pos + 1, a + pos, std::size_t{s.size - pos} * sizeof(Entry));
     }
-    lv.better = prev;
-    lv.worse = cur;
-    if (prev == detail::kNil) {
-      head = l;
-    } else {
-      levels_[prev].worse = l;
-    }
-    if (cur != detail::kNil) levels_[cur].better = l;
+    a[pos] = Entry{k, l};
+    ++s.size;
     level_index_.insert(key, l);
     ++live_levels_;
     return l;
@@ -382,14 +456,17 @@ class Book {
 
   void free_level(std::uint32_t l) noexcept {
     Level& lv = levels_[l];
-    if (lv.better == detail::kNil) {
-      best_[slot(lv.locate, lv.side)] = lv.worse;
-    } else {
-      levels_[lv.better].worse = lv.worse;
+    SideArray& s = sides_[slot(lv.locate, lv.side)];
+    Entry* a = &entries_[s.off];
+    const std::uint32_t k = entry_key(lv.side, lv.price);
+    if (a[s.size - 1].key != k) {
+      const std::uint32_t pos = static_cast<std::uint32_t>(
+          std::lower_bound(a, a + s.size, k, [](const Entry& e, std::uint32_t v) { return e.key < v; }) - a);
+      std::memmove(a + pos, a + pos + 1, std::size_t{s.size - pos - 1} * sizeof(Entry));
     }
-    if (lv.worse != detail::kNil) levels_[lv.worse].better = lv.better;
+    --s.size;
     level_index_.erase(detail::level_key(lv.locate, lv.side, lv.price));
-    lv.worse = free_level_;
+    lv.next_free = free_level_;
     free_level_ = l;
     --live_levels_;
   }
@@ -447,7 +524,11 @@ class Book {
   BookCapacity cap_;
   std::unique_ptr<Order[]> orders_;
   std::unique_ptr<Level[]> levels_;
-  std::unique_ptr<std::uint32_t[]> best_;  // [locate * 2 + side] -> best level or kNil
+  std::unique_ptr<SideArray[]> sides_;  // [locate * 2 + side]
+  std::uint32_t slots_;                 // arena size in entries
+  std::uint32_t used_slots_ = 0;        // bump pointer into the arena
+  std::unique_ptr<Entry[]> entries_;
+  std::uint32_t free_blocks_[kMaxCls];  // per size class: first free block's offset or kNil
   detail::IndexMap order_index_;
   detail::IndexMap level_index_;
   std::uint32_t free_order_ = detail::kNil;

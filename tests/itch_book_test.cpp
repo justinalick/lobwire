@@ -150,6 +150,33 @@ TEST(ItchBook, CapacityErrors) {
   EXPECT_EQ(b.live_levels(), 2u);
 }
 
+// The level-array arena: 24 entries fit one 8-entry block and one 16-entry
+// block. A side growing past 8 levels moves to the 16-entry block and frees
+// its 8-entry block for the next side; after that every block is taken.
+TEST(ItchBook, LevelSlotsErrors) {
+  Book b(BookCapacity{100, 100, 24});
+  for (std::uint32_t i = 0; i < 9; ++i) ASSERT_EQ(b.apply(add(1, i, 'B', 1, 100 + i)), BookError::kOk) << i;
+  ASSERT_EQ(b.apply(add(2, 50, 'S', 1, 500)), BookError::kOk);  // reuses the freed 8-entry block
+  for (std::uint32_t i = 1; i < 8; ++i) ASSERT_EQ(b.apply(add(2, 50 + i, 'S', 1, 500 + i)), BookError::kOk) << i;
+  const auto bid = rows(b, 1, Side::kBid);
+  const auto ask = rows(b, 2, Side::kAsk);
+  EXPECT_EQ(b.apply(add(2, 60, 'S', 1, 999)), BookError::kLevelSlotsFull);  // 9th ask level needs 16 more
+  EXPECT_EQ(b.apply(add(3, 61, 'B', 1, 100)), BookError::kLevelSlotsFull);  // a new side needs a block
+  ASSERT_EQ(b.apply(add(2, 62, 'S', 1, 500)), BookError::kOk);              // existing level needs no entry
+  EXPECT_EQ(b.apply(repl(2, 62, 63, 1, 999)), BookError::kLevelSlotsFull);  // level 500 keeps order 50
+  EXPECT_EQ(b.apply(del(2, 62)), BookError::kOk);
+  EXPECT_EQ(rows(b, 1, Side::kBid), bid);
+  EXPECT_EQ(rows(b, 2, Side::kAsk), ask);
+  EXPECT_EQ(b.live_levels(), 17u);
+  // A replace that empties its level frees the entry it needs.
+  ASSERT_EQ(b.apply(repl(2, 57, 64, 1, 999)), BookError::kOk);
+  EXPECT_EQ(b.best(2, Side::kAsk)->price, 500u);
+  EXPECT_EQ(b.live_levels(), 17u);
+  // The bid side still has room in its 16-entry block.
+  ASSERT_EQ(b.apply(add(1, 65, 'B', 1, 1)), BookError::kOk);
+  EXPECT_EQ(b.capacity().max_level_slots, 24u);
+}
+
 TEST(ItchBook, ZeroCapacityRefusesEverything) {
   Book b(BookCapacity{0, 0});
   EXPECT_EQ(b.apply(add(1, 1, 'B', 1, 100)), BookError::kOrderPoolFull);

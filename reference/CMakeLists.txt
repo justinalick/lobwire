@@ -24,7 +24,9 @@ target_link_libraries(lobwire_binance_sbetool_unchecked PUBLIC lobwire::binance
 # fetched sources (cmake/Dependencies.cmake). Third-party code: no lobwire
 # warning flags.
 add_library(itchcpp_upstream STATIC ${itchcpp_SOURCE_DIR}/src/parser.cpp
-                                    ${itchcpp_SOURCE_DIR}/src/messages.cpp)
+                                    ${itchcpp_SOURCE_DIR}/src/messages.cpp
+                                    ${itchcpp_SOURCE_DIR}/src/book/l3_book.cpp
+                                    ${itchcpp_SOURCE_DIR}/src/book/book_manager.cpp)
 target_include_directories(itchcpp_upstream SYSTEM PUBLIC ${itchcpp_SOURCE_DIR}/include)
 target_compile_features(itchcpp_upstream PUBLIC cxx_std_20)
 
@@ -32,3 +34,9 @@ target_compile_features(itchcpp_upstream PUBLIC cxx_std_20)
 add_library(lobwire_itch_itchcpp STATIC itch_itchcpp.cpp)
 target_include_directories(lobwire_itch_itchcpp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(lobwire_itch_itchcpp PUBLIC lobwire::itch PRIVATE itchcpp_upstream lobwire_options)
+
+# itchcpp's full-market book (BookManager over L3Book) behind a small
+# lobwire-shaped interface: v0.5 book differential and sample-file check.
+add_library(lobwire_itch_book_itchcpp STATIC itch_book_itchcpp.cpp)
+target_include_directories(lobwire_itch_book_itchcpp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(lobwire_itch_book_itchcpp PUBLIC lobwire::itch PRIVATE itchcpp_upstream lobwire_options)

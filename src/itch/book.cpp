@@ -23,6 +23,8 @@ const char* to_string(BookError e) noexcept {
       return "order pool full";
     case BookError::kLevelPoolFull:
       return "level pool full";
+    case BookError::kLevelSlotsFull:
+      return "level slots full";
   }
   return "?";
 }
