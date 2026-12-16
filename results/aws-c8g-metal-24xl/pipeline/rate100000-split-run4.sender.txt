@@ -1,0 +1,4 @@
+send failed at datagram 45121: Connection refused
+sent 45121 of 121637 datagrams (5035748 messages, the last is the end of stream) in 0.451 s: 99999 datagrams/s
+timetable: 100000 datagrams/s; late: 5; max lateness 50335 ns
+counter: cntvct_el0 (isb), 1.0000 ticks/ns; pinned: 2

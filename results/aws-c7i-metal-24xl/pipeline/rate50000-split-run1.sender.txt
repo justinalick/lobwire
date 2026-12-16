@@ -1,0 +1,4 @@
+send failed at datagram 45908: Connection refused
+sent 45908 of 121637 datagrams (5035748 messages, the last is the end of stream) in 0.918 s: 50000 datagrams/s
+timetable: 50000 datagrams/s; late: 19; max lateness 136286 ns
+counter: rdtsc (lfence-fenced), 2.4000 ticks/ns; pinned: 2

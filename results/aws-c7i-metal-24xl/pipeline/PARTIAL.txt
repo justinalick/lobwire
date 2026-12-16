@@ -1,0 +1,9 @@
+Partial v0.5 run, 2026-12-16, main 367e5ae, no isolcpus.
+Completed: SAMPLE-BOOK-CHECK (PASS), book-throughput.json, and the full rate sweep
+(5 rates x 5 rounds x fused/split, summary.csv).
+Not run: the file-clock replay (SPEEDUPS 1 10). On the real sample each replay lasts
+613 s at 1x and 293 s at 10x, so the full run would have been about 2.7 h per box,
+over the approved budget. It was stopped at the start of the replay phase pending a
+decision; the interrupted first replay file was deleted.
+Note: at rates 25000 to 200000 every run failed with a sequence break (datagrams lost);
+only the 10000 datagrams/s runs completed (status column in summary.csv).

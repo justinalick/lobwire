@@ -1,0 +1,1 @@
+PASS: lobwire's Book and itchcpp's BookManager agree on every chunk's best levels and the final book for the first 1073741824 bytes of 01302020.NASDAQ_ITCH50.gz

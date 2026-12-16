@@ -1,0 +1,11 @@
+peak live orders 1538120, levels 582797, level-array slots 1323952
+2026-12-16T16:39:36+00:00
+Running build-pipeline/bench/lobwire_itch_book_bench
+Run on (96 X 2000 MHz CPU s)
+CPU Caches:
+  L1 Data 64 KiB (x96)
+  L1 Instruction 64 KiB (x96)
+  L2 Unified 2048 KiB (x96)
+  L3 Unified 36864 KiB (x1)
+Load Average: 0.99, 0.47, 0.19
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.

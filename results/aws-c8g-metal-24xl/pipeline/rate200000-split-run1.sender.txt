@@ -1,0 +1,4 @@
+send failed at datagram 46902: Connection refused
+sent 46902 of 121637 datagrams (5035748 messages, the last is the end of stream) in 0.235 s: 199993 datagrams/s
+timetable: 200000 datagrams/s; late: 20; max lateness 42216 ns
+counter: cntvct_el0 (isb), 1.0000 ticks/ns; pinned: 2

@@ -1,0 +1,21 @@
+listening on port 41380 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: rate100000-split-run3
+mode: split
+cpu: unknown
+os: Linux 7.0.0-1021-aws aarch64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: cntvct_el0 (isb), ticks_per_ns 1.0000, invariant yes
+pinned: rx 4, book 6
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 19, p99 20, max 25 (in every stage sample)
+datagrams 19672, messages 814492, order messages 768137 (warmup 0 excluded), ring-full spins 89213915, stamps out of order 0
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                   768137  8048639 142344191 145096703 146407423  146407423
+parse T2-T1                  768137   108991  1593343  1731583  1907711    1913855
+ring T4-T2                   768137 34373631 45580287 45613055 45613055   45613055
+book T5-T4|T5-T2             768137      234     2553     4395     5647      32335
+end-to-end T5-T0             768137 42991615 187039743 189923327 190185471  190185471
+in-process T5-T1             768137 34930687 46858239 47153151 47251455   47284223
+push call (rx thread)        768137      166     2393     4021     5255     170879
+FAIL at datagram 20029: sequence break (datagrams lost or reordered) (percentiles above cover only what arrived; do not publish them)
