@@ -361,6 +361,8 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
       Sapphire Rapids (sample file: 0.82x to 0.93x); the Add Order side check's mispredicted
       branch was the main cause: after the branchless check (PR 72), c7i synthetic is All 1.01x,
       Book 1.05x the overlay (2026-12-16; sample file and ARM not re-measured).
+      The All workload's struct copy, not the parser, caused the per-type `A` loss (0.54x to
+      about 0.88x without it, container check); harness fixed, per-type hardware rows not rerun.
 
 #### Acceptance criteria
 

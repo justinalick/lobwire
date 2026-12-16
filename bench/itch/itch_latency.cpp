@@ -137,8 +137,13 @@ bool pin(int cpu) {
 #endif
 }
 
+// Makes every field of x observable: its address escapes and the memory
+// clobber forces all pending stores to it. No copy: copying the struct reads
+// back freshly written narrow fields with wide loads, which stalls on failed
+// store-to-load forwarding and measures the copy, not the parser
+// (docs/v0.4-results.md, Finding 6).
 template <class T>
-inline void escape(T& x) noexcept {
+inline void escape(const T& x) noexcept {
   asm volatile("" : : "r"(&x) : "memory");
 }
 
@@ -186,15 +191,11 @@ int main(int argc, char** argv) {
   ::itch::Parser parser;
   std::uint64_t ref_n = 0;
   const ::itch::MessageCallback cb = [&ref_n](const ::itch::Message& m) {
-    auto x = m;
-    escape(x);
+    escape(m);
     ++ref_n;
   };
   auto run_lobwire = [](std::span<const std::byte> f) {
-    return li::replay(f, [](const auto& m) {
-             auto x = m;
-             escape(x);
-           })
+    return li::replay(f, [](const auto& m) { escape(m); })
         .messages;
   };
 
