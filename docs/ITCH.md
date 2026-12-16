@@ -136,8 +136,9 @@ write-up will say so.
 ## Benchmarks
 
 Bare-metal results (2026-12-15): [v0.4-results.md](v0.4-results.md). On the sample file lobwire
-wins on Graviton4 (All 1.15x to 1.36x) and loses on Sapphire Rapids (0.82x to 0.93x), partly
-because the Add Order side check compiles to a mispredicted branch.
+wins on Graviton4 (All 1.15x to 1.36x) and loses on Sapphire Rapids (0.82x to 0.93x), mostly
+because the Add Order side check compiled to a mispredicted branch. With the branchless check
+(PR 72) c7i reaches All 1.01x and Book 1.05x the overlay on the synthetic corpus (2026-12-16).
 
 - `bench/itch/itch_bench.cpp` (Google Benchmark): whole-corpus replay, lobwire versus itchcpp's
   eager parser and its zero-copy overlay. Two workloads, because a handler that is inlined lets
