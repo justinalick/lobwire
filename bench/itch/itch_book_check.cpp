@@ -14,6 +14,10 @@
 //   capacity (default 4M orders, 2M levels). LOBWIRE_ITCH_CHUNK_BYTES sets
 //   the chunk size (default 64 MiB), which is also how often best levels are
 //   compared.
+//
+// A PASS also prints one timing line: mean ns per message (all message types)
+// for lobwire's decode + Book::apply and for itchcpp's parse + BookManager.
+// It is a rate, not a count, so it is publishable for a licensed sample.
 
 #include "itch_book_itchcpp.hpp"
 
@@ -21,6 +25,7 @@
 #include <lobwire/itch/itch.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -69,6 +74,9 @@ int main(int argc, char** argv) {
   std::vector<char> raw(kChunk);
   std::uint64_t read_total = 0;
   bool eof = false;
+  using Clock = std::chrono::steady_clock;
+  Clock::duration t_mine{}, t_ref{};
+  std::uint64_t n_msgs = 0;
   while (!eof) {
     const std::uint64_t want = std::min<std::uint64_t>(kChunk, max_bytes - read_total);
     in.read(raw.data(), static_cast<std::streamsize>(want));
@@ -79,11 +87,14 @@ int main(int argc, char** argv) {
     buf.insert(buf.end(), p, p + got);
 
     li::BookError err = li::BookError::kOk;
+    const auto t0 = Clock::now();
     const li::ReplayResult r = li::replay(buf, [&](const auto& m) {
+      ++n_msgs;
       const li::BookError e = book->apply(m);
       if (err == li::BookError::kOk) err = e;
       if constexpr (requires { m.c.stock_locate; }) seen[m.c.stock_locate] = true;
     });
+    t_mine += Clock::now() - t0;
     if (!r.ok() && r.error != li::Error::kTruncated) return fail("lobwire's decoder rejected the file");
     if (r.unknown != 0) return fail("unknown message types in the file");
     if (err != li::BookError::kOk) {
@@ -92,7 +103,9 @@ int main(int argc, char** argv) {
     }
     // Complete messages only; the end marker is left out (itchcpp reads it as padding).
     const std::size_t complete = r.end_of_session ? r.offset - 2 : r.offset;
+    const auto t1 = Clock::now();
     ref.replay(std::span<const std::byte>(buf).first(complete));
+    t_ref += Clock::now() - t1;
     for (std::size_t loc = 0; loc < seen.size(); ++loc) {
       if (!seen[loc]) continue;
       for (li::Side s : {li::Side::kBid, li::Side::kAsk}) {
@@ -118,5 +131,12 @@ int main(int argc, char** argv) {
     }
   }
   std::printf("book check PASS: final books and every chunk's best levels agree with itchcpp; no book errors\n");
+  if (n_msgs != 0) {
+    const auto per = [&](Clock::duration d) {
+      return std::chrono::duration<double, std::nano>(d).count() / static_cast<double>(n_msgs);
+    };
+    std::printf("timing: mean ns per message (all types): lobwire decode+book %.1f, itchcpp parse+book %.1f\n",
+                per(t_mine), per(t_ref));
+  }
   return 0;
 }

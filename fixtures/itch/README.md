@@ -35,4 +35,6 @@ python3 scripts/gen-itch-fixtures.py
 ```
 
 Benchmarks write a larger file of the same shape into the build directory with
-`--orders N --binaryfile PATH --no-text`; it is never committed.
+`--orders N --binaryfile PATH --no-text`; it is never committed. `--max-live K` deletes a
+symbol's oldest live order once it has K, so book depth levels off (the v0.5 pipeline corpus uses
+4000); without it the book grows for the whole file.

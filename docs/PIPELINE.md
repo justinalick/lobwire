@@ -60,12 +60,17 @@ latency. Rates that lose data are reported as the rate limit, not as latency.
 ## Running it
 
 `scripts/pipeline-bench-box.sh` (estimate, build, run) does the bare-metal run: the book benchmark,
-the optional sample-file book check, a rate sweep (default 10,000 to 200,000 datagrams/s) and
-file-clock replays, five rounds each, fused and split alternating which goes first per round (an
-interleaved A/B in one session). Sender, receive and book threads sit on three distinct cores. On a
-licensed sample file the pipeline prints no counts (`--hide-counts`) and the sender's output stays on
-the box, so only timings are published. `scripts/pipeline-smoke.sh` runs both topologies on the
-fixtures in CI.
+the optional sample-file book check (PASS or FAIL plus mean ns per message), a rate sweep (default
+10,000 to 200,000 datagrams/s, five rounds) and file-clock replays (default 10x, three rounds), fused
+and split alternating which goes first per round (an interleaved A/B in one session). Sender, receive
+and book threads sit on three distinct cores. On a licensed sample file the pipeline prints no counts
+(`--hide-counts`) and the sender's output stays on the box, so only timings are published.
+`scripts/pipeline-smoke.sh` runs both topologies on the fixtures in CI.
+
+The sweep only runs rates the consumer can keep up with. It skips rates over 80% of the book
+capacity that the book benchmark measures (`CAPACITY.txt` lists them), and it stops at the first rate
+where both modes lose datagrams in round 0. An overloaded run says nothing about latency: the socket
+buffer fills, the queue grows until a datagram is dropped, and the receiver ends the run at the gap.
 
 The harness refuses to run unpinned, without an invariant counter, or under a hypervisor unless given
 `--dev`, and marks such output NOT PUBLISHABLE.
@@ -76,3 +81,25 @@ A one-round script test on the shared 4-vCPU container (hypervisor, `--dev`), 1M
 20,000 datagrams/s, passed in both topologies with every datagram in order. End-to-end p50 was about
 21 us fused and 25 us split, but tails were in the milliseconds in both and moved between runs by more
 than the difference: a shared vCPU decides nothing here. Which topology wins is for the bare-metal run.
+
+## Corpus depth (2026-12-16 partial run)
+
+The first bare-metal run used the 5M-order synthetic corpus as generated for v0.4. Its six symbols'
+books never stop growing (peak 1.5M live orders, 583k levels, about 50k levels per side), and
+inserting or removing a level in a sorted array costs time in proportion to depth. In the container
+the book's cost rose through the file from 171 to 1,979 ns per message. On c7i the mean was 1.42 us
+per message and on c8g about 1.0 us, so every rate from 25,000 datagrams/s up (about 1M messages/s)
+overloaded both machines and ended at a lost datagram. At 10,000 datagrams/s c7i fell behind near the
+end of the file: end-to-end p50 was 43 to 52 us but p99 was 210 to 350 ms. c8g kept up (p99 about
+110 us).
+No latency from that run is a pipeline result; the data is kept on the `hw-results-v05-20261216`
+branch for the record.
+
+The pipeline corpus is now generated with `--max-live 4000`: once a symbol has 4,000 live orders, the
+oldest is deleted, the way stale orders far from a moving price get cancelled. Depth levels off and
+the cost stays flat at about 190 ns per message in the container. The cap is a modeling choice, not
+a fact about Nasdaq; the sample file's ns-per-message line is the real-data figure.
+
+In the container the pipeline lost datagrams at 100,000 datagrams/s while the book benchmark
+implied a capacity of 148,000. Receive, parse and per-message stamping cost more than the book
+alone. Whether that gap holds on bare metal is unmeasured.
