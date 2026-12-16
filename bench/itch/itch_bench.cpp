@@ -16,9 +16,14 @@
 // Workloads. What a handler reads decides what a parser must decode, and
 // lobwire's handler is inlined, so dead fields can vanish. Two workloads keep
 // that explicit:
-//   - All: every field of every message is materialized
-//     (benchmark::DoNotOptimize on the whole struct or variant). Overlay is
-//     not run here: its point is not decoding.
+//   - All: every field of every message is materialized: the handler's
+//     argument escapes (its address is made observable and memory is
+//     clobbered), so every store to it must happen. Overlay is not run here:
+//     its point is not decoding. Until 2026-12-16 this copied the struct or
+//     variant into a local first; that copy reads freshly written narrow
+//     fields back with wide loads, stalls on failed store forwarding, and
+//     swung per-type ratios by up to 4x either way (docs/v0.4-results.md,
+//     Finding 6).
 //   - Book: only what a book needs: for A, F, E, C, X, D, U the order refs,
 //     side, shares, and price are read and folded into a checksum; every
 //     other message is framed and dispatched but not read. This is the
@@ -202,6 +207,14 @@ std::uint64_t overlay_book(std::uint64_t acc, const ::itch::overlay::MessageView
 
 // --- Benchmarks ------------------------------------------------------------
 
+// The same escape for both parsers. Not benchmark::DoNotOptimize(const T&),
+// which is deprecated, and not a copy (see the header comment).
+template <class T>
+inline void escape(const T& x) noexcept {
+  const void* p = &x;
+  benchmark::DoNotOptimize(p);  // "+r,m"(p) with a memory clobber
+}
+
 void finish(benchmark::State& state, const Corpus& c) {
   state.SetItemsProcessed(static_cast<std::int64_t>(state.iterations() * c.messages));
   state.SetBytesProcessed(static_cast<std::int64_t>(state.iterations() * c.bytes.size()));
@@ -209,12 +222,7 @@ void finish(benchmark::State& state, const Corpus& c) {
 
 void BM_LobwireAll(benchmark::State& state, const Corpus* c) {
   for (auto _ : state) {
-    // The copy into a mutable local is what DoNotOptimize requires; the
-    // itchcpp row pays the same copy.
-    const li::ReplayResult r = li::replay(c->bytes, [](const auto& m) {
-      auto x = m;
-      benchmark::DoNotOptimize(x);
-    });
+    const li::ReplayResult r = li::replay(c->bytes, [](const auto& m) { escape(m); });
     if (r.messages != c->messages) state.SkipWithError("lobwire message count changed");
   }
   finish(state, *c);
@@ -224,8 +232,7 @@ void BM_ItchcppAll(benchmark::State& state, const Corpus* c) {
   ::itch::Parser p;
   std::uint64_t n = 0;
   const ::itch::MessageCallback cb = [&n](const ::itch::Message& m) {
-    auto x = m;
-    benchmark::DoNotOptimize(x);
+    escape(m);
     ++n;
   };
   for (auto _ : state) {

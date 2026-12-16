@@ -143,8 +143,10 @@ because the Add Order side check compiled to a mispredicted branch. With the bra
 - `bench/itch/itch_bench.cpp` (Google Benchmark): whole-corpus replay, lobwire versus itchcpp's
   eager parser and its zero-copy overlay. Two workloads, because a handler that is inlined lets
   the compiler drop fields it never reads:
-  - **All**: every field of every message is materialized (copied into a local behind
-    `benchmark::DoNotOptimize`; both parsers pay the copy). Measures decoding.
+  - **All**: every field of every message is materialized: the handler's argument escapes
+    (address made observable, memory clobbered), with no copy. Measures decoding. Until
+    2026-12-16 it copied the message first, which distorted per-type ratios through failed
+    store forwarding ([Finding 6](v0.4-results.md#finding-6)).
   - **Book**: only what a book needs (order refs, side, shares, price of A, F, E, C, X, D, U).
     Measures what v0.5 will pay. The overlay runs here only.
   Per-type rows run All on a corpus holding one message type.
