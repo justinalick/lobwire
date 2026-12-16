@@ -15,7 +15,7 @@ target_link_libraries(lobwire_binance PUBLIC lobwire::lobwire PRIVATE lobwire_op
 
 # v0.4 Nasdaq TotalView-ITCH 5.0 parser. Decode and replay are header-only
 # (so the handler inlines); the library holds the non-hot-path pieces.
-add_library(lobwire_itch STATIC itch/itch.cpp)
+add_library(lobwire_itch STATIC itch/itch.cpp itch/book.cpp)
 add_library(lobwire::itch ALIAS lobwire_itch)
 target_link_libraries(lobwire_itch PUBLIC lobwire::lobwire PRIVATE lobwire_options lobwire_strict)
 

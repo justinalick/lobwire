@@ -7,6 +7,7 @@
 #include <lobwire/hl/decimal.hpp>
 #include <lobwire/hl/hex.hpp>
 #include <lobwire/hl/messages.hpp>
+#include <lobwire/itch/book.hpp>
 #include <lobwire/itch/itch.hpp>
 #include <lobwire/spsc_ring.hpp>
 #include <lobwire/version.hpp>
@@ -50,6 +51,22 @@ struct ItchSink {
   ItchSink s;
   const itch::ReplayResult r = itch::replay(file, s);
   return s.n + r.messages;
+}
+
+// Instantiates Book::apply for every message struct, and every query.
+[[maybe_unused]] std::uint64_t exercise_itch_book(std::span<const std::byte> file) {
+  itch::Book book(itch::BookCapacity{16, 16});
+  std::uint64_t errors = 0;
+  const itch::ReplayResult r =
+      itch::replay(file, [&](const auto& m) { errors += book.apply(m) == itch::BookError::kOk ? 0u : 1u; });
+  std::array<itch::LevelView, 4> top{};
+  std::uint64_t n = book.depth(1, itch::Side::kBid, top) + book.live_orders() + book.live_levels();
+  if (const auto b = book.best(1, itch::Side::kAsk)) n += b->shares;
+  if (const auto o = book.order(7)) n += o->shares;
+  book.for_each_order(1, itch::Side::kBid, [&](const itch::LevelView& l, const itch::OrderView& o) {
+    n += l.shares + o.shares;
+  });
+  return n + errors + r.messages;
 }
 
 }  // namespace lobwire::detail_header_check
