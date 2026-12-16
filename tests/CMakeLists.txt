@@ -26,6 +26,11 @@ target_link_libraries(lobwire_itch_tests PRIVATE lobwire::itch lobwire_options G
 target_compile_definitions(lobwire_itch_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
 gtest_discover_tests(lobwire_itch_tests)
 
+add_executable(lobwire_itch_book_tests itch_book_test.cpp)
+target_link_libraries(lobwire_itch_book_tests PRIVATE lobwire::itch lobwire_options GTest::gtest_main)
+target_compile_definitions(lobwire_itch_book_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+gtest_discover_tests(lobwire_itch_book_tests)
+
 add_executable(lobwire_itch_differential_tests itch_differential_test.cpp)
 target_link_libraries(lobwire_itch_differential_tests PRIVATE lobwire_itch_itchcpp lobwire_options GTest::gtest_main)
 target_compile_definitions(lobwire_itch_differential_tests PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")

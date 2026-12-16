@@ -391,6 +391,20 @@ files use BinaryFILE 1.00 framing (u16 big-endian length, zero length ends the s
 **Goal.** Socket to parser to ring to book in one process, with per-stage latency measured on the
 same clock.
 
+Plan (2026-12-16): ITCH only; full-market book first, then UDP replay into a fused and a split
+(SPSC ring) pipeline, stamped on one clock from the intended send time. Book design:
+[docs/ITCH_BOOK.md](docs/ITCH_BOOK.md).
+
+#### Deliverables
+
+- [x] Step 1: book core (`include/lobwire/itch/book.hpp`), reference model, per-message state tests on
+      fixtures, random stream with every error path, no-allocation test.
+- [ ] Step 2: book differential on mutated streams and a fuzz target with book invariants.
+- [ ] Step 3: book benchmark versus itchcpp `BookManager`; local sample-file final-book check.
+- [ ] Step 4: UDP replay sender (timetable, intended send time in each datagram) and receiver.
+- [ ] Step 5: pipeline harness, fused and split, per-stage HdrHistogram, rate sweep.
+- [ ] Step 6: bare-metal run and write-up.
+
 #### Acceptance criteria
 
 - ITCH book (moved from v0.4): book state after replaying a user-downloaded sample file matches
