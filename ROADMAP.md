@@ -404,7 +404,8 @@ Plan (2026-12-16): ITCH only; full-market book first, then UDP replay into a fus
   (`lobwire_itch_book_check`); level order moved from a linked list to sorted arrays on measurement.
 - [x] Step 4: UDP replay sender (timetable, intended send time in each datagram) and receiver
   (`include/lobwire/feed/`, `docs/FEED.md`); gaps end the run.
-- [ ] Step 5: pipeline harness, fused and split, per-stage HdrHistogram, rate sweep.
+- [x] Step 5: pipeline harness, fused and split, per-stage HdrHistogram, rate sweep and file-clock
+  replay (`lobwire_itch_pipeline`, `scripts/pipeline-bench-box.sh`, `docs/PIPELINE.md`).
 - [ ] Step 6: bare-metal run and write-up.
 
 #### Acceptance criteria
