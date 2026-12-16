@@ -90,6 +90,16 @@ if(LOBWIRE_BUILD_TESTS)
   add_test(NAME itch_bench_smoke COMMAND lobwire_itch_bench --benchmark_min_time=0.01s)
 endif()
 
+# v0.5: ITCH book throughput, lobwire versus itchcpp's BookManager.
+add_executable(lobwire_itch_book_bench itch/itch_book_bench.cpp)
+target_include_directories(lobwire_itch_book_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(lobwire_itch_book_bench PRIVATE lobwire::itch itchcpp_upstream lobwire_options
+                      benchmark::benchmark)
+target_compile_definitions(lobwire_itch_book_bench PRIVATE LOBWIRE_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/fixtures")
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME itch_book_bench_smoke COMMAND lobwire_itch_book_bench --benchmark_min_time=0.01s)
+endif()
+
 # v0.4: per-message parse latency, lobwire versus itchcpp.
 add_executable(lobwire_itch_latency itch/itch_latency.cpp)
 target_include_directories(lobwire_itch_latency PRIVATE ${PROJECT_SOURCE_DIR}/tests)
@@ -104,3 +114,7 @@ endif()
 # v0.4: field-by-field lobwire vs itchcpp check on a user-downloaded file.
 add_executable(lobwire_itch_check itch/itch_check.cpp)
 target_link_libraries(lobwire_itch_check PRIVATE lobwire_itch_itchcpp lobwire_options)
+
+# v0.5: final-book lobwire vs itchcpp check on a user-downloaded file.
+add_executable(lobwire_itch_book_check itch/itch_book_check.cpp)
+target_link_libraries(lobwire_itch_book_check PRIVATE lobwire_itch_book_itchcpp lobwire_options)
