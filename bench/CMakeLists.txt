@@ -131,3 +131,15 @@ if(LOBWIRE_BUILD_TESTS)
            COMMAND ${PROJECT_SOURCE_DIR}/scripts/feed-loopback-smoke.sh
                    $<TARGET_FILE:lobwire_itch_udp_send> $<TARGET_FILE:lobwire_itch_udp_recv>)
 endif()
+
+# v0.5: wire-to-book pipeline harness (fused and split), per-stage latency.
+add_executable(lobwire_itch_pipeline feed/itch_pipeline.cpp)
+target_link_libraries(lobwire_itch_pipeline PRIVATE lobwire::feed lobwire::itch lobwire_options hdr_histogram_static
+                      Threads::Threads)
+target_compile_definitions(lobwire_itch_pipeline PRIVATE
+  "LOBWIRE_CXX_FLAGS=\"${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_lw_bt}} (${CMAKE_BUILD_TYPE})\"")
+if(LOBWIRE_BUILD_TESTS)
+  add_test(NAME itch_pipeline_smoke
+           COMMAND ${PROJECT_SOURCE_DIR}/scripts/pipeline-smoke.sh
+                   $<TARGET_FILE:lobwire_itch_udp_send> $<TARGET_FILE:lobwire_itch_pipeline>)
+endif()

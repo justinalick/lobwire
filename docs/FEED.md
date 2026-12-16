@@ -52,11 +52,12 @@ granted is reported, since Linux caps requests at `net.core.rmem_max` for unpriv
 
 ## Tools
 
-- `lobwire_itch_udp_send (--file F | --fixtures) --port P [--rate D] [--max-bytes 1472]
-  [--max-messages N] [--cpu K]`: packs everything before the timed loop, then stamps and sends.
+- `lobwire_itch_udp_send (--file F | --fixtures) --port P [--rate D | --speedup X] [--max-bytes 1472]
+  [--max-messages N] [--cpu K] [--pack-only]`: packs everything before the timed loop, then stamps and
+  sends. `--speedup` follows the file's ITCH timestamps (docs/PIPELINE.md).
 - `lobwire_itch_udp_recv [--port 0] [--book] [--rcvbuf B] [--cpu K]`: checks sequence, framing and
   decode, optionally applies every message to a `Book`, and prints PASS or FAIL. Per-stage latency is
-  the step 5 harness.
+  `lobwire_itch_pipeline` (docs/PIPELINE.md).
 
 ## How it is checked
 
