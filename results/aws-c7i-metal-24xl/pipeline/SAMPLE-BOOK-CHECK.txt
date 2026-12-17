@@ -1,2 +1,2 @@
 PASS: lobwire's Book and itchcpp's BookManager agree on every chunk's best levels and the final book for the first 1073741824 bytes of 01302020.NASDAQ_ITCH50.gz
-timing: mean ns per message (all types): lobwire decode+book 128.1, itchcpp parse+book 193.1
+timing: mean ns per message (all types): lobwire decode+book 130.7, itchcpp parse+book 195.4

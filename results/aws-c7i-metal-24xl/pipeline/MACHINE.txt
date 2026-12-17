@@ -15,7 +15,7 @@ Thread(s) per core:                      2
 Core(s) per socket:                      48
 Socket(s):                               1
 Stepping:                                8
-CPU(s) scaling MHz:                      38%
+CPU(s) scaling MHz:                      37%
 CPU max MHz:                             2400.0000
 CPU min MHz:                             800.0000
 BogoMIPS:                                4800.00

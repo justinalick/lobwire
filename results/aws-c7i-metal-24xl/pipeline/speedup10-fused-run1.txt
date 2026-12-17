@@ -1,0 +1,18 @@
+listening on port 55754 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: speedup10-fused-run1
+mode: fused
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: rx 4, book (same thread)
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 20, p99 21, max 3547 (in every stage sample)
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                   hidden     3363 66453503 87949311 90111999   90308607
+parse T2-T1                  hidden     6315   652799   863231   942079    1004031
+book T5-T4|T5-T2             hidden      160      448      643     2325     102335
+end-to-end T5-T0             hidden     9855 66813951 88408063 90374143   90636287
+in-process T5-T1             hidden     6463   652799   863743   942079    1004543
+FAIL at datagram (hidden): sequence break (datagrams lost or reordered) (percentiles above cover only what arrived; do not publish them)
