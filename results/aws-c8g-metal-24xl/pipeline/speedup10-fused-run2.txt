@@ -1,0 +1,18 @@
+listening on port 42777 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: speedup10-fused-run2
+mode: fused
+cpu: unknown
+os: Linux 7.0.0-1021-aws aarch64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: cntvct_el0 (isb), ticks_per_ns 1.0000, invariant yes
+pinned: rx 4, book (same thread)
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 19, p99 20, max 2509 (in every stage sample)
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                   hidden     2171 19218431 30638079 31899647   32260095
+parse T2-T1                  hidden     4463   456191   710655   918527    1157119
+book T5-T4|T5-T2             hidden      146      556      711     1601     175359
+end-to-end T5-T0             hidden     6831 19578879 31047679 32210943   32325631
+in-process T5-T1             hidden     4599   456447   711167   918527    1157119
+PASS: every datagram in order, every book update accepted

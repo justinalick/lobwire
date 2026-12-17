@@ -190,3 +190,39 @@ rate100000-split-run0,split,failed,book T5-T4|T5-T2,1039301,211,752,1016,2467,27
 rate100000-split-run0,split,failed,end-to-end T5-T0,1039301,43745279,111411199,112001023,112066559,112066559
 rate100000-split-run0,split,failed,in-process T5-T1,1039301,23887871,26230783,26427391,26460159,26476543
 rate100000-split-run0,split,failed,push call (rx thread),1039301,140,696,996,2321,6479
+speedup10-fused-run0,fused,ok,wire T1-T0,,2139,19136511,30605311,31866879,32227327
+speedup10-fused-run0,fused,ok,parse T2-T1,,4439,454399,705535,927743,1094655
+speedup10-fused-run0,fused,ok,book T5-T4|T5-T2,,146,555,711,1603,181119
+speedup10-fused-run0,fused,ok,end-to-end T5-T0,,6775,19496959,30998527,32194559,32309247
+speedup10-fused-run0,fused,ok,in-process T5-T1,,4575,454655,705535,928255,1095679
+speedup10-split-run0,split,ok,wire T1-T0,,2149,24297471,37945343,39747583,40304639
+speedup10-split-run0,split,ok,parse T2-T1,,2199,391423,781823,887807,1009151
+speedup10-split-run0,split,ok,ring T4-T2,,3225,22069247,24166399,24428543,24461311
+speedup10-split-run0,split,ok,book T5-T4|T5-T2,,151,568,719,1594,183551
+speedup10-split-run0,split,ok,end-to-end T5-T0,,8255,47349759,60325887,62324735,62488575
+speedup10-split-run0,split,ok,in-process T5-T1,,6091,22495231,24575999,25149439,25346047
+speedup10-split-run0,split,ok,push call (rx thread),,28,209,512,690,163839
+speedup10-split-run1,split,ok,wire T1-T0,,2193,15720447,30752767,32473087,32915455
+speedup10-split-run1,split,ok,parse T2-T1,,2265,354815,741375,844799,957951
+speedup10-split-run1,split,ok,ring T4-T2,,2979,20955135,23085055,23363583,23396351
+speedup10-split-run1,split,ok,book T5-T4|T5-T2,,152,567,720,1441,165631
+speedup10-split-run1,split,ok,end-to-end T5-T0,,8147,37388287,52133887,53968895,54132735
+speedup10-split-run1,split,ok,in-process T5-T1,,5939,21364735,23478271,24051711,24248319
+speedup10-split-run1,split,ok,push call (rx thread),,28,183,483,664,28447
+speedup10-fused-run1,fused,ok,wire T1-T0,,2117,20217855,31719423,32948223,33406975
+speedup10-fused-run1,fused,ok,parse T2-T1,,4443,459519,714751,932351,1097727
+speedup10-fused-run1,fused,ok,book T5-T4|T5-T2,,146,556,711,1599,170495
+speedup10-fused-run1,fused,ok,end-to-end T5-T0,,6755,20578303,32129023,33325055,33439743
+speedup10-fused-run1,fused,ok,in-process T5-T1,,4575,459775,714751,932863,1098751
+speedup10-fused-run2,fused,ok,wire T1-T0,,2171,19218431,30638079,31899647,32260095
+speedup10-fused-run2,fused,ok,parse T2-T1,,4463,456191,710655,918527,1157119
+speedup10-fused-run2,fused,ok,book T5-T4|T5-T2,,146,556,711,1601,175359
+speedup10-fused-run2,fused,ok,end-to-end T5-T0,,6831,19578879,31047679,32210943,32325631
+speedup10-fused-run2,fused,ok,in-process T5-T1,,4599,456447,711167,918527,1157119
+speedup10-split-run2,split,ok,wire T1-T0,,2207,21331967,35422207,37224447,37748735
+speedup10-split-run2,split,ok,parse T2-T1,,2297,378111,768511,880639,1004031
+speedup10-split-run2,split,ok,ring T4-T2,,3081,21626879,23871487,24035327,24051711
+speedup10-split-run2,split,ok,book T5-T4|T5-T2,,152,571,724,1614,168703
+speedup10-split-run2,split,ok,end-to-end T5-T0,,8311,44171263,57442303,59375615,59539455
+speedup10-split-run2,split,ok,in-process T5-T1,,6091,22134783,24231935,24756223,24985599
+speedup10-split-run2,split,ok,push call (rx thread),,28,185,489,668,169087
