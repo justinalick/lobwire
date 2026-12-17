@@ -14,10 +14,10 @@ release plan, and acceptance criteria.
 | v0.3 Binance spot SBE market data decoder | Released (v0.3.0) | [docs/v0.3-results.md](docs/v0.3-results.md) |
 | Rerun of v0.1.1 to v0.3 after review | Measured 2026-12-14 | [docs/audit-rerun-results.md](docs/audit-rerun-results.md) |
 | v0.4 Nasdaq ITCH 5.0 replay parser | Measured 2026-12-15, not released | [docs/v0.4-results.md](docs/v0.4-results.md) |
-| v0.5 socket, order book, end-to-end pipeline | Not started | |
+| v0.5 ITCH order book, UDP replay, end-to-end pipeline | Measured 2026-12-17, not released | [docs/v0.5-results.md](docs/v0.5-results.md) |
 
-There is no socket code and no order book yet, and the ITCH parser is not benchmarked yet. The
-parsers are benchmarked on recorded or synthetic messages read from files, not on live feeds.
+The pipeline replays files over UDP loopback (synthetic data, or a Nasdaq sample file you download
+yourself); nothing here connects to a live feed.
 
 ## Build and test
 
