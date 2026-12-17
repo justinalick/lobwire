@@ -103,3 +103,11 @@ a fact about Nasdaq; the sample file's ns-per-message line is the real-data figu
 In the container the pipeline lost datagrams at 100,000 datagrams/s while the book benchmark
 implied a capacity of 148,000. Receive, parse and per-message stamping cost more than the book
 alone. Whether that gap holds on bare metal is unmeasured.
+
+## Replay timeout (2026-12-17 rerun)
+
+`--timeout-s` used to be a deadline for the whole run. A 10x file-clock replay of the 1 GiB sample
+prefix lasts about 293 s, so all six replays on both machines stopped at 120 s with "timed out
+waiting for datagrams" while datagrams were still arriving in order. It is now an idle timeout: the
+run fails only after that long with no datagram. On a licensed run the stage counts and the failing
+datagram number print as "hidden" (an empty CSV field) instead of -1 and 0.

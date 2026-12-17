@@ -1,0 +1,19 @@
+listening on port 50106 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: rate50000-fused-run4
+mode: fused
+cpu: unknown
+os: Linux 7.0.0-1021-aws aarch64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: cntvct_el0 (isb), ticks_per_ns 1.0000, invariant yes
+pinned: rx 4, book (same thread)
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 19, p99 20, max 2034 (in every stage sample)
+datagrams 110371, messages 5027593, order messages 4807911 (warmup 0 excluded), ring-full spins 0, stamps out of order 0
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                  4807911     2036     2441     3863   106367     186367
+parse T2-T1                 4807911     6095    13527    15199    78143     190591
+book T5-T4|T5-T2            4807911      181      707      957     2028     170751
+end-to-end T5-T0            4807911     8375    15863    17967   167807     204543
+in-process T5-T1            4807911     6323    13775    15471    78591     190975
+PASS: every datagram in order, every book update accepted
