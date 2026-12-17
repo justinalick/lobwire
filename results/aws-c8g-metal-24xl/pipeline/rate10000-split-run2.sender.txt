@@ -1,0 +1,3 @@
+sent 110371 of 110371 datagrams (5027593 messages, the last is the end of stream) in 11.037 s: 10000 datagrams/s
+timetable: 10000 datagrams/s; late: 0; max lateness 1742 ns
+counter: cntvct_el0 (isb), 1.0000 ticks/ns; pinned: 2

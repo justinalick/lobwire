@@ -1,0 +1,20 @@
+listening on port 36698 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: speedup10-split-run2
+mode: split
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: rx 4, book 6
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 20, p99 21, max 4435 (in every stage sample)
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                       -1     4167     4763     7519    19215      56383
+parse T2-T1                      -1     6607    16175    18287    21775      52863
+ring T4-T2                       -1     8311    12039    23343    69695     135935
+book T5-T4|T5-T2                 -1      207      529      681     2773      11871
+end-to-end T5-T0                 -1    20143    29519    40735    94335     165375
+in-process T5-T1                 -1    15967    25263    34047    83263     157695
+push call (rx thread)            -1       31       47      171      209       3623
+FAIL at datagram 0: timed out waiting for datagrams (percentiles above cover only what arrived; do not publish them)

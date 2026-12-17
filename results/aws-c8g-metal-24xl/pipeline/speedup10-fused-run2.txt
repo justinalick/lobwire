@@ -1,0 +1,18 @@
+listening on port 53103 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: speedup10-fused-run2
+mode: fused
+cpu: unknown
+os: Linux 7.0.0-1021-aws aarch64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: cntvct_el0 (isb), ticks_per_ns 1.0000, invariant yes
+pinned: rx 4, book (same thread)
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 19, p99 20, max 3005 (in every stage sample)
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                       -1     2239     2647     3553    58751     156927
+parse T2-T1                      -1     2989     6663     8115    12311      38239
+book T5-T4|T5-T2                 -1       52      233      324      517      10431
+end-to-end T5-T0                 -1     5307     9031    10727    69375     164351
+in-process T5-T1                 -1     3061     6755     8231    12495      38591
+FAIL at datagram 0: timed out waiting for datagrams (percentiles above cover only what arrived; do not publish them)
