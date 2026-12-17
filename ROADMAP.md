@@ -406,7 +406,8 @@ Plan (2026-12-16): ITCH only; full-market book first, then UDP replay into a fus
   (`include/lobwire/feed/`, `docs/FEED.md`); gaps end the run.
 - [x] Step 5: pipeline harness, fused and split, per-stage HdrHistogram, rate sweep and file-clock
   replay (`lobwire_itch_pipeline`, `scripts/pipeline-bench-box.sh`, `docs/PIPELINE.md`).
-- [ ] Step 6: bare-metal run and write-up.
+- [x] Step 6: bare-metal run and write-up ([docs/v0.5-results.md](docs/v0.5-results.md)): fused wins;
+      c8g keeps up with the sample at 10x, c7i tips over between 3x and 10x.
 
 #### Acceptance criteria
 
