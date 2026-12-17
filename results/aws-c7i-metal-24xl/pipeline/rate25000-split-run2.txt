@@ -1,0 +1,21 @@
+listening on port 41750 (rcvbuf granted 16777216 bytes)
+lobwire itch_pipeline: rate25000-split-run2
+mode: split
+cpu: Intel(R) Xeon(R) Platinum 8488C
+os: Linux 7.0.0-1021-aws x86_64
+compiler: gcc 13.3.0
+flags:  -O3 -DNDEBUG (Release)
+counter: rdtsc (lfence-fenced), ticks_per_ns 2.4000, invariant yes
+pinned: rx 4, book 6
+transport: UDP loopback 127.0.0.1, recvmmsg batch 64, rcvbuf granted 16777216
+counter_overhead_ns: p50 20, p99 21, max 2925 (in every stage sample)
+datagrams 110371, messages 5027593, order messages 4807911 (warmup 0 excluded), ring-full spins 0, stamps out of order 0
+stage (ns)                    count      p50      p99    p99.9   p99.99        max
+wire T1-T0                  4807911     3245     3711     3863     4303      23711
+parse T2-T1                 4807911     3053     6659     7219     7679      12303
+ring T4-T2                  4807911     9063    16687    18767    49311     160895
+book T5-T4|T5-T2            4807911      257      746      969     3001     134143
+end-to-end T5-T0            4807911    15727    26319    28495    58207     169727
+in-process T5-T1            4807911    12471    23039    25199    53919     166655
+push call (rx thread)       4807911       31       50      109      118        262
+PASS: every datagram in order, every book update accepted

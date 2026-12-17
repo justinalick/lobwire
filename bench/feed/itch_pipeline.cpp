@@ -45,6 +45,8 @@
 //          [--hide-counts]
 //   --hide-counts leaves out every message and datagram count (for runs on a
 //   licensed sample file, whose results may publish timings only).
+//   --timeout-s is an idle timeout: the run fails after that long with no
+//   datagram, however long the whole run lasts.
 //   Prints "listening on port N" first. Refuses to run unpinned, without an
 //   invariant counter, or under a hypervisor unless --dev (such runs are not
 //   publishable; CLAUDE.md).
@@ -330,7 +332,12 @@ template <class Sink>
 RxResult receive(feed::UdpReceiver& rx, int timeout_s, Sink&& sink) noexcept {
   RxResult r;
   feed::SequenceTracker seq;
-  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_s);
+  // Idle timeout: the run fails after timeout_s with no datagram, not after
+  // timeout_s in total (a file-clock replay can run for minutes). The clock
+  // is read only on the idle path; a batch just sets `active`.
+  const auto timeout = std::chrono::seconds(timeout_s);
+  auto deadline = std::chrono::steady_clock::now() + timeout;
+  bool active = false;
   std::uint64_t idle = 0;
   for (;;) {
     const int n = rx.poll();
@@ -341,13 +348,20 @@ RxResult receive(feed::UdpReceiver& rx, int timeout_s, Sink&& sink) noexcept {
       return r;
     }
     if (n == 0) {
-      if (++idle % 4096 == 0 && std::chrono::steady_clock::now() > deadline) {
-        r.failure = "timed out waiting for datagrams";
-        r.failed_seq = seq.next();
-        return r;
+      if (++idle % 4096 == 0) {
+        const auto now = std::chrono::steady_clock::now();
+        if (active) {
+          deadline = now + timeout;
+          active = false;
+        } else if (now > deadline) {
+          r.failure = "timed out waiting for datagrams";
+          r.failed_seq = seq.next();
+          return r;
+        }
       }
       continue;
     }
+    active = true;
     for (int i = 0; i < n; ++i) {
       feed::Header h;
       bool decode_failed = false;
@@ -525,11 +539,14 @@ int main(int argc, char** argv) {
     const long long p999 = hdr_value_at_percentile(h, 99.9);
     const long long p9999 = hdr_value_at_percentile(h, 99.99);
     const long long mx = hdr_max(h);
-    const long long count = o.hide_counts ? -1 : static_cast<long long>(h->total_count);
-    std::printf("%-24s %10lld %8lld %8lld %8lld %8lld %10lld\n", kStageName[s], count, p50, p99, p999, p9999, mx);
+    // A licensed run shows "hidden" (text) or an empty field (CSV), never a
+    // number that could be read as a count.
+    char count[24] = "hidden";
+    if (!o.hide_counts) std::snprintf(count, sizeof count, "%llu", static_cast<unsigned long long>(h->total_count));
+    std::printf("%-24s %10s %8lld %8lld %8lld %8lld %10lld\n", kStageName[s], count, p50, p99, p999, p9999, mx);
     if (csv != nullptr) {
-      std::fprintf(csv, "%s,%s,%s,%s,%lld,%lld,%lld,%lld,%lld,%lld\n", o.label.c_str(), o.mode.c_str(),
-                   ok ? "ok" : "failed", kStageName[s], count, p50, p99, p999,
+      std::fprintf(csv, "%s,%s,%s,%s,%s,%lld,%lld,%lld,%lld,%lld\n", o.label.c_str(), o.mode.c_str(),
+                   ok ? "ok" : "failed", kStageName[s], o.hide_counts ? "" : count, p50, p99, p999,
                    p9999, mx);
     }
   }
@@ -537,9 +554,13 @@ int main(int argc, char** argv) {
   hdr_close(overhead);
 
   if (r.failure != nullptr) {
-    if (o.hide_counts) r.failed_seq = 0;
-    std::printf("FAIL at datagram %llu: %s (percentiles above cover only what arrived; do not publish them)\n",
-                static_cast<unsigned long long>(r.failed_seq), r.failure);
+    if (o.hide_counts) {
+      std::printf("FAIL at datagram (hidden): %s (percentiles above cover only what arrived; do not publish them)\n",
+                  r.failure);
+    } else {
+      std::printf("FAIL at datagram %llu: %s (percentiles above cover only what arrived; do not publish them)\n",
+                  static_cast<unsigned long long>(r.failed_seq), r.failure);
+    }
     return 3;
   }
   if (book_error != li::BookError::kOk) {

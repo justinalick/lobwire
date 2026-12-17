@@ -1,0 +1,3 @@
+book capacity: 5427461 messages/s, 45.552 messages/datagram, 119148 datagrams/s; running rates up to 0.8 of it
+skipped rate 100000: over 0.8 of book capacity (119148 datagrams/s)
+skipped rate 200000: over 0.8 of book capacity (119148 datagrams/s)

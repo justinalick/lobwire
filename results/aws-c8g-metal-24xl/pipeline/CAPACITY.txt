@@ -1,0 +1,2 @@
+book capacity: 7779864 messages/s, 45.552 messages/datagram, 170790 datagrams/s; running rates up to 0.8 of it
+stopped at rate 100000: both modes lost datagrams in round 0; higher rates not run
