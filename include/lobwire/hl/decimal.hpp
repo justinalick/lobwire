@@ -8,7 +8,7 @@
 // therefore an exact integer in units of 10^-decimals, and lobwire stores it
 // that way. No float touches a price.
 //
-// Rule (borrowed from justinalick/hl-replay): a value with more significant
+// Rule (borrowed from justinalick/hyperghost): a value with more significant
 // decimals than the scale allows is rejected, never rounded. Trailing zeros
 // past the scale are not significant and are accepted ("100.00" at one price
 // decimal is 1000). Rounding would silently change a price that the exchange

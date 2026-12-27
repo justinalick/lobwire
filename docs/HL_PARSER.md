@@ -26,7 +26,7 @@ diff subscription, generic JSON.
 `8 - szDecimals` (spot). So every valid value is an integer in units of `10^-decimals`, and lobwire
 stores it as one (`int64_t` price, `uint64_t` size). No `double` is ever produced.
 
-**Excess decimals are rejected, not rounded** (rule taken from justinalick/hl-replay). A rounded
+**Excess decimals are rejected, not rounded** (rule taken from justinalick/hyperghost). A rounded
 price is a price the exchange never quoted; a rejection surfaces a wrong scale table or a feed
 change immediately. Trailing zeros are not significant, so `97105.00` at one decimal is accepted
 as `971050`.
